@@ -14,7 +14,7 @@ public static partial class Disposition
     /// <summary>
     /// Cadre d'un widget glissé à cette position sur cet écran. Il reste entier dans la zone de
     /// travail. Aimant actif, chaque axe saute, s'il en est à moins d'une marge, sur le plus proche
-    /// de : la marge au bord de l'écran, le bord aligné d'un voisin, la marge à un voisin qu'il
+    /// de : la marge au bord de l'écran, le milieu de l'écran, le bord ou l'axe aligné d'un voisin, la marge à un voisin qu'il
     /// longe. Sans aimant (Maj), il reste où on le lâche.
     /// </summary>
     public static Aimantage Aimanter(Cadre propose, Ecran ecran, IReadOnlyList<Cadre> voisins, bool actif)
@@ -55,11 +55,14 @@ public static partial class Disposition
         yield return new Candidat(t.Droite - m - w.Largeur,
             c => new Trait(c.Droite, t.Y, c.Droite, t.Bas),
             c => new Trait(c.Droite, c.CentreY, t.Droite, c.CentreY));
+        yield return new Candidat(t.CentreX - w.Largeur / 2, c => new Trait(t.CentreX, t.Y, t.CentreX, t.Bas));
         foreach (var v in voisins)
         {
             yield return new Candidat(v.X, Guide: c => new Trait(v.X, Math.Min(v.Y, c.Y), v.X, Math.Max(v.Bas, c.Bas)));
             yield return new Candidat(v.Droite - w.Largeur,
                 Guide: c => new Trait(v.Droite, Math.Min(v.Y, c.Y), v.Droite, Math.Max(v.Bas, c.Bas)));
+            yield return new Candidat(v.CentreX - w.Largeur / 2,
+                Guide: c => new Trait(v.CentreX, Math.Min(v.Y, c.Y), v.CentreX, Math.Max(v.Bas, c.Bas)));
             if (w.Y >= v.Bas || w.Bas <= v.Y) continue; // ne le longe pas
             yield return new Candidat(v.Droite + m, Cote: c => new Trait(v.Droite, MilieuY(v, c), c.X, MilieuY(v, c)));
             yield return new Candidat(v.X - m - w.Largeur, Cote: c => new Trait(c.Droite, MilieuY(v, c), v.X, MilieuY(v, c)));
@@ -74,11 +77,14 @@ public static partial class Disposition
         yield return new Candidat(t.Bas - m - w.Hauteur,
             c => new Trait(t.X, c.Bas, t.Droite, c.Bas),
             c => new Trait(c.CentreX, c.Bas, c.CentreX, t.Bas));
+        yield return new Candidat(t.CentreY - w.Hauteur / 2, c => new Trait(t.X, t.CentreY, t.Droite, t.CentreY));
         foreach (var v in voisins)
         {
             yield return new Candidat(v.Y, Guide: c => new Trait(Math.Min(v.X, c.X), v.Y, Math.Max(v.Droite, c.Droite), v.Y));
             yield return new Candidat(v.Bas - w.Hauteur,
                 Guide: c => new Trait(Math.Min(v.X, c.X), v.Bas, Math.Max(v.Droite, c.Droite), v.Bas));
+            yield return new Candidat(v.CentreY - w.Hauteur / 2,
+                Guide: c => new Trait(Math.Min(v.X, c.X), v.CentreY, Math.Max(v.Droite, c.Droite), v.CentreY));
             if (w.X >= v.Droite || w.Droite <= v.X) continue;
             yield return new Candidat(v.Bas + m, Cote: c => new Trait(MilieuX(v, c), v.Bas, MilieuX(v, c), c.Y));
             yield return new Candidat(v.Y - m - w.Hauteur, Cote: c => new Trait(MilieuX(v, c), c.Bas, MilieuX(v, c), v.Y));

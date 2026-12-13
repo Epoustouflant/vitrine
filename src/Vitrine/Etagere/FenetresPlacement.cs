@@ -67,6 +67,10 @@ internal sealed class FenetreGuides : FenetreSansFocus
             _placee = true;
         }
         _toile.Children.Clear();
+        // Repères : les axes du milieu de l'écran, discrets, tant qu'on glisse ici.
+        var t = _ecran.Travail;
+        foreach (var axe in new[] { new Trait(t.CentreX, t.Y, t.CentreX, t.Bas), new Trait(t.X, t.CentreY, t.Droite, t.CentreY) })
+            if (!aimantage.Guides.Contains(axe)) _toile.Children.Add(Repere(axe));
         foreach (var guide in aimantage.Guides) _toile.Children.Add(Ligne(guide));
         foreach (var cote in aimantage.Cotes)
         {
@@ -85,6 +89,15 @@ internal sealed class FenetreGuides : FenetreSansFocus
             Canvas.SetTop(texte, horizontale ? y - 18 : y - 7);
             _toile.Children.Add(texte);
         }
+    }
+
+    private Line Repere(Trait t)
+    {
+        var ligne = Ligne(t);
+        ligne.StrokeThickness = 1;
+        ligne.StrokeDashArray = [6, 6];
+        ligne.Opacity = 0.35;
+        return ligne;
     }
 
     private Line Ligne(Trait t)
