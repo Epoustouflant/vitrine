@@ -28,6 +28,7 @@ internal sealed class Etagere : IDisposable
     private IDisposable? _echap;
     private Glisse? _glisse;
     private DispatcherTimer? _attenteEcrans;
+    private PanneauReglages? _panneau;
 
     public Etagere(GestionnaireWidgets widgets, Placements placements, Journal journal, Raccourcis raccourcis, bool essai)
     {
@@ -92,7 +93,9 @@ internal sealed class Etagere : IDisposable
 
     private void AppuiEchap()
     {
-        if (_glisse is not null) FinGlisser(annuler: true);
+        // Échap est pris par l'étagère (raccourci global) : il ferme d'abord le panneau de réglages.
+        if (_panneau is not null) _panneau.Fermer();
+        else if (_glisse is not null) FinGlisser(annuler: true);
         else Fermer();
     }
 
@@ -184,7 +187,30 @@ internal sealed class Etagere : IDisposable
                 _placements.ChoisirDevant(id, devant);
                 if (!Ouverte) Ranger(fenetre);
             },
+            fenetre.Widget.Reglages.Count > 0 ? () => OuvrirReglages(id) : null,
             () => _widgets.Eteindre(id));
+    }
+
+    // --- Réglages ---
+
+    /// <summary>
+    /// Ouvre le panneau de réglages d'un widget : à côté de lui s'il est posé, sinon près de la
+    /// souris. Un seul panneau à la fois. Rien pour un widget sans réglage déclaré.
+    /// </summary>
+    public void OuvrirReglages(string id)
+    {
+        var widget = _widgets.Widgets.FirstOrDefault(w => w.Id == id);
+        if (widget is null || widget.Reglages.Count == 0) return;
+        _panneau?.Fermer();
+        var panneau = new PanneauReglages(widget, _widgets);
+        panneau.Closed += (_, _) =>
+        {
+            if (_panneau == panneau) _panneau = null;
+        };
+        _panneau = panneau;
+        var pres = widget is WidgetPose { Fenetre: { IsVisible: true } fenetre } ? fenetre.Cadre : (Cadre?)null;
+        panneau.Montrer(pres);
+        _journal.Ecrire("étagère", $"réglages de {id} ouverts");
     }
 
     // --- Glisser ---
@@ -295,6 +321,7 @@ internal sealed class Etagere : IDisposable
 
     public void Dispose()
     {
+        _panneau?.Fermer();
         Fermer();
         _attenteEcrans?.Stop();
         SystemEvents.DisplaySettingsChanged -= EcransChanges;

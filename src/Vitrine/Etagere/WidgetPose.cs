@@ -19,6 +19,9 @@ public abstract class WidgetPose : IWidget
     public abstract string Nom { get; }
     public virtual bool AllumeParDefaut => false;
 
+    /// <summary>Ses réglages propres (voir <see cref="IWidget.Reglages"/>) ; la taille et « Toujours devant » sont au socle.</summary>
+    public virtual IReadOnlyList<Reglage> Reglages => [];
+
     /// <summary>Taille de la plaque au cran moyen, en pixels logiques.</summary>
     public abstract Size Taille { get; }
 

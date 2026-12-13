@@ -190,12 +190,21 @@ internal sealed class FenetreEtagere : FenetreSansFocus
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 Margin = new Thickness(0, 7, 0, 0),
             };
-            _cases.Children.Add(new StackPanel
+            var cas = new StackPanel
             {
                 Margin = new Thickness(_cases.Children.Count == 0 ? 0 : 26, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Bottom,
+                Background = Brushes.Transparent,
                 Children = { visuel, nom },
-            });
+            };
+            // Clic droit sur une case : les réglages du widget, posé ou non, allumé ou non.
+            if (widget.Reglages.Count > 0)
+                cas.MouseRightButtonUp += (_, e) =>
+                {
+                    e.Handled = true;
+                    _etagere.OuvrirReglages(widget.Id);
+                };
+            _cases.Children.Add(cas);
         }
         if (_cases.Children.Count == 0)
             _cases.Children.Add(new TextBlock { Text = "Aucun widget pour l'instant.", FontSize = 14, Foreground = Verre.Doux });

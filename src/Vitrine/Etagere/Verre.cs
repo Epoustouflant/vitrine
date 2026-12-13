@@ -16,6 +16,7 @@ internal static class Verre
 
     public static readonly Brush Texte = Gel(Color.FromRgb(0xEE, 0xF1, 0xF5));
     public static readonly Brush Doux = Gel(Color.FromArgb(0xB8, 0xFF, 0xFF, 0xFF));
+    public static readonly Brush Pale = Gel(Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF));
     public static readonly Brush Filet = Gel(Color.FromArgb(0x29, 0xFF, 0xFF, 0xFF));
     public static readonly Brush FiletLeger = Gel(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
     public static readonly Brush Ok = Gel(Color.FromRgb(0x7C, 0xE0, 0xB5));
