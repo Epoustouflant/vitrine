@@ -31,10 +31,9 @@ internal sealed class IconeNotification : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => app.Quitter());
 
-        // Logo à venir : icône générique en attendant.
         _icone = new Forms.NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = Logo(),
             Text = titre,
             ContextMenuStrip = menu,
             Visible = true,
@@ -43,6 +42,16 @@ internal sealed class IconeNotification : IDisposable
         {
             if (e.Button == Forms.MouseButtons.Left) app.OuvrirEtagere();
         };
+    }
+
+    /// <summary>
+    /// Le logo à la taille d'une petite icône (16 px à 100 %, 24 à 150 %…), pris dans le .ico
+    /// embarqué, qui contient chaque taille : pas de réduction floue d'une grande image.
+    /// </summary>
+    private static Icon Logo()
+    {
+        using var flux = typeof(IconeNotification).Assembly.GetManifestResourceStream("Vitrine.logo.ico");
+        return flux is null ? SystemIcons.Application : new Icon(flux, Forms.SystemInformation.SmallIconSize);
     }
 
     public void Bulle(Vitrine.Coeur.Bulle bulle) =>
