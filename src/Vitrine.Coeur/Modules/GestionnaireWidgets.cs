@@ -77,6 +77,9 @@ public sealed class GestionnaireWidgets
             return false;
         }
         _allumes[w.Id] = contexte;
+        // Noté allumé, même lancé par défaut : sinon une entrée créée plus tard pour ses options
+        // (Allume à faux) l'éteindrait au lancement suivant.
+        _magasin.Widget(w.Id).Allume = true;
         _services.Journal.Ecrire(w.Id, "allumé");
         Change?.Invoke(w);
         return true;

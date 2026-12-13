@@ -24,6 +24,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
+    <!-- Everything64.dll (Spotlight) entre dans l'exe unique, extraite au premier lancement. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 
@@ -34,6 +36,11 @@
     <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
     <ProjectReference Include="..\Vitrine.Coeur\Vitrine.Coeur.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SDK Everything de Spotlight : voir Widgets/Spotlight/Everything/LISEZMOI.md. -->
+    <None Include="Widgets\Spotlight\Everything\Everything64.dll" Link="Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

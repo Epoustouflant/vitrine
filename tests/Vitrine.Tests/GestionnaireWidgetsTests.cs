@@ -33,6 +33,21 @@ public sealed class GestionnaireWidgetsTests : IDisposable
     }
 
     [Fact]
+    public void Un_widget_allume_par_defaut_qui_enregistre_ses_options_reste_allume_au_lancement_suivant()
+    {
+        var w = new WidgetFactice("w", "W", allumeParDefaut: true);
+        Gestionnaire(w).Demarrer();
+        w.Contexte!.Enregistrer(new { Recents = 1 });
+
+        var relu = new MagasinReglages(_dossier.Chemins.Reglages);
+        relu.Charger();
+        var relance = new WidgetFactice("w", "W", allumeParDefaut: true);
+        new GestionnaireWidgets([relance], relu, _services).Demarrer();
+
+        Assert.Equal(1, relance.Allumages);
+    }
+
+    [Fact]
     public void Le_choix_de_l_utilisateur_l_emporte_sur_le_defaut_au_lancement_suivant()
     {
         var w = new WidgetFactice("w", "W", allumeParDefaut: true);
