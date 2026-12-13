@@ -40,7 +40,7 @@ public partial class App : System.Windows.Application
 
         var chemins = Chemins.DansAppData(Lancement.NomDossier);
         _journal = new Journal(chemins.Journal);
-        _verrou = VerrouInstance.Prendre(Lancement.NomVerrou);
+        _verrou = VerrouInstance.Prendre(Lancement.NomVerrou, AttenteVerrou);
         if (_verrou is null)
         {
             _journal.Ecrire("socle", "déjà lancée, cette copie s'arrête");
@@ -66,6 +66,7 @@ public partial class App : System.Windows.Application
         _icone = new IconeNotification(this, Lancement.EstEssai ? $"Vitrine ({Lancement.Instance})" : "Vitrine");
         DemarrerEtagere();
         Widgets.Demarrer();
+        DemarrerMiseAJour();
     }
 
     internal bool DemarrageDisponible => _demarrage is not null;
@@ -95,6 +96,7 @@ public partial class App : System.Windows.Application
 
     internal void Quitter()
     {
+        ArreterMiseAJour();
         Widgets.ToutEteindre();
         _icone.Dispose();
         _raccourcis.Dispose();

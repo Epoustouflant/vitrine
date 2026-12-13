@@ -38,4 +38,38 @@ public class VerrouInstanceTests
         using var apres = VerrouInstance.Prendre(nom);
         Assert.NotNull(apres);
     }
+
+    /// <summary>Tient le verrou sur un autre fil (un mutex appartient à son fil), le rend après <paramref name="duree"/>.</summary>
+    private static Thread TenirSurUnAutreFil(string nom, TimeSpan duree)
+    {
+        using var pris = new ManualResetEventSlim();
+        var fil = new Thread(() =>
+        {
+            using var v = VerrouInstance.Prendre(nom);
+            pris.Set();
+            Thread.Sleep(duree);
+        });
+        fil.Start();
+        pris.Wait();
+        return fil;
+    }
+
+    [FactMutexNomme]
+    public void Relancee_apres_une_mise_a_jour_elle_attend_que_l_ancienne_rende_le_verrou()
+    {
+        var nom = NomUnique();
+        var ancienne = TenirSurUnAutreFil(nom, TimeSpan.FromMilliseconds(300));
+        using var nouvelle = VerrouInstance.Prendre(nom, TimeSpan.FromSeconds(10));
+        Assert.NotNull(nouvelle);
+        ancienne.Join();
+    }
+
+    [FactMutexNomme]
+    public void L_attente_a_une_limite()
+    {
+        var nom = NomUnique();
+        var ancienne = TenirSurUnAutreFil(nom, TimeSpan.FromSeconds(2));
+        Assert.Null(VerrouInstance.Prendre(nom, TimeSpan.FromMilliseconds(100)));
+        ancienne.Join();
+    }
 }
