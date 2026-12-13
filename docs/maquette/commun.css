@@ -38,15 +38,17 @@ kbd{font-family:inherit;font-size:12px;color:var(--texte);padding:2px 6px;border
   background:rgba(18,20,26,.8);border-radius:0 0 7px 7px;font-size:10px;font-weight:600;font-stretch:85%}
 .temoin b{width:6px;height:6px;border-radius:50%;background:var(--rec)}
 
-/* Plaque de widget (Chambre, leo-server…) : verre sombre, sans bordure, coins 12 */
-.widget{position:absolute;background:var(--verre);backdrop-filter:blur(14px) saturate(1.2);
-  border-radius:12px;padding:14px 16px}
-.widget h2{font-size:14px;font-weight:500;color:var(--doux);margin-bottom:8px;display:flex;
+/* Widget posé : verre clair et transparent (façon acrylique de Windows 11), pas de plaque opaque.
+   Le flou et la saturation gardent le texte lisible même sur un fond chargé. */
+.widget{position:absolute;background:rgba(22,24,30,.44);backdrop-filter:blur(26px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;
+  text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.widget h2{font-size:13px;font-weight:500;color:rgba(255,255,255,.72);margin-bottom:6px;display:flex;
   justify-content:space-between;align-items:baseline}
-.widget .gros{font-size:40px;font-weight:300;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
-.widget .gros small{font-size:20px;color:var(--doux);margin-left:2px}
+.widget .gros{font-size:42px;font-weight:300;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
+.widget .gros small{font-size:20px;color:rgba(255,255,255,.72);margin-left:2px}
 .widget .ligne{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
-.widget .ligne span:first-child{color:var(--doux)}
-.widget .ligne .ok{color:var(--ok)}
-.jauge{height:4px;border-radius:2px;background:var(--filet);overflow:hidden;margin-top:5px}
+.widget .ligne span:first-child{color:rgba(255,255,255,.72)}
+.widget .ok{color:var(--ok)}
+.jauge{height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:5px}
 .jauge i{display:block;height:100%;background:var(--texte)}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vitrine : le bureau</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Pas de fenêtre d'app. Ctrl+Alt+V (ou clic sur l'icône) fait monter une étagère de verre au bas du bureau :
+   on en tire un widget pour le poser, on l'y remet pour le ranger. Échap ou clic dans le vide : elle redescend.
+   États : #bureau, #etagere, #glisser, #reglage */
+.voile{position:absolute;inset:0 0 30px 0;background:rgba(0,0,0,.16);display:none}
+
+.etagere{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:none;align-items:flex-end;gap:26px;
+  padding:16px 26px 12px;border-radius:20px;background:rgba(22,24,30,.30);backdrop-filter:blur(30px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.case{display:flex;flex-direction:column;align-items:center;gap:7px}
+.case .nom{font-size:12px;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* miniature : le vrai widget, réduit */
+.mini{position:relative;width:var(--l);height:var(--h)}
+.mini .widget{position:absolute;left:0;top:0;transform:scale(.56);transform-origin:0 0}
+.case.pose .mini{opacity:.32}
+.case.vide .mini{border:1.5px dashed rgba(255,255,255,.22);border-radius:10px}
+.case.vide .mini > *{display:none}
+
+/* Spotlight dans l'étagère : une pastille, allumée ou non (clic) */
+.pastille{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.18);font-size:14px;white-space:nowrap}
+.pastille svg{width:16px;height:16px}
+.pastille .pt{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+
+/* Glisser : aimant vers le bord, cote de la marge */
+.guide{position:absolute;width:0;border-left:2px solid #fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6));top:0;bottom:30px;display:none}
+.cote{position:absolute;height:2px;background:#fff;display:none}
+.cote-n{position:absolute;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000;display:none}
+.widget.prise{box-shadow:0 24px 50px rgba(0,0,0,.45);outline:2px solid #fff;outline-offset:3px;transform:scale(1.02)}
+
+/* Réglage : clic droit sur un widget, petit menu de verre, des icônes */
+.menu{position:absolute;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:12px;min-width:186px;
+  background:rgba(22,24,30,.55);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 16px 40px rgba(0,0,0,.4);font-size:14px}
+.menu .tailles{display:flex;gap:4px;padding:4px}
+.menu .tailles span{flex:1;height:30px;border-radius:7px;display:grid;place-items:center;color:rgba(255,255,255,.75)}
+.menu .tailles span.on{background:rgba(255,255,255,.16);color:#fff}
+.menu .tailles i{display:block;border:1.5px solid currentColor;border-radius:3px}
+.menu .ligne-m{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px}
+.menu .ligne-m svg{width:16px;height:16px;flex:none;opacity:.85}
+.menu .ligne-m.survol{background:rgba(255,255,255,.10)}
+.menu .ligne-m .inter{margin-left:auto}
+.menu hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:3px 4px}
+.inter{width:30px;height:16px;border-radius:8px;background:rgba(255,255,255,.2);position:relative}
+.inter::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.widget.vise{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
+
+body[data-etat="etagere"] .voile,body[data-etat="glisser"] .voile{display:block}
+body[data-etat="etagere"] .etagere,body[data-etat="glisser"] .etagere{display:flex}
+body[data-etat="glisser"] .guide,body[data-etat="glisser"] .cote,body[data-etat="glisser"] .cote-n{display:block}
+body[data-etat="reglage"] .menu{display:flex}
+body:not([data-etat="glisser"]) .e-glisser{display:none}
+body[data-etat="glisser"] .e-pas-glisser{display:none}
+body[data-etat="reglage"] #chambre{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
+</style></head>
+<body data-etat="etagere">
+<div class="scene">
+  <div class="temoin"><b></b>Replay 20:00</div>
+  <div class="voile"></div>
+
+  <!-- Widgets posés -->
+  <div class="widget" id="chambre" style="right:15px;top:15px;width:224px">
+    <h2>Chambre<span class="num">CO₂ 820</span></h2>
+    <div class="gros">21,4<small>°C</small></div>
+    <div class="ligne"><span>Humidité</span><span class="num">48 %</span></div>
+  </div>
+  <div class="widget" style="right:15px;top:155px;width:224px">
+    <h2>Demain</h2>
+    <div style="font-size:18px;font-weight:500">Dentiste</div>
+    <div class="ligne" style="margin-top:4px"><span>10:00</span><span>Rue Pasteur</span></div>
+  </div>
+
+  <!-- leo-server : posé en bas à gauche, ou en train d'être glissé depuis l'étagère -->
+  <div class="widget prise e-glisser" style="left:15px;top:300px;width:240px">
+    <h2>leo-server<span class="ok">32/32</span></h2>
+    <div class="ligne" style="margin-top:0"><span>Processeur</span><span class="num">12 %</span></div>
+    <div class="jauge"><i style="width:12%"></i></div>
+    <div class="ligne"><span>Mémoire</span><span class="num">41 %</span></div>
+    <div class="jauge"><i style="width:41%"></i></div>
+  </div>
+  <span class="guide" style="left:15px"></span>
+  <span class="cote" style="left:0;top:360px;width:15px"></span>
+  <span class="cote-n" style="left:2px;top:342px">24</span>
+
+  <!-- Réglage : clic droit sur Chambre -->
+  <div class="menu" style="right:256px;top:15px">
+    <div class="tailles">
+      <span title="Petit"><i style="width:12px;height:9px"></i></span>
+      <span class="on" title="Moyen"><i style="width:17px;height:12px"></i></span>
+      <span title="Grand"><i style="width:22px;height:15px"></i></span>
+    </div>
+    <hr>
+    <div class="ligne-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M5 17h14l-2-5V4H7v8z"/></svg>Toujours devant<span class="inter"></span></div>
+    <div class="ligne-m survol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>Ranger</div>
+  </div>
+
+  <!-- L'étagère -->
+  <div class="etagere">
+    <div class="case">
+      <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><kbd>Alt</kbd><kbd style="margin-right:0">Espace</kbd><span class="pt"></span></div>
+      <span class="nom">Spotlight</span>
+    </div>
+    <div class="case pose">
+      <div class="mini" style="--l:126px;--h:66px"><div class="widget" style="width:224px">
+        <h2>Chambre<span class="num">CO₂ 820</span></h2><div class="gros">21,4<small>°C</small></div></div></div>
+      <span class="nom">Chambre</span>
+    </div>
+    <div class="case pose">
+      <div class="mini" style="--l:126px;--h:52px"><div class="widget" style="width:224px">
+        <h2>Demain</h2><div style="font-size:18px;font-weight:500">Dentiste</div></div></div>
+      <span class="nom">Agenda</span>
+    </div>
+    <div class="case" id="case-serveur">
+      <div class="mini" style="--l:135px;--h:80px"><div class="widget" style="width:240px">
+        <h2>leo-server<span class="ok">32/32</span></h2>
+        <div class="ligne" style="margin-top:0"><span>Processeur</span><span class="num">12 %</span></div>
+        <div class="jauge"><i style="width:12%"></i></div>
+        <div class="ligne"><span>Mémoire</span><span class="num">41 %</span></div></div></div>
+      <span class="nom">leo-server</span>
+    </div>
+    <div class="case">
+      <div class="mini" style="--l:126px;--h:66px"><div class="widget" style="width:224px">
+        <h2>Tdarr</h2><div class="gros">3<small>en cours</small></div></div></div>
+      <span class="nom">Tdarr</span>
+    </div>
+  </div>
+
+  <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
+</div>
+<script>
+// Maquette : état par l'ancre, mise à l'échelle à la largeur de la fenêtre.
+function lireEtat(){const e=location.hash.slice(1);if(e)document.body.dataset.etat=e;
+  document.getElementById("case-serveur").classList.toggle("vide",document.body.dataset.etat==="glisser")}
+lireEtat();addEventListener("hashchange",lireEtat);
+function echelle(){const s=document.querySelector(".scene"),k=Math.min(innerWidth/1600,1);
+  s.style.transform=`scale(${k})`;document.body.style.height=900*k+"px"}
+echelle();addEventListener("resize",echelle);
+</script>
+</body></html>
