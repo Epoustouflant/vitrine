@@ -1,0 +1,52 @@
+/* Vitrine : base commune des maquettes.
+   Scène de 1600 × 900 = l'écran principal 2560 × 1440 réduit (0,625).
+   Police : Bahnschrift, celle de Windows et de Témoin (non versionnée, copiée depuis C:\Windows\Fonts). */
+@font-face{font-family:Bahn;src:url(bahnschrift.ttf);font-weight:300 700;font-stretch:75% 100%}
+:root{
+  --verre:rgba(17,19,25,.84);      /* plaque des widgets, sur flou */
+  --verre-fort:rgba(13,15,20,.92);
+  --fenetre:#16181E;               /* fenêtre du catalogue, opaque */
+  --fenetre-2:#1C1F26;
+  --texte:#EEF1F5;
+  --doux:#9AA3AF;
+  --pale:#5E6672;
+  --filet:rgba(255,255,255,.10);
+  --laiton:#D6B06E;                /* accent : ferrures d'une vitrine */
+  --laiton-voile:rgba(214,176,110,.16);
+  --ok:#7CE0B5;
+  --alerte:#FFB020;
+  --rec:#FF3B3B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+.scene{width:1600px;height:900px;overflow:hidden;position:relative;font-family:Bahn,"Segoe UI",sans-serif;
+  color:var(--texte);background:#000 url(fond.jpg) center/cover no-repeat;transform-origin:0 0;
+  -webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+kbd{font-family:inherit;font-size:12px;color:var(--texte);padding:2px 6px;border:1px solid var(--filet);
+  border-bottom-width:2px;border-radius:4px;margin-right:6px;background:rgba(255,255,255,.03)}
+
+/* Barre des tâches de Windows 11 (sombre, centrée), pour situer la scène */
+.taches{position:absolute;left:0;right:0;bottom:0;height:30px;background:rgba(28,28,30,.92);
+  border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center;align-items:center;gap:14px}
+.taches i{width:15px;height:15px;border-radius:3px;background:rgba(255,255,255,.28);display:block}
+.taches i:first-child{background:#4CC2FF}
+.taches .heure{position:absolute;right:14px;font-size:10px;color:#ddd;text-align:right;line-height:1.2}
+
+/* Encoche de Témoin, en haut : rappelle que l'autre app vit à côté */
+.temoin{position:absolute;top:0;left:738px;display:flex;align-items:center;gap:7px;padding:4px 9px 5px;
+  background:rgba(18,20,26,.8);border-radius:0 0 7px 7px;font-size:10px;font-weight:600;font-stretch:85%}
+.temoin b{width:6px;height:6px;border-radius:50%;background:var(--rec)}
+
+/* Plaque de widget (Chambre, leo-server…) : verre sombre, sans bordure, coins 12 */
+.widget{position:absolute;background:var(--verre);backdrop-filter:blur(14px) saturate(1.2);
+  border-radius:12px;padding:14px 16px}
+.widget h2{font-size:14px;font-weight:500;color:var(--doux);margin-bottom:8px;display:flex;
+  justify-content:space-between;align-items:baseline}
+.widget .gros{font-size:40px;font-weight:300;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
+.widget .gros small{font-size:20px;color:var(--doux);margin-left:2px}
+.widget .ligne{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
+.widget .ligne span:first-child{color:var(--doux)}
+.widget .ligne .ok{color:var(--ok)}
+.jauge{height:4px;border-radius:2px;background:var(--filet);overflow:hidden;margin-top:5px}
+.jauge i{display:block;height:100%;background:var(--texte)}

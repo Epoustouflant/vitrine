@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vitrine : catalogue</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Fenêtre normale (elle prend le focus : on y règle des choses), ouverte par l'icône de la zone de notification */
+.fen{position:absolute;left:200px;top:70px;width:1200px;height:740px;background:var(--fenetre);border-radius:10px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;display:grid;
+  grid-template-rows:40px 1fr}
+.titre{display:flex;align-items:center;gap:10px;padding:0 0 0 16px;font-size:13px;color:var(--doux)}
+.titre .logo{width:16px;height:16px}
+.titre .boutons{margin-left:auto;display:flex}
+.titre .boutons span{width:46px;height:40px;display:grid;place-items:center;color:var(--doux);font-size:14px}
+.corps{display:grid;grid-template-columns:1fr 430px;min-height:0}
+
+/* Étagère : les widgets en vitrine, chacun posé sur un morceau du vrai fond d'écran */
+.etagere{padding:18px 28px 0;overflow:hidden;display:flex;flex-direction:column}
+.etagere h1{font-size:30px;font-weight:600;font-stretch:80%;letter-spacing:.01em}
+.etagere .sous{font-size:14px;color:var(--doux);margin:4px 0 20px}
+.rayon{font-size:13px;color:var(--doux);margin:4px 0 10px;font-weight:500}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.tuile{border-radius:10px;background:var(--fenetre-2);overflow:hidden;position:relative;outline:1px solid var(--filet)}
+.tuile.sel{outline:2px solid var(--laiton)}
+.tuile .vue{height:118px;background:url(fond.jpg) center/420px auto;position:relative;overflow:hidden}
+.tuile .vue::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.tuile.eteinte .vue{filter:grayscale(1) brightness(.45)}
+.tuile .pied{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+.tuile .pied b{font-size:16px;font-weight:600;font-stretch:88%}
+.tuile .pied small{display:block;font-size:12.5px;color:var(--doux);margin-top:1px}
+/* Lumière de vitrine : le filet de laiton sous un widget allumé */
+.tuile.allumee .vue{box-shadow:inset 0 -2px 0 var(--laiton)}
+.tuile.idee{background:none;outline:1px dashed rgba(255,255,255,.16)}
+.tuile.idee .vue{display:none}
+.tuile.idee .pied{padding:14px 14px}
+.tuile.idee .pied b{color:var(--doux);font-weight:500}
+.tuile.idee .pied small{color:var(--pale)}
+.mini{position:absolute;z-index:1;background:var(--verre);backdrop-filter:blur(6px);border-radius:7px;padding:7px 9px;font-size:10px;color:var(--doux)}
+.mini .g{font-size:20px;font-weight:300;font-stretch:80%;color:var(--texte);line-height:1.05}
+.mini-spot{left:22px;right:22px;top:40px;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--texte)}
+.mini-spot i{width:9px;height:9px;border:1.5px solid var(--doux);border-radius:50%;display:block}
+
+/* Interrupteur */
+.inter{width:38px;height:20px;border-radius:10px;background:rgba(255,255,255,.12);position:relative;flex:none}
+.inter::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--doux)}
+.inter.on{background:var(--laiton)}
+.inter.on::after{left:21px;background:#1a1408}
+.inter.off-dis{opacity:.35}
+
+.bas{margin-top:auto;display:flex;align-items:center;gap:14px;padding:14px 0 18px;border-top:1px solid var(--filet);font-size:13px;color:var(--doux)}
+.btn{padding:8px 16px;border-radius:8px;font-size:14px;font-weight:600;background:var(--texte);color:#15171c;white-space:nowrap}
+.btn.calme{background:none;color:var(--texte);border:1px solid var(--filet);font-weight:500}
+
+/* Volet de réglages du widget choisi */
+.volet{background:var(--fenetre-2);border-left:1px solid var(--filet);padding:20px 24px;overflow:hidden}
+.volet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.volet h2{font-size:24px;font-weight:600;font-stretch:82%}
+.volet .desc{font-size:14px;color:var(--doux);line-height:1.4;margin-bottom:18px;max-width:46ch}
+.reg{display:grid;grid-template-columns:118px 1fr;gap:10px 14px;align-items:center;margin-bottom:16px;font-size:14px}
+.reg > label{color:var(--doux)}
+.reg > div{justify-self:start}
+.reg .note{grid-column:2;font-size:12.5px;color:var(--pale);margin-top:-6px}
+.raccourci{display:flex;align-items:center;gap:8px}
+.raccourci .lien{color:var(--laiton);font-size:13px}
+.seg{display:inline-flex;background:rgba(255,255,255,.05);border-radius:8px;padding:3px;gap:2px}
+.seg span{padding:5px 11px;border-radius:6px;font-size:13px;color:var(--doux);white-space:nowrap}
+.seg span.on{background:var(--texte);color:#15171c;font-weight:600}
+.coche{display:flex;align-items:center;gap:9px;font-size:14px;margin-bottom:7px}
+.coche i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--doux);display:grid;place-items:center;flex:none}
+.coche.on i{background:var(--laiton);border-color:var(--laiton)}
+.coche.on i::after{content:"";width:8px;height:4px;border:2px solid #1a1408;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.coche.plus-tard{color:var(--pale)} .coche.plus-tard i{border-style:dashed;border-color:var(--pale)}
+.coche small{color:var(--pale);font-size:12.5px;margin-left:auto}
+.etat-src{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--doux);padding:10px 12px;border-radius:8px;background:rgba(124,224,181,.07)}
+.etat-src b{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.titre-sec{font-size:13px;color:var(--doux);font-weight:500;margin:6px 0 10px;padding-top:14px;border-top:1px solid var(--filet)}
+.champ{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--filet);border-radius:6px;font-size:14px;min-width:70px}
+.champ small{color:var(--pale)}
+
+/* Carte des écrans : la vraie disposition des trois écrans du PC */
+.ecrans{position:relative;height:74px;width:220px}
+.ecrans span{position:absolute;border:1.5px solid rgba(255,255,255,.22);border-radius:3px;font-size:11px;color:var(--doux);display:grid;place-items:center}
+.ecrans span.on{border-color:var(--laiton);background:var(--laiton-voile);color:var(--texte)}
+/* ancrage : 9 points */
+.ancre{display:grid;grid-template-columns:repeat(3,22px);grid-template-rows:repeat(3,16px);gap:3px;padding:6px;
+  border:1.5px solid rgba(255,255,255,.22);border-radius:4px;width:max-content}
+.ancre i{display:grid;place-items:center}
+.ancre i::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}
+.ancre i.on::after{width:10px;height:10px;background:var(--laiton);box-shadow:0 0 0 3px var(--laiton-voile)}
+
+body:not([data-etat="chambre"]) .e-chambre,body[data-etat="chambre"] .e-spot{display:none!important}
+</style></head>
+<body data-etat="spotlight">
+<div class="scene">
+  <div class="temoin"><b></b>Replay 20:00</div>
+  <div class="fen" role="dialog" aria-label="Vitrine">
+    <div class="titre">
+      <svg class="logo" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="#D6B06E" stroke-width="1.5"/><path d="M1.5 10.5h13" stroke="#D6B06E" stroke-width="1.5"/></svg>
+      Vitrine
+      <div class="boutons"><span>–</span><span>□</span><span>✕</span></div>
+    </div>
+    <div class="corps">
+      <div class="etagere">
+        <h1>Widgets</h1>
+        <p class="sous">Allume ceux que tu veux, règle-les à droite, puis place-les sur le bureau.</p>
+
+        <div class="rayon">Disponibles</div>
+        <div class="grille">
+          <div class="tuile allumee e-spot sel">
+            <div class="vue" style="background-position:20% 40%"><div class="mini mini-spot"><i></i>obs</div></div>
+            <div class="pied"><div><b>Spotlight</b><small>Alt+Espace</small></div><span class="inter on"></span></div>
+          </div>
+          <div class="tuile allumee e-chambre">
+            <div class="vue" style="background-position:20% 40%"><div class="mini mini-spot"><i></i>obs</div></div>
+            <div class="pied"><div><b>Spotlight</b><small>Alt+Espace</small></div><span class="inter on"></span></div>
+          </div>
+          <div class="tuile allumee sel e-chambre">
+            <div class="vue" style="background-position:70% 30%"><div class="mini" style="right:12px;top:12px">Chambre<div class="g num">21,4°</div>CO₂ 820 ppm</div></div>
+            <div class="pied"><div><b>Chambre</b><small>Écran principal, haut droite</small></div><span class="inter on"></span></div>
+          </div>
+          <div class="tuile eteinte e-chambre">
+            <div class="vue" style="background-position:40% 80%"><div class="mini" style="left:12px;bottom:12px">leo-server<div class="g num">12 %</div>RAM 41 %</div></div>
+            <div class="pied"><div><b>leo-server</b><small>Éteint</small></div><span class="inter"></span></div>
+          </div>
+        </div>
+
+        <div class="rayon e-spot">Plus tard</div>
+        <div class="grille e-spot">
+          <div class="tuile idee"><div class="pied"><div><b>Chambre</b><small>Température et CO₂</small></div></div></div>
+          <div class="tuile idee"><div class="pied"><div><b>leo-server</b><small>Charge et sondes Kuma</small></div></div></div>
+          <div class="tuile idee"><div class="pied"><div><b>Agenda</b><small>Prochain rendez-vous</small></div></div></div>
+        </div>
+        <div class="rayon e-chambre">Plus tard</div>
+        <div class="grille e-chambre">
+          <div class="tuile idee"><div class="pied"><div><b>Agenda</b><small>Prochain rendez-vous</small></div></div></div>
+          <div class="tuile idee"><div class="pied"><div><b>Tdarr et Sonarr</b><small>Ce qui tourne</small></div></div></div>
+        </div>
+
+        <div class="bas">
+          <span class="btn">Placer sur le bureau</span>
+          <span>Ou <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd> n'importe quand. Les widgets éteints ne tournent pas.</span>
+        </div>
+      </div>
+
+      <!-- Volet : Spotlight -->
+      <div class="volet e-spot">
+        <header><h2>Spotlight</h2><span class="inter on" title="Allumé"></span></header>
+        <p class="desc">Une barre au centre de l'écran pour ouvrir un fichier, un dossier ou une appli au clavier.</p>
+        <div class="reg">
+          <label>Raccourci</label>
+          <div class="raccourci"><kbd>Alt</kbd><kbd>Espace</kbd><span class="lien">Changer</span></div>
+          <label>S'ouvre sur</label>
+          <div class="seg"><span class="on">L'écran de la souris</span><span>L'écran principal</span></div>
+          <label>Lignes au plus</label>
+          <div class="seg num"><span>6</span><span class="on">8</span><span>12</span></div>
+        </div>
+        <div class="titre-sec">Sources</div>
+        <div class="coche on"><i></i>Fichiers et dossiers<small>Everything</small></div>
+        <div class="coche on"><i></i>Applis<small>Menu Démarrer</small></div>
+        <div class="coche plus-tard"><i></i>Maison<small>plus tard</small></div>
+        <div class="coche plus-tard"><i></i>Jellyfin<small>plus tard</small></div>
+        <div class="coche plus-tard"><i></i>Muninn<small>plus tard</small></div>
+        <div class="etat-src" style="margin-top:14px"><b></b>Everything répond : 2 104 388 éléments indexés.</div>
+      </div>
+
+      <!-- Volet : Chambre, un widget qui se pose sur le bureau -->
+      <div class="volet e-chambre">
+        <header><h2>Chambre</h2><span class="inter on" title="Allumé"></span></header>
+        <p class="desc">Température, humidité et CO₂ de la chambre, lus dans Home Assistant.</p>
+        <div class="reg">
+          <label>Écran</label>
+          <div class="ecrans">
+            <span style="left:0;top:4px;width:38px;height:66px">2</span>
+            <span class="on" style="left:44px;top:12px;width:90px;height:51px">1</span>
+            <span style="left:140px;top:0;width:44px;height:74px">3</span>
+          </div>
+          <label>Ancrage</label>
+          <div class="ancre"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <label>Marges</label>
+          <div style="display:flex;gap:8px"><span class="champ num">24 <small>px du bord droit</small></span><span class="champ num">24 <small>px du haut</small></span></div>
+          <label>Taille</label>
+          <div class="seg"><span>Petite</span><span class="on">Moyenne</span><span>Grande</span></div>
+          <label>Niveau</label>
+          <div class="seg"><span class="on">Sous les fenêtres</span><span>Toujours devant</span></div>
+          <div class="note">Sous les fenêtres : visible sur le bureau, jamais par-dessus un jeu.</div>
+        </div>
+        <div class="titre-sec">Contenu</div>
+        <div class="coche on"><i></i>Température</div>
+        <div class="coche on"><i></i>CO₂</div>
+        <div class="coche"><i></i>Humidité</div>
+      </div>
+    </div>
+  </div>
+  <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
+</div>
+<script>
+// Maquette : #spotlight ou #chambre (un widget à placer, pour plus tard), mise à l'échelle.
+function lireEtat(){const e=location.hash.slice(1);if(e)document.body.dataset.etat=e}
+lireEtat();addEventListener("hashchange",lireEtat);
+function echelle(){const s=document.querySelector(".scene"),k=Math.min(innerWidth/1600,1);
+  s.style.transform=`scale(${k})`;document.body.style.height=900*k+"px"}
+echelle();addEventListener("resize",echelle);
+</script>
+</body></html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vitrine : Spotlight</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Le bureau s'assombrit légèrement : la barre a le focus clavier, rien d'autre ne bouge */
+.voile{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+
+.spot{position:absolute;left:430px;top:170px;width:740px;background:var(--verre-fort);
+  backdrop-filter:blur(22px) saturate(1.3);border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.07) inset;overflow:hidden}
+
+/* Saisie */
+.saisie{display:flex;align-items:center;gap:14px;padding:16px 20px 14px}
+.saisie svg{width:22px;height:22px;flex:none;color:var(--doux)}
+.saisie .champ{flex:1;font-size:30px;font-weight:300;letter-spacing:.005em;white-space:nowrap}
+.saisie .champ .vide{color:var(--pale)}
+.saisie .curseur{display:inline-block;width:2px;height:28px;background:var(--laiton);vertical-align:-4px;margin-left:1px}
+.saisie .compte{font-size:13px;color:var(--doux);white-space:nowrap}
+
+/* Filtres de source : Tab passe de l'un à l'autre */
+.sources{display:flex;gap:6px;padding:0 20px 12px;border-bottom:1px solid var(--filet);align-items:center}
+.sources span{font-size:13px;padding:4px 11px;border-radius:999px;color:var(--doux);border:1px solid transparent}
+.sources span.on{color:var(--texte);border-color:var(--laiton);background:var(--laiton-voile)}
+.sources span.futur{border:1px dashed rgba(255,255,255,.14);color:var(--pale)}
+.sources .sep{width:1px;height:16px;background:var(--filet);margin:0 4px;padding:0;border:0}
+
+/* Résultats */
+.liste{padding:6px 8px 8px;max-height:440px}
+.groupe{font-size:12px;color:var(--pale);padding:10px 12px 4px;font-weight:500}
+.r{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;padding:7px 12px;border-radius:9px;position:relative}
+.r .ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;font-stretch:80%}
+.r .nom{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r mark{background:none;color:var(--laiton);font-weight:600}
+.r .chemin{font-size:12.5px;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.r .info{font-size:12.5px;color:var(--pale);text-align:right;white-space:nowrap}
+.r.sel{background:var(--laiton-voile)}
+.r.sel::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--laiton)}
+.r.sel .info{color:var(--texte)}
+.r .action{display:none}
+.r.sel .action{display:inline;color:var(--texte)}
+.r.sel .action + .quand{display:none}
+
+/* icônes : appli (pastille), dossier, fichier, maison, jellyfin, muninn */
+.ic.app-obs{background:#302E31;color:#fff;border-radius:50%}
+.ic.app-code{background:#1F6FB2;color:#fff}
+.ic.dos{background:rgba(255,200,90,.16);color:#F3C45A}
+.ic.fic{background:rgba(255,255,255,.07);color:var(--doux)}
+.ic.ha{background:rgba(65,189,245,.15);color:#41BDF5}
+.ic.jf{background:rgba(170,92,195,.18);color:#C084E0}
+.ic.mu{background:var(--laiton-voile);color:var(--laiton)}
+.ic svg{width:16px;height:16px}
+
+/* Pied : touches */
+.pied{white-space:nowrap;display:flex;gap:18px;padding:10px 20px 12px;border-top:1px solid var(--filet);font-size:12.5px;color:var(--doux);align-items:center}
+.pied .droite{margin-left:auto}
+
+/* Erreur : Everything ne répond pas */
+.erreur{margin:14px 20px 6px;padding:14px 16px;border-left:3px solid var(--alerte);background:rgba(255,176,32,.07);border-radius:0 9px 9px 0}
+.erreur h3{font-size:17px;font-weight:600;font-stretch:88%;margin-bottom:4px}
+.erreur p{font-size:14px;color:var(--doux);line-height:1.4;max-width:60ch}
+.bouton{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:8px;font-size:14px;font-weight:600;
+  background:var(--texte);color:#15171c}
+.bouton.calme{background:none;color:var(--texte);border:1px solid var(--filet);font-weight:500;margin-left:6px}
+
+/* États : un seul visible */
+.etat{display:none}
+body[data-etat="vide"] .e-vide,
+body[data-etat="resultats"] .e-resultats,
+body[data-etat="plus-tard"] .e-plus-tard,
+body[data-etat="erreur"] .e-erreur{display:block}
+body[data-etat="vide"] .sources.e-vide,
+body[data-etat="resultats"] .sources.e-resultats,
+body[data-etat="plus-tard"] .sources.e-plus-tard,
+body[data-etat="erreur"] .sources.e-erreur{display:flex}
+</style></head>
+<body data-etat="resultats">
+<div class="scene">
+  <div class="temoin"><b></b>Replay 20:00</div>
+  <div class="voile"></div>
+
+  <div class="spot" role="dialog" aria-label="Recherche">
+    <!-- Saisie, une par état -->
+    <div class="saisie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <div class="champ">
+        <span class="etat e-vide"><span class="curseur"></span><span class="vide">Fichiers, dossiers, applis</span></span>
+        <span class="etat e-resultats">obs<span class="curseur"></span></span>
+        <span class="etat e-plus-tard">chambre<span class="curseur"></span></span>
+        <span class="etat e-erreur">facture edf<span class="curseur"></span></span>
+      </div>
+      <span class="compte num etat e-resultats">312 résultats</span>
+      <span class="compte num etat e-plus-tard">27 résultats</span>
+    </div>
+
+    <div class="sources etat e-vide"><span class="on">Tout</span><span>Applis</span><span>Dossiers</span><span>Fichiers</span></div>
+    <div class="sources etat e-resultats"><span class="on">Tout</span><span>Applis</span><span>Dossiers</span><span>Fichiers</span></div>
+    <div class="sources etat e-erreur"><span class="on">Tout</span><span>Applis</span><span>Dossiers</span><span>Fichiers</span></div>
+    <div class="sources etat e-plus-tard"><span class="on">Tout</span><span>Applis</span><span>Dossiers</span><span>Fichiers</span><span class="sep"></span><span>Maison</span><span>Jellyfin</span><span>Muninn</span></div>
+
+    <!-- Ouverte, rien de tapé : les derniers ouverts depuis Vitrine -->
+    <div class="liste etat e-vide">
+      <div class="groupe">Ouverts récemment</div>
+      <div class="r sel"><div class="ic app-obs">OBS</div><div><div class="nom">OBS Studio</div><div class="chemin">Appli</div></div><div class="info"><span class="action">Entrée : ouvrir</span><span class="quand">il y a 2 h</span></div></div>
+      <div class="r"><div class="ic dos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="nom">Desktop</div><div class="chemin">C:\GeForceVideos</div></div><div class="info">hier</div></div>
+      <div class="r"><div class="ic fic">XLSX</div><div><div class="nom">Bilan-novembre.xlsx</div><div class="chemin">D:\Documents\Finances</div></div><div class="info">hier</div></div>
+      <div class="r"><div class="ic app-code">VS</div><div><div class="nom">Visual Studio Code</div><div class="chemin">Appli</div></div><div class="info">mar.</div></div>
+    </div>
+
+    <!-- Résultats Everything en direct -->
+    <div class="liste etat e-resultats">
+      <div class="groupe">Applis</div>
+      <div class="r sel"><div class="ic app-obs">OBS</div><div><div class="nom"><mark>OBS</mark> Studio</div><div class="chemin">C:\Program Files\obs-studio\bin\64bit</div></div><div class="info"><span class="action">Entrée : ouvrir</span><span class="quand">Appli</span></div></div>
+      <div class="groupe">Dossiers</div>
+      <div class="r"><div class="ic dos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="nom"><mark>obs</mark>-studio</div><div class="chemin">C:\Users\leoml\AppData\Roaming</div></div><div class="info">aujourd'hui</div></div>
+      <div class="r"><div class="ic dos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="nom"><mark>obs</mark></div><div class="chemin">C:\Users\leoml\dev\temoin</div></div><div class="info">10 déc.</div></div>
+      <div class="groupe">Fichiers</div>
+      <div class="r"><div class="ic fic">LUA</div><div><div class="nom">replay_par_jeu.lua</div><div class="chemin">C:\Users\leoml\AppData\Roaming\obs-studio\scripts</div></div><div class="info num">12 Ko</div></div>
+      <div class="r"><div class="ic fic">JSON</div><div><div class="nom">Sans_nom.json</div><div class="chemin">C:\Users\leoml\AppData\Roaming\<mark>obs</mark>-studio\basic\scenes</div></div><div class="info num">48 Ko</div></div>
+      <div class="r"><div class="ic fic">LOG</div><div><div class="nom">2026-12-13 16-02-11.txt</div><div class="chemin">C:\Users\leoml\AppData\Roaming\<mark>obs</mark>-studio\logs</div></div><div class="info num">96 Ko</div></div>
+    </div>
+
+    <!-- Plus tard : d'autres sources à côté d'Everything (place réservée, pas dans la première version) -->
+    <div class="liste etat e-plus-tard">
+      <div class="groupe">Maison</div>
+      <div class="r sel"><div class="ic ha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></div><div><div class="nom">Lampe de chevet</div><div class="chemin">Chambre, allumée à 40 %</div></div><div class="info"><span class="action">Entrée : éteindre</span><span class="quand">allumée</span></div></div>
+      <div class="r"><div class="ic ha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16M4 12h16M4 16h16"/></svg></div><div><div class="nom">Volet <mark>chambre</mark></div><div class="chemin">Ouvert à 100 %</div></div><div class="info">ouvert</div></div>
+      <div class="r"><div class="ic ha num" style="font-size:11px">CO₂</div><div><div class="nom"><mark>Chambre</mark> : CO₂</div><div class="chemin">Capteur Zigbee</div></div><div class="info num">820 ppm</div></div>
+      <div class="groupe">Jellyfin</div>
+      <div class="r"><div class="ic jf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div><div class="nom">La <mark>Chambre</mark> des officiers</div><div class="chemin">Film, 2001</div></div><div class="info">pas vu</div></div>
+      <div class="groupe">Fichiers</div>
+      <div class="r"><div class="ic fic">GLB</div><div><div class="nom"><mark>chambre</mark>-polycam.glb</div><div class="chemin">D:\3D\Maison</div></div><div class="info num">38 Mo</div></div>
+      <div class="groupe">Muninn</div>
+      <div class="r"><div class="ic mu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><div class="nom">Demander à Muninn : « chambre »</div><div class="chemin">Nouvelle conversation dans l'app</div></div><div class="info">Ctrl+M</div></div>
+    </div>
+
+    <!-- Erreur : Everything ne répond pas -->
+    <div class="etat e-erreur">
+      <div class="erreur">
+        <h3>Everything ne répond pas</h3>
+        <p>La recherche de fichiers passe par Everything, qui est fermé. Lance-le : les résultats reviennent seuls, sans retaper.</p>
+        <span class="bouton">Lancer Everything</span><span class="bouton calme">Chercher dans les applis seulement</span>
+      </div>
+      <div class="liste" style="padding-top:0">
+        <div class="groupe">Applis (menu Démarrer)</div>
+        <div class="r"><div class="ic fic">EDF</div><div><div class="nom">EDF &amp; MOI</div><div class="chemin">Appli</div></div><div class="info">Appli</div></div>
+      </div>
+    </div>
+
+    <div class="pied">
+      <span><kbd>↑</kbd><kbd>↓</kbd>choisir</span>
+      <span><kbd>Entrée</kbd>ouvrir</span>
+      <span><kbd>Ctrl</kbd><kbd>Entrée</kbd>dossier</span>
+      <span><kbd>Ctrl</kbd><kbd>C</kbd>chemin</span>
+      <span class="droite"><kbd>Tab</kbd>source</span>
+      <span><kbd>Échap</kbd>fermer</span>
+    </div>
+  </div>
+
+  <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
+</div>
+<script>
+// Interactions de la maquette seulement : état par l'ancre (#vide, #resultats, #plus-tard, #erreur),
+// flèches pour choisir une ligne, Tab pour la source, mise à l'échelle à la largeur de la fenêtre.
+const etats=["vide","resultats","plus-tard","erreur"];
+function lireEtat(){const e=location.hash.slice(1);if(etats.includes(e))document.body.dataset.etat=e}
+lireEtat();addEventListener("hashchange",lireEtat);
+function visibles(sel){return[...document.querySelectorAll(sel)].filter(n=>n.offsetParent)}
+addEventListener("keydown",ev=>{
+  if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){
+    const r=visibles(".r");if(!r.length)return;let i=r.findIndex(n=>n.classList.contains("sel"));
+    r.forEach(n=>n.classList.remove("sel"));i=(i+(ev.key==="ArrowDown"?1:-1)+r.length)%r.length;
+    r[i].classList.add("sel");ev.preventDefault()}
+  if(ev.key==="Tab"){
+    const s=visibles(".sources span:not(.sep)");let i=s.findIndex(n=>n.classList.contains("on"));
+    s.forEach(n=>n.classList.remove("on"));i=(i+(ev.shiftKey?-1:1)+s.length)%s.length;
+    s[i].classList.add("on");ev.preventDefault()}
+});
+function echelle(){const s=document.querySelector(".scene"),k=Math.min(innerWidth/1600,1);
+  s.style.transform=`scale(${k})`;document.body.style.height=900*k+"px"}
+echelle();addEventListener("resize",echelle);
+</script>
+</body></html>
