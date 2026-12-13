@@ -19,7 +19,7 @@ namespace Vitrine;
 /// </summary>
 internal sealed class PanneauReglages : FenetreSansFocus
 {
-    private const double Ombre = 24; // marge laissée autour du verre pour son ombre
+    private const double OmbreWpf = 24; // marge laissée autour du verre pour son ombre, sans flou
     private const double Ecart = 12; // entre le widget et le panneau
 
     private readonly IWidget _widget;
@@ -30,6 +30,8 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private Cadre? _pres;
     private (double X, double Y) _souris;
     private bool _ferme;
+    private readonly Border _racine;
+    private double Ombre => _racine.Margin.Left;
 
     public PanneauReglages(IWidget widget, GestionnaireWidgets widgets)
     {
@@ -74,9 +76,9 @@ internal sealed class PanneauReglages : FenetreSansFocus
             Child = defaut,
         };
 
-        var racine = new Border
+        var racine = _racine = new Border
         {
-            Margin = new Thickness(Ombre),
+            Margin = new Thickness(OmbreWpf),
             Width = 292,
             Padding = new Thickness(14, 10, 14, 8),
             CornerRadius = new CornerRadius(14),
@@ -128,6 +130,16 @@ internal sealed class PanneauReglages : FenetreSansFocus
         _pres = pres;
         _ecran = pres is { } p ? Disposition.EcranDe(p, ecrans) : Ecrans.SousCurseur(ecrans);
         var hwnd = new WindowInteropHelper(this).EnsureHandle();
+        if (NatifVerre.Flouter(hwnd, true))
+        {
+            // Verre flouté par Windows (maquette) : la fenêtre a la taille du verre, coins et
+            // ombre de Windows ; la teinte s'éclaircit comme la maquette (0,62).
+            NatifVerre.Arrondir(hwnd, CoinsWindows.Arrondis);
+            _racine.Margin = new Thickness(0);
+            _racine.Effect = null;
+            _racine.CornerRadius = new CornerRadius(8);
+            _racine.Background = new SolidColorBrush(Color.FromArgb(0x9E, 0x16, 0x18, 0x1E));
+        }
         // Posé d'abord sur son écran, pour en prendre l'échelle avant d'être mesuré.
         Natif.Placer(hwnd, new Cadre(_ecran.Travail.X, _ecran.Travail.Y, 1, 1), avecTaille: false);
         ToujoursDevant = true; // au-dessus du voile de l'étagère et d'un widget « toujours devant »

@@ -9,8 +9,18 @@ public static class Plaque
 {
     public const string Groupe = "Plaque";
 
+    /// <summary>
+    /// Flou acrylique de Windows derrière la plaque (le verre des maquettes). Les coins sont alors
+    /// ceux que Windows 11 sait arrondir (<see cref="CoinsDeWindows"/>) : 4 ou 8 px, pas plus.
+    /// </summary>
+    public static readonly ReglageInterrupteur Flou = new("verre.flou", "Flou", Groupe, defaut: true)
+    {
+        Aide = "Floute ce qui est derrière le widget, comme un verre dépoli",
+    };
+
+    /// <summary>Opacité de la teinte : sur le flou, 45 % comme la maquette ; sans flou, la monter.</summary>
     public static readonly ReglageNombre Opacite =
-        new("verre.opacite", "Opacité", Groupe, defaut: 80, min: 20, max: 100, pas: 5, unite: "%");
+        new("verre.opacite", "Opacité", Groupe, defaut: 45, min: 0, max: 100, pas: 5, unite: "%");
 
     /// <summary>Teintes sombres seulement : le texte des widgets reste clair.</summary>
     public static readonly ReglageCouleur Teinte = new("verre.teinte", "Teinte", Groupe, "#16181E",
@@ -21,13 +31,30 @@ public static class Plaque
     public static readonly ReglageChoix Coins = new("verre.coins", "Coins", Groupe,
         [new Option("carres", "Carrés"), new Option("arrondis", "Arrondis"), new Option("ronds", "Ronds")], "arrondis");
 
-    public static readonly IReadOnlyList<Reglage> Reglages = [Opacite, Teinte, Bordure, Coins];
+    public static readonly IReadOnlyList<Reglage> Reglages = [Flou, Opacite, Teinte, Bordure, Coins];
 
-    /// <summary>Rayon des coins de la plaque, en pixels logiques.</summary>
-    public static double Rayon(string coins) => coins switch
-    {
-        "carres" => 4,
-        "ronds" => 26,
-        _ => 14,
-    };
+    /// <summary>Rayon des coins de la plaque, en pixels logiques (imposé par Windows avec le flou).</summary>
+    public static double Rayon(string coins, bool flou) => flou
+        ? CoinsDeWindows(coins) == CoinsWindows.Petits ? 4 : 8
+        : coins switch
+        {
+            "carres" => 4,
+            "ronds" => 26,
+            _ => 14,
+        };
+
+    /// <summary>
+    /// Les coins demandés à Windows 11 pour une fenêtre floutée : il arrondit le flou lui-même
+    /// (une découpe de la fenêtre le laisserait déborder en carré), à 4 ou 8 px seulement.
+    /// </summary>
+    public static CoinsWindows CoinsDeWindows(string coins) => coins == "carres" ? CoinsWindows.Petits : CoinsWindows.Arrondis;
+}
+
+/// <summary>DWMWA_WINDOW_CORNER_PREFERENCE de Windows 11.</summary>
+public enum CoinsWindows
+{
+    ParDefaut = 0,
+    Carres = 1,
+    Arrondis = 2,
+    Petits = 3,
 }

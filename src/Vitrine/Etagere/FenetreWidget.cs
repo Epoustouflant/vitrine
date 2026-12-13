@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Vitrine.Coeur.Modules;
 using Vitrine.Coeur.Placement;
 
 namespace Vitrine;
@@ -45,8 +46,16 @@ internal sealed class FenetreWidget : FenetreSansFocus
 
     public void ChoisirTaille(Taille taille) => _echelle.ScaleX = _echelle.ScaleY = PlacementWidget.Facteur(taille);
 
-    /// <summary>Applique les réglages de plaque du widget (opacité, teinte, bordure, coins).</summary>
-    public void Habiller(Apparence apparence) => apparence.Appliquer(_plaque);
+    /// <summary>
+    /// Applique les réglages de plaque du widget : flou de Windows derrière la fenêtre (qui a
+    /// exactement la taille de la plaque), coins, opacité, teinte, bordure.
+    /// </summary>
+    public void Habiller(Apparence apparence)
+    {
+        var flou = NatifVerre.Flouter(Hwnd, apparence.Flou) && apparence.Flou;
+        NatifVerre.Arrondir(Hwnd, flou ? Coeur.Modules.Plaque.CoinsDeWindows(apparence.Coins) : CoinsWindows.Carres);
+        (flou ? apparence : apparence.SansFlou()).Appliquer(_plaque, flou, _echelle.ScaleX);
+    }
 
     /// <summary>La plaque de verre d'un widget, à sa taille de base, contenu compris.</summary>
     public static Border Plaque(WidgetPose widget, FrameworkElement contenu, Transform? echelle = null)

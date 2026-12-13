@@ -213,7 +213,7 @@ internal sealed class FenetreEtagere : FenetreSansFocus
     private FrameworkElement CaseMiniature(WidgetPose widget)
     {
         var plaque = FenetreWidget.Plaque(widget, widget.CreerApercu(), new ScaleTransform(Miniature, Miniature));
-        _etagere.Apparence(widget).Appliquer(plaque);
+        _etagere.Apparence(widget).SansFlou().Appliquer(plaque);
         plaque.IsHitTestVisible = false;
         var mini = new Border
         {

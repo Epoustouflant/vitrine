@@ -39,11 +39,12 @@ public sealed class ReglagesCommunsTests : IDisposable
     {
         var g = Gestionnaire(new WidgetFactice("pose", "Posé"));
 
-        Assert.Equal(80, g.Valeur("pose", Plaque.Opacite));
+        Assert.True(g.Valeur("pose", Plaque.Flou));
+        Assert.Equal(45, g.Valeur("pose", Plaque.Opacite));
         Assert.Equal("#16181E", g.Valeur("pose", Plaque.Teinte));
         Assert.True(g.Valeur("pose", Plaque.Bordure));
         Assert.Equal("arrondis", g.Valeur("pose", Plaque.Coins));
-        Assert.Equal(14, Plaque.Rayon(g.Valeur("pose", Plaque.Coins)));
+        Assert.Equal(14, Plaque.Rayon(g.Valeur("pose", Plaque.Coins), flou: false));
     }
 
     [Fact]
@@ -54,7 +55,7 @@ public sealed class ReglagesCommunsTests : IDisposable
         g.Changer("p1", Plaque.Opacite, 40);
 
         Assert.Equal(40, g.Valeur("p1", Plaque.Opacite));
-        Assert.Equal(80, g.Valeur("p2", Plaque.Opacite));
+        Assert.Equal(45, g.Valeur("p2", Plaque.Opacite));
     }
 
     [Fact]
@@ -96,4 +97,21 @@ public sealed class ReglagesCommunsTests : IDisposable
         var copie = new ReglageInterrupteur("verre.bordure", "Bordure", Groupes.Design);
         Assert.Throws<ArgumentException>(() => Gestionnaire(new WidgetFactice("pose", "Posé") { ReglagesDeclares = [copie] }));
     }
+
+    [Theory]
+    [InlineData("carres", CoinsWindows.Petits, 4)]
+    [InlineData("arrondis", CoinsWindows.Arrondis, 8)]
+    [InlineData("ronds", CoinsWindows.Arrondis, 8)]
+    public void Avec_le_flou_les_coins_sont_ceux_que_Windows_sait_arrondir(string coins, CoinsWindows attendu, double rayon)
+    {
+        Assert.Equal(attendu, Plaque.CoinsDeWindows(coins));
+        Assert.Equal(rayon, Plaque.Rayon(coins, flou: true));
+    }
+
+    [Theory]
+    [InlineData("carres", 4)]
+    [InlineData("arrondis", 14)]
+    [InlineData("ronds", 26)]
+    public void Sans_flou_les_coins_sont_libres(string coins, double rayon) =>
+        Assert.Equal(rayon, Plaque.Rayon(coins, flou: false));
 }

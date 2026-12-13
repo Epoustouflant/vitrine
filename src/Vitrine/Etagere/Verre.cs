@@ -7,8 +7,9 @@ namespace Vitrine;
 
 /// <summary>
 /// Le verre des maquettes (docs/maquette/commun.css) : couleurs, plaques et petits éléments
-/// partagés par l'étagère, les widgets et leur menu. WPF ne floute pas ce qui est derrière une
-/// fenêtre : la plaque est donc plus couvrante que dans la maquette, pour rester lisible.
+/// partagés par l'étagère, les widgets et leur menu. WPF seul ne floute pas ce qui est derrière une
+/// fenêtre : les widgets posés et le panneau de réglages demandent le flou à Windows
+/// (<see cref="NatifVerre"/>) ; l'étagère et le menu, sans flou, gardent un verre plus couvrant.
 /// </summary>
 internal static class Verre
 {
