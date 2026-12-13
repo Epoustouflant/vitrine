@@ -73,8 +73,15 @@ public sealed class TaillesBarreTests
     [Fact]
     public void La_barre_est_moyenne_par_defaut_et_les_tailles_croissent()
     {
-        Assert.Equal(TailleBarre.Moyenne, new OptionsSpotlight().Taille);
+        Assert.Equal(TailleBarre.Moyenne, ReglagesSpotlight.TailleDe(ReglagesSpotlight.Taille.Defaut));
         Assert.True(TaillesBarre.Facteur(TailleBarre.Petite) < TaillesBarre.Facteur(TailleBarre.Moyenne));
         Assert.True(TaillesBarre.Facteur(TailleBarre.Moyenne) < TaillesBarre.Facteur(TailleBarre.Grande));
+    }
+
+    [Fact]
+    public void Chaque_option_du_reglage_Taille_donne_une_taille_de_barre()
+    {
+        Assert.Equal([TailleBarre.Petite, TailleBarre.Moyenne, TailleBarre.Grande],
+            ReglagesSpotlight.Taille.Options.Select(o => ReglagesSpotlight.TailleDe(o.Valeur)));
     }
 }

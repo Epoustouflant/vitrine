@@ -58,10 +58,16 @@ internal static partial class NatifVerre
         }
     }
 
-    /// <summary>Coins arrondis par Windows 11, lissés, flou compris (sans effet avant Windows 11).</summary>
+    /// <summary>
+    /// Coins arrondis par Windows 11, lissés, flou compris (sans effet avant Windows 11). Windows
+    /// trace alors aussi un filet clair autour de la fenêtre, par-dessus le nôtre : il est retiré,
+    /// pour que seule la bordure de la plaque (réglage « Bordure ») compte.
+    /// </summary>
     public static void Arrondir(nint hwnd, CoinsWindows coins)
     {
         var preference = (int)coins;
         DwmSetWindowAttribute(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, ref preference, sizeof(int));
+        var aucun = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE
+        DwmSetWindowAttribute(hwnd, 34 /* DWMWA_BORDER_COLOR */, ref aucun, sizeof(int));
     }
 }
