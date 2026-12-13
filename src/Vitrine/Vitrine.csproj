@@ -36,6 +36,8 @@
     <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
     <ProjectReference Include="..\Vitrine.Coeur\Vitrine.Coeur.csproj" />
+    <!-- Logo de la zone de notification, chargé à la taille voulue par IconeNotification. -->
+    <EmbeddedResource Include="..\..\logo\vitrine.ico" LogicalName="Vitrine.logo.ico" />
   </ItemGroup>
 
   <ItemGroup>
