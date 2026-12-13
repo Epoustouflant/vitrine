@@ -22,6 +22,9 @@ public sealed class ReglagesWidget
     public bool Allume { get; set; }
     public JsonObject? Options { get; set; }
 
+    /// <summary>Valeurs choisies pour les réglages déclarés (<see cref="Modules.IWidget.Reglages"/>), par clé.</summary>
+    public JsonObject? Reglages { get; set; }
+
     /// <summary>Place du widget sur le bureau (étagère et placement), s'il se pose.</summary>
     public Placement.PlacementWidget? Placement { get; set; }
 }

@@ -16,6 +16,12 @@ public sealed class GestionnaireWidgets
         var double_ = Widgets.GroupBy(w => w.Id).FirstOrDefault(g => g.Count() > 1);
         if (double_ is not null)
             throw new ArgumentException($"Deux widgets ont l'identifiant « {double_.Key} »");
+        foreach (var w in Widgets)
+        {
+            var cle = w.Reglages.GroupBy(r => r.Cle).FirstOrDefault(g => g.Count() > 1);
+            if (cle is not null)
+                throw new ArgumentException($"Le widget « {w.Id} » a deux réglages « {cle.Key} »");
+        }
         _magasin = magasin;
         _services = services;
     }
@@ -58,6 +64,62 @@ public sealed class GestionnaireWidgets
     {
         foreach (var w in Widgets.Where(w => EstAllume(w.Id)).Reverse())
             Arreter(w);
+    }
+
+    // --- Réglages déclarés (IWidget.Reglages) ---
+
+    /// <summary>La valeur d'un réglage du widget (son défaut s'il n'a pas été changé), allumé ou non.</summary>
+    public T Valeur<T>(string id, Reglage<T> reglage) where T : notnull =>
+        reglage.Lire(ReglageDe(id, reglage.Cle, _magasin.Widget(id).Reglages));
+
+    /// <summary>
+    /// Change un réglage du widget, le prévient s'il est allumé, et écrit le fichier, sauf
+    /// <paramref name="enregistrer"/> à faux (curseur qu'on fait glisser : <see cref="Enregistrer"/> au lâcher).
+    /// </summary>
+    public void Changer<T>(string id, Reglage<T> reglage, T valeur, bool enregistrer = true) where T : notnull
+    {
+        var reglages = _magasin.Widget(id).Reglages ??= [];
+        var avant = reglage.Lire(ReglageDe(id, reglage.Cle, reglages));
+        reglages[reglage.Cle] = reglage.Ecrire(valeur);
+        if (enregistrer) _magasin.Enregistrer();
+        if (!EqualityComparer<T>.Default.Equals(avant, reglage.Lire(reglages[reglage.Cle])))
+            Prevenir(id, [reglage]);
+    }
+
+    /// <summary>Remet tous les réglages du widget à leur défaut.</summary>
+    public void ToutParDefaut(string id)
+    {
+        var w = Trouver(id);
+        var reglages = _magasin.Widget(id).Reglages;
+        _magasin.Widget(id).Reglages = null;
+        _magasin.Enregistrer();
+        if (reglages is not null) Prevenir(id, w.Reglages.Where(r => reglages.ContainsKey(r.Cle)).ToList());
+    }
+
+    /// <summary>Écrit le fichier de réglages (après des changements non enregistrés).</summary>
+    public void Enregistrer() => _magasin.Enregistrer();
+
+    private System.Text.Json.Nodes.JsonNode? ReglageDe(string id, string cle, System.Text.Json.Nodes.JsonObject? reglages)
+    {
+        if (Trouver(id).Reglages.All(r => r.Cle != cle))
+            throw new ArgumentException($"Le widget « {id} » n'a pas de réglage « {cle} »");
+        return reglages?[cle];
+    }
+
+    private void Prevenir(string id, IReadOnlyList<Reglage> changes)
+    {
+        if (!_allumes.TryGetValue(id, out var contexte)) return;
+        foreach (var r in changes)
+        {
+            try
+            {
+                contexte.Prevenir(r);
+            }
+            catch (Exception e)
+            {
+                _services.Journal.Erreur(id, $"réglage « {r.Cle} »", e);
+            }
+        }
     }
 
     private IWidget Trouver(string id) =>

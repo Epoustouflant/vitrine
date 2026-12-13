@@ -89,6 +89,23 @@ public sealed class ContexteWidget
         _magasin.Enregistrer();
     }
 
+    /// <summary>La valeur d'un de ses réglages déclarés (<see cref="IWidget.Reglages"/>).</summary>
+    public T Valeur<T>(Reglage<T> reglage) where T : notnull => reglage.Lire(_magasin.Widget(Id).Reglages?[reglage.Cle]);
+
+    /// <summary>
+    /// Un de ses réglages vient de changer (panneau du clic droit) : le widget relit sa valeur et
+    /// s'actualise. Appelé sur le fil de l'interface ; plus jamais après l'extinction.
+    /// </summary>
+    public event Action<Reglage>? ReglageChange;
+
+    /// <summary>Ouvre le panneau de réglages du widget (depuis un clic droit sur sa propre fenêtre).</summary>
+    public void OuvrirReglages() => _services.OuvrirReglages(Id);
+
+    internal void Prevenir(Reglage reglage)
+    {
+        if (!Libere) ReglageChange?.Invoke(reglage);
+    }
+
     internal void Liberer()
     {
         if (Libere) return;
@@ -105,6 +122,7 @@ public sealed class ContexteWidget
             }
         }
         _gardes.Clear();
+        ReglageChange = null;
     }
 
     private sealed class Nettoyage(Action action) : IDisposable
