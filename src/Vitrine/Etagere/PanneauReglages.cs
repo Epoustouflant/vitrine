@@ -165,7 +165,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private void Remplir()
     {
         _lignes.Children.Clear();
-        foreach (var groupe in _widget.Reglages.GroupBy(r => r.Groupe))
+        foreach (var groupe in _widgets.ReglagesDe(_widget.Id).GroupBy(r => r.Groupe))
         {
             _lignes.Children.Add(new TextBlock
             {

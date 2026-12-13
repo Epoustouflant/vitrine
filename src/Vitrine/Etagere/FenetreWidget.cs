@@ -18,6 +18,7 @@ internal sealed class FenetreWidget : FenetreSansFocus
     private const double Seuil = 4;
 
     private readonly ScaleTransform _echelle = new(1, 1);
+    private readonly Border _plaque;
     private (double X, double Y)? _appui;
     private bool _glisse;
 
@@ -29,7 +30,7 @@ internal sealed class FenetreWidget : FenetreSansFocus
         FontFamily = Verre.Police;
         Foreground = Verre.Texte;
         UseLayoutRounding = true;
-        Content = Plaque(widget, contenu, _echelle);
+        Content = _plaque = Plaque(widget, contenu, _echelle);
         SourceInitialized += (_, _) => HwndSource.FromHwnd(Hwnd)?.AddHook(Recevoir);
     }
 
@@ -43,6 +44,9 @@ internal sealed class FenetreWidget : FenetreSansFocus
     public Cadre Cadre => Natif.CadreFenetre(Hwnd);
 
     public void ChoisirTaille(Taille taille) => _echelle.ScaleX = _echelle.ScaleY = PlacementWidget.Facteur(taille);
+
+    /// <summary>Applique les réglages de plaque du widget (opacité, teinte, bordure, coins).</summary>
+    public void Habiller(Apparence apparence) => apparence.Appliquer(_plaque);
 
     /// <summary>La plaque de verre d'un widget, à sa taille de base, contenu compris.</summary>
     public static Border Plaque(WidgetPose widget, FrameworkElement contenu, Transform? echelle = null)

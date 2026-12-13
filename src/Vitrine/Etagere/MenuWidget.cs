@@ -11,7 +11,7 @@ namespace Vitrine;
 
 /// <summary>
 /// Le menu d'un widget posé, au clic droit (maquette « reglage ») : trois tailles, « Toujours
-/// devant », « Réglages » (s'il en déclare, voir <see cref="PanneauReglages"/>), « Ranger ». Petit verre, des icônes, aucun texte de plus.
+/// devant », « Réglages » (les siens et sa plaque, voir <see cref="PanneauReglages"/>), « Ranger ». Petit verre, des icônes, aucun texte de plus.
 /// </summary>
 internal static class MenuWidget
 {

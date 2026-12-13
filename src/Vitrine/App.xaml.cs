@@ -54,7 +54,9 @@ public partial class App : System.Windows.Application
         _magasin.Charger();
         _raccourcis = new Raccourcis();
         Services = new ServicesSocle(_journal, _raccourcis, Dispatcher);
-        Widgets = new GestionnaireWidgets(DecouverteWidgets.Trouver(typeof(App).Assembly), _magasin, Services);
+        // Les widgets posés ont en plus les réglages de leur plaque de verre, appliqués par le socle.
+        Widgets = new GestionnaireWidgets(DecouverteWidgets.Trouver(typeof(App).Assembly), _magasin, Services,
+            w => w is WidgetPose ? Plaque.Reglages : []);
 
         // Une copie d'essai (--instance) ne s'inscrit jamais au démarrage de Windows.
         if (!Lancement.EstEssai && Environment.ProcessPath is { } exe)

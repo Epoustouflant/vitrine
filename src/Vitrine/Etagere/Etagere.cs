@@ -38,6 +38,7 @@ internal sealed class Etagere : IDisposable
         _raccourcis = raccourcis;
         _essai = essai;
         _widgets.Change += Changer;
+        _widgets.ReglageChange += ReglageChange;
         SystemEvents.DisplaySettingsChanged += EcransChanges;
     }
 
@@ -124,6 +125,7 @@ internal sealed class Etagere : IDisposable
         if (widget.Fenetre is not { } fenetre) return;
         var placement = _placements.De(widget.Id);
         fenetre.ChoisirTaille(placement.Taille);
+        fenetre.Habiller(Apparence(widget));
         var cadre = _placements.CadreDe(widget.Id, widget.Taille.Width, widget.Taille.Height, Ecrans.Lire());
         Natif.Placer(fenetre.Hwnd, cadre, avecTaille: false);
         if (!fenetre.IsVisible) fenetre.Show();
@@ -187,7 +189,7 @@ internal sealed class Etagere : IDisposable
                 _placements.ChoisirDevant(id, devant);
                 if (!Ouverte) Ranger(fenetre);
             },
-            fenetre.Widget.Reglages.Count > 0 ? () => OuvrirReglages(id) : null,
+            AReglages(fenetre.Widget) ? () => OuvrirReglages(id) : null,
             () => _widgets.Eteindre(id));
     }
 
@@ -197,10 +199,24 @@ internal sealed class Etagere : IDisposable
     /// Ouvre le panneau de réglages d'un widget : à côté de lui s'il est posé, sinon près de la
     /// souris. Un seul panneau à la fois. Rien pour un widget sans réglage déclaré.
     /// </summary>
+    public bool AReglages(IWidget widget) => _widgets.ReglagesDe(widget.Id).Count > 0;
+
+    /// <summary>La plaque du widget selon ses réglages communs.</summary>
+    public Apparence Apparence(WidgetPose widget) => Vitrine.Apparence.De(_widgets, widget.Id);
+
+    /// <summary>Un réglage de plaque a changé : on rhabille le widget posé et sa miniature.</summary>
+    private void ReglageChange(string id, Reglage reglage)
+    {
+        if (!Plaque.Reglages.Contains(reglage)) return;
+        if (_widgets.Widgets.FirstOrDefault(w => w.Id == id) is WidgetPose { Fenetre: { } fenetre } pose)
+            fenetre.Habiller(Apparence(pose));
+        _fenetre?.Remplir();
+    }
+
     public void OuvrirReglages(string id)
     {
         var widget = _widgets.Widgets.FirstOrDefault(w => w.Id == id);
-        if (widget is null || widget.Reglages.Count == 0) return;
+        if (widget is null || !AReglages(widget)) return;
         _panneau?.Fermer();
         var panneau = new PanneauReglages(widget, _widgets);
         panneau.Closed += (_, _) =>
@@ -235,6 +251,7 @@ internal sealed class Etagere : IDisposable
     {
         var apercu = new FenetreWidget(widget, widget.CreerApercu());
         apercu.ChoisirTaille(_placements.De(widget.Id).Taille);
+        apercu.Habiller(Apparence(widget));
         apercu.ToujoursDevant = true;
         DebutGlisser(widget, apercu, apercu: true, priseX, priseY);
         apercu.Show();
@@ -326,5 +343,6 @@ internal sealed class Etagere : IDisposable
         _attenteEcrans?.Stop();
         SystemEvents.DisplaySettingsChanged -= EcransChanges;
         _widgets.Change -= Changer;
+        _widgets.ReglageChange -= ReglageChange;
     }
 }

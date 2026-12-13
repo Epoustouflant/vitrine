@@ -9,16 +9,20 @@ public sealed class GestionnaireWidgets
     private readonly MagasinReglages _magasin;
     private readonly IServicesSocle _services;
     private readonly Dictionary<string, ContexteWidget> _allumes = [];
+    private readonly Func<IWidget, IReadOnlyList<Reglage>> _communs;
 
-    public GestionnaireWidgets(IEnumerable<IWidget> widgets, MagasinReglages magasin, IServicesSocle services)
+    /// <param name="communs">Réglages que le socle ajoute à un widget (la <see cref="Plaque"/> des widgets posés).</param>
+    public GestionnaireWidgets(IEnumerable<IWidget> widgets, MagasinReglages magasin, IServicesSocle services,
+        Func<IWidget, IReadOnlyList<Reglage>>? communs = null)
     {
+        _communs = communs ?? (_ => []);
         Widgets = widgets.ToList();
         var double_ = Widgets.GroupBy(w => w.Id).FirstOrDefault(g => g.Count() > 1);
         if (double_ is not null)
             throw new ArgumentException($"Deux widgets ont l'identifiant « {double_.Key} »");
         foreach (var w in Widgets)
         {
-            var cle = w.Reglages.GroupBy(r => r.Cle).FirstOrDefault(g => g.Count() > 1);
+            var cle = Tous(w).GroupBy(r => r.Cle).FirstOrDefault(g => g.Count() > 1);
             if (cle is not null)
                 throw new ArgumentException($"Le widget « {w.Id} » a deux réglages « {cle.Key} »");
         }
@@ -30,6 +34,9 @@ public sealed class GestionnaireWidgets
 
     /// <summary>Un widget vient d'être allumé ou éteint.</summary>
     public event Action<IWidget>? Change;
+
+    /// <summary>Un réglage d'un widget vient de changer (réglages communs compris), allumé ou non.</summary>
+    public event Action<string, Reglage>? ReglageChange;
 
     public bool EstAllume(string id) => _allumes.ContainsKey(id);
 
@@ -66,7 +73,12 @@ public sealed class GestionnaireWidgets
             Arreter(w);
     }
 
-    // --- Réglages déclarés (IWidget.Reglages) ---
+    // --- Réglages déclarés (IWidget.Reglages) et communs ---
+
+    /// <summary>Les réglages du panneau d'un widget : les siens, puis ceux que le socle ajoute.</summary>
+    public IReadOnlyList<Reglage> ReglagesDe(string id) => Tous(Trouver(id));
+
+    private IReadOnlyList<Reglage> Tous(IWidget w) => [.. w.Reglages, .. _communs(w)];
 
     /// <summary>La valeur d'un réglage du widget (son défaut s'il n'a pas été changé), allumé ou non.</summary>
     public T Valeur<T>(string id, Reglage<T> reglage) where T : notnull =>
@@ -89,11 +101,11 @@ public sealed class GestionnaireWidgets
     /// <summary>Remet tous les réglages du widget à leur défaut.</summary>
     public void ToutParDefaut(string id)
     {
-        var w = Trouver(id);
+        var tous = ReglagesDe(id);
         var reglages = _magasin.Widget(id).Reglages;
         _magasin.Widget(id).Reglages = null;
         _magasin.Enregistrer();
-        if (reglages is not null) Prevenir(id, w.Reglages.Where(r => reglages.ContainsKey(r.Cle)).ToList());
+        if (reglages is not null) Prevenir(id, tous.Where(r => reglages.ContainsKey(r.Cle)).ToList());
     }
 
     /// <summary>Écrit le fichier de réglages (après des changements non enregistrés).</summary>
@@ -101,19 +113,21 @@ public sealed class GestionnaireWidgets
 
     private System.Text.Json.Nodes.JsonNode? ReglageDe(string id, string cle, System.Text.Json.Nodes.JsonObject? reglages)
     {
-        if (Trouver(id).Reglages.All(r => r.Cle != cle))
+        if (ReglagesDe(id).All(r => r.Cle != cle))
             throw new ArgumentException($"Le widget « {id} » n'a pas de réglage « {cle} »");
         return reglages?[cle];
     }
 
     private void Prevenir(string id, IReadOnlyList<Reglage> changes)
     {
-        if (!_allumes.TryGetValue(id, out var contexte)) return;
+        var propres = Trouver(id).Reglages;
+        _allumes.TryGetValue(id, out var contexte);
         foreach (var r in changes)
         {
             try
             {
-                contexte.Prevenir(r);
+                ReglageChange?.Invoke(id, r);
+                if (contexte is not null && propres.Contains(r)) contexte.Prevenir(r);
             }
             catch (Exception e)
             {

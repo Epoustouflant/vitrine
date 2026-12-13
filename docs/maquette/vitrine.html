@@ -60,8 +60,9 @@ body:not([data-etat="glisser"]) .e-glisser{display:none}
 body[data-etat="glisser"] .e-pas-glisser{display:none}
 body[data-etat="reglage"] #chambre{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
 
-/* Réglages : « Réglages » du menu (ou clic droit sur une pastille) ouvre le panneau du widget.
-   Chaque widget déclare les siens, rangés par groupe ; tout s'applique aussitôt, rien à valider. */
+/* Réglages : « Réglages » du menu (ou clic droit sur une case de l'étagère) ouvre le panneau du widget.
+   Chaque widget déclare les siens, rangés par groupe ; tout widget posé a en plus ceux de sa plaque
+   (groupe « Plaque », en fin de panneau). Tout s'applique aussitôt, rien à valider. */
 .panneau{position:absolute;display:none;width:292px;padding:14px 14px 10px;border-radius:14px;
   background:rgba(22,24,30,.62);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.16);
   box-shadow:0 20px 50px rgba(0,0,0,.45);font-size:14px}
@@ -141,10 +142,15 @@ body[data-etat="reglages"] #chambre{outline:1.5px solid rgba(255,255,255,.55);ou
     <div class="reg"><span>Humidité</span><span class="inter on"></span></div>
     <div class="reg"><span>CO₂</span><span class="inter on"></span></div>
     <h3>Design</h3>
-    <div class="reg"><span>Style</span><span class="seg"><i class="on">Verre</i><i>Plein</i><i>Nu</i></span></div>
-    <div class="reg"><span>Opacité</span><span class="curseur"><b style="width:66%"></b><u style="left:66%"></u></span><span class="val num">80 %</span></div>
+    <div class="reg"><span>Chiffres</span><span class="seg"><i class="on">Normaux</i><i>Gros</i></span></div>
     <h3>Couleur</h3>
     <div class="nuancier"><i style="background:#EEF1F5"></i><i class="on" style="background:#D6B06E"></i><i style="background:#7CE0B5"></i><i style="background:#6EB8FF"></i><i style="background:#B79CFF"></i><i style="background:#FF8FA3"></i><i style="background:#FFB020"></i><i style="background:#FF6B5B"></i></div>
+    <h3>Plaque</h3>
+    <div class="reg"><span>Opacité</span><span class="curseur"><b style="width:75%"></b><u style="left:75%"></u></span><span class="val num">80 %</span></div>
+    <div class="reg" style="min-height:24px"><span>Teinte</span></div>
+    <div class="nuancier"><i class="on" style="background:#16181E"></i><i style="background:#0E1A2B"></i><i style="background:#14241D"></i><i style="background:#2A1E14"></i><i style="background:#241A2E"></i><i style="background:#2B1418"></i><i style="background:#000"></i></div>
+    <div class="reg"><span>Bordure</span><span class="inter on"></span></div>
+    <div class="reg"><span>Coins</span><span class="seg"><i>Carrés</i><i class="on">Arrondis</i><i>Ronds</i></span></div>
     <footer><span>Par défaut</span></footer>
   </div>
 

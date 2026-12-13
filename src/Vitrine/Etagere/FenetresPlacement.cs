@@ -198,7 +198,7 @@ internal sealed class FenetreEtagere : FenetreSansFocus
                 Children = { visuel, nom },
             };
             // Clic droit sur une case : les réglages du widget, posé ou non, allumé ou non.
-            if (widget.Reglages.Count > 0)
+            if (_etagere.AReglages(widget))
                 cas.MouseRightButtonUp += (_, e) =>
                 {
                     e.Handled = true;
@@ -213,6 +213,7 @@ internal sealed class FenetreEtagere : FenetreSansFocus
     private FrameworkElement CaseMiniature(WidgetPose widget)
     {
         var plaque = FenetreWidget.Plaque(widget, widget.CreerApercu(), new ScaleTransform(Miniature, Miniature));
+        _etagere.Apparence(widget).Appliquer(plaque);
         plaque.IsHitTestVisible = false;
         var mini = new Border
         {
