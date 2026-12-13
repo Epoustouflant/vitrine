@@ -107,7 +107,10 @@ internal sealed class FenetreGuides : FenetreSansFocus
 internal sealed class FenetreEtagere : FenetreSansFocus
 {
     private const double Miniature = 0.56;
-    private const double Ombre = 30; // marge laissée autour du verre pour son ombre
+    private const double OmbreWpf = 30; // marge laissée autour du verre pour son ombre, sans flou
+
+    private readonly Border _verre;
+    private double Ombre => _verre.Margin.Left;
     private const double Seuil = 4;
 
     private readonly Etagere _etagere;
@@ -132,11 +135,11 @@ internal sealed class FenetreEtagere : FenetreSansFocus
         UseLayoutRounding = true;
         FontFamily = Verre.Police;
         Foreground = Verre.Texte;
-        Content = new Border
+        Content = _verre = new Border
         {
-            Margin = new Thickness(Ombre),
+            Margin = new Thickness(OmbreWpf),
             Padding = new Thickness(26, 16, 26, 12),
-            CornerRadius = new CornerRadius(20),
+            CornerRadius = new CornerRadius(Verre.Rayon),
             Background = Verre.Etagere,
             BorderBrush = Verre.Filet,
             BorderThickness = new Thickness(1),
@@ -152,6 +155,7 @@ internal sealed class FenetreEtagere : FenetreSansFocus
     public void Montrer()
     {
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
+        Verre.Flouter(hwnd, _verre, 0.30); // teinte de l'étagère de la maquette
         // Posée d'abord sur son écran, pour en prendre l'échelle avant d'être mesurée.
         Natif.Placer(hwnd, new Cadre(_ecran.Travail.X, _ecran.Travail.Y, 1, 1), avecTaille: false);
         Show();

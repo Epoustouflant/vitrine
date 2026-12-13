@@ -34,6 +34,26 @@ internal static class Verre
 
     public static readonly Brush Voile = Gel(Color.FromArgb(0x29, 0, 0, 0));
 
+    /// <summary>Rayon des coins de tout verre flouté : celui que Windows 11 donne (« Arrondis »).</summary>
+    public const double Rayon = 8;
+
+    /// <summary>
+    /// Floute par Windows ce qui est derrière la fenêtre d'un verre de l'app (étagère, menu,
+    /// panneau), comme la maquette : la fenêtre prend la taille du verre (plus de marge pour
+    /// l'ombre WPF), les coins de Windows, et la teinte légère de la maquette
+    /// (<paramref name="opacite"/>). Faux si Windows refuse : le verre reste tel quel, plus couvrant.
+    /// </summary>
+    public static bool Flouter(nint hwnd, Border verre, double opacite)
+    {
+        if (!NatifVerre.Flouter(hwnd, true)) return false;
+        NatifVerre.Arrondir(hwnd, Coeur.Modules.CoinsWindows.Arrondis);
+        verre.Margin = new Thickness(0);
+        verre.Effect = null;
+        verre.CornerRadius = new CornerRadius(Rayon);
+        verre.Background = Gel(Color.FromArgb((byte)Math.Round(opacite * 255), 0x16, 0x18, 0x1E));
+        return true;
+    }
+
     public static Effect Ombre(double flou = 40, double profondeur = 14, double opacite = 0.4) =>
         new DropShadowEffect { BlurRadius = flou, ShadowDepth = profondeur, Direction = 270, Opacity = opacite, Color = Colors.Black };
 

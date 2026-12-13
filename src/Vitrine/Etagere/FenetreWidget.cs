@@ -54,7 +54,7 @@ internal sealed class FenetreWidget : FenetreSansFocus
     {
         var flou = NatifVerre.Flouter(Hwnd, apparence.Flou) && apparence.Flou;
         NatifVerre.Arrondir(Hwnd, flou ? Coeur.Modules.Plaque.CoinsDeWindows(apparence.Coins) : CoinsWindows.Carres);
-        (flou ? apparence : apparence.SansFlou()).Appliquer(_plaque, flou, _echelle.ScaleX);
+        (flou ? apparence : apparence.SansFlou()).Appliquer(_plaque, _echelle.ScaleX);
     }
 
     /// <summary>La plaque de verre d'un widget, à sa taille de base, contenu compris.</summary>

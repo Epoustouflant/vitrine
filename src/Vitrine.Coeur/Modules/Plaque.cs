@@ -18,7 +18,10 @@ public static class Plaque
         Aide = "Floute ce qui est derrière le widget, comme un verre dépoli",
     };
 
-    /// <summary>Opacité de la teinte : sur le flou, 45 % comme la maquette ; sans flou, la monter.</summary>
+    /// <summary>
+    /// Opacité de la teinte : sur le flou, 45 % comme la maquette ; couper le flou la remet à 80 %,
+    /// le verre d'avant le flou (<see cref="OpaciteDe"/>), et le rallumer à 45 %.
+    /// </summary>
     public static readonly ReglageNombre Opacite =
         new("verre.opacite", "Opacité", Groupe, defaut: 45, min: 0, max: 100, pas: 5, unite: "%");
 
@@ -29,19 +32,18 @@ public static class Plaque
     public static readonly ReglageInterrupteur Bordure = new("verre.bordure", "Bordure", Groupe, defaut: true);
 
     public static readonly ReglageChoix Coins = new("verre.coins", "Coins", Groupe,
-        [new Option("carres", "Carrés"), new Option("arrondis", "Arrondis"), new Option("ronds", "Ronds")], "arrondis");
+        [new Option("carres", "Carrés"), new Option("arrondis", "Arrondis")], "arrondis");
+
+    /// <summary>L'opacité qui va avec le flou (allumé ou coupé), reprise quand on le bascule.</summary>
+    public static double OpaciteDe(bool flou) => flou ? Opacite.Defaut : 80;
 
     public static readonly IReadOnlyList<Reglage> Reglages = [Flou, Opacite, Teinte, Bordure, Coins];
 
-    /// <summary>Rayon des coins de la plaque, en pixels logiques (imposé par Windows avec le flou).</summary>
-    public static double Rayon(string coins, bool flou) => flou
-        ? CoinsDeWindows(coins) == CoinsWindows.Petits ? 4 : 8
-        : coins switch
-        {
-            "carres" => 4,
-            "ronds" => 26,
-            _ => 14,
-        };
+    /// <summary>
+    /// Rayon des coins de la plaque, en pixels logiques : ceux que Windows 11 sait donner au flou
+    /// (4 ou 8 px), avec ou sans flou, pour que tous les verres de l'app aient les mêmes coins.
+    /// </summary>
+    public static double Rayon(string coins) => CoinsDeWindows(coins) == CoinsWindows.Petits ? 4 : 8;
 
     /// <summary>
     /// Les coins demandés à Windows 11 pour une fenêtre floutée : il arrondit le flou lui-même

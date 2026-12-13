@@ -44,7 +44,7 @@ public sealed class ReglagesCommunsTests : IDisposable
         Assert.Equal("#16181E", g.Valeur("pose", Plaque.Teinte));
         Assert.True(g.Valeur("pose", Plaque.Bordure));
         Assert.Equal("arrondis", g.Valeur("pose", Plaque.Coins));
-        Assert.Equal(14, Plaque.Rayon(g.Valeur("pose", Plaque.Coins), flou: false));
+        Assert.Equal(8, Plaque.Rayon(g.Valeur("pose", Plaque.Coins)));
     }
 
     [Fact]
@@ -101,17 +101,36 @@ public sealed class ReglagesCommunsTests : IDisposable
     [Theory]
     [InlineData("carres", CoinsWindows.Petits, 4)]
     [InlineData("arrondis", CoinsWindows.Arrondis, 8)]
-    [InlineData("ronds", CoinsWindows.Arrondis, 8)]
-    public void Avec_le_flou_les_coins_sont_ceux_que_Windows_sait_arrondir(string coins, CoinsWindows attendu, double rayon)
+    public void Les_coins_sont_ceux_que_Windows_sait_arrondir_avec_ou_sans_flou(string coins, CoinsWindows attendu, double rayon)
     {
         Assert.Equal(attendu, Plaque.CoinsDeWindows(coins));
-        Assert.Equal(rayon, Plaque.Rayon(coins, flou: true));
+        Assert.Equal(rayon, Plaque.Rayon(coins));
     }
 
-    [Theory]
-    [InlineData("carres", 4)]
-    [InlineData("arrondis", 14)]
-    [InlineData("ronds", 26)]
-    public void Sans_flou_les_coins_sont_libres(string coins, double rayon) =>
-        Assert.Equal(rayon, Plaque.Rayon(coins, flou: false));
+    [Fact]
+    public void Des_coins_ronds_retenus_avant_valent_arrondis()
+    {
+        File.WriteAllText(_dossier.Chemins.Reglages, """{ "Widgets": { "pose": { "Reglages": { "verre.coins": "ronds" } } } }""");
+        var magasin = new MagasinReglages(_dossier.Chemins.Reglages);
+        magasin.Charger();
+        var g = new GestionnaireWidgets([new WidgetFactice("pose", "Posé")], magasin, _services, _ => Plaque.Reglages);
+
+        Assert.Equal("arrondis", g.Valeur("pose", Plaque.Coins));
+    }
+
+    [Fact]
+    public void Couper_le_flou_remet_l_opacite_d_avant_et_le_rallumer_celle_de_la_maquette()
+    {
+        var g = Gestionnaire(new WidgetFactice("pose", "Posé"));
+        var socle = new List<string>();
+        g.ReglageChange += (_, r) => socle.Add(r.Cle);
+
+        g.Changer("pose", Plaque.Flou, false);
+        Assert.Equal(80, g.Valeur("pose", Plaque.Opacite));
+        g.Changer("pose", Plaque.Opacite, 90);
+        g.Changer("pose", Plaque.Flou, true);
+        Assert.Equal(45, g.Valeur("pose", Plaque.Opacite));
+
+        Assert.Equal(["verre.flou", "verre.opacite", "verre.opacite", "verre.flou", "verre.opacite"], socle);
+    }
 }

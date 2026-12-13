@@ -19,10 +19,10 @@ internal sealed record Apparence(bool Flou, double Opacite, Color Teinte, bool B
         widgets.Valeur(id, Plaque.Coins));
 
     /// <summary>
-    /// Habille la plaque WPF. <paramref name="flou"/> : la fenêtre est vraiment floutée (les coins
-    /// sont alors ceux de Windows, à l'échelle près : <paramref name="facteur"/> de la taille choisie).
+    /// Habille la plaque WPF ; <paramref name="facteur"/> : l'échelle de la taille choisie (ou de la
+    /// miniature), pour garder les coins de Windows à l'écran.
     /// </summary>
-    public void Appliquer(Border plaque, bool flou = false, double facteur = 1)
+    public void Appliquer(Border plaque, double facteur = 1)
     {
         // Jamais tout à fait transparente : une fenêtre transparente laisse passer les clics.
         var alpha = (byte)Math.Max(1, Math.Round(Opacite * 255));
@@ -30,7 +30,8 @@ internal sealed record Apparence(bool Flou, double Opacite, Color Teinte, bool B
         fond.Freeze();
         plaque.Background = fond;
         plaque.BorderBrush = Bordure ? Verre.Filet : Brushes.Transparent;
-        plaque.CornerRadius = new CornerRadius(Plaque.Rayon(Coins, flou) / (flou ? facteur : 1));
+        // Divisé par l'échelle de la taille choisie : les coins restent à 4 ou 8 px à l'écran.
+        plaque.CornerRadius = new CornerRadius(Plaque.Rayon(Coins) / facteur);
     }
 
     /// <summary>

@@ -94,8 +94,11 @@ public sealed class GestionnaireWidgets
         var avant = reglage.Lire(ReglageDe(id, reglage.Cle, reglages));
         reglages[reglage.Cle] = reglage.Ecrire(valeur);
         if (enregistrer) _magasin.Enregistrer();
-        if (!EqualityComparer<T>.Default.Equals(avant, reglage.Lire(reglages[reglage.Cle])))
-            Prevenir(id, [reglage]);
+        if (EqualityComparer<T>.Default.Equals(avant, reglage.Lire(reglages[reglage.Cle]))) return;
+        Prevenir(id, [reglage]);
+        // Le flou change le verre : l'opacité reprend celle qui va avec (Plaque.OpaciteDe).
+        if (ReferenceEquals(reglage, Plaque.Flou) && ReglagesDe(id).Contains(Plaque.Opacite))
+            Changer(id, Plaque.Opacite, Plaque.OpaciteDe(Valeur(id, Plaque.Flou)), enregistrer);
     }
 
     /// <summary>Remet tous les réglages du widget à leur défaut.</summary>

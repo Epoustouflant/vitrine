@@ -81,7 +81,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
             Margin = new Thickness(OmbreWpf),
             Width = 292,
             Padding = new Thickness(14, 10, 14, 8),
-            CornerRadius = new CornerRadius(14),
+            CornerRadius = new CornerRadius(Verre.Rayon),
             Background = Verre.Menu,
             BorderBrush = Verre.Filet,
             BorderThickness = new Thickness(1),
@@ -130,16 +130,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
         _pres = pres;
         _ecran = pres is { } p ? Disposition.EcranDe(p, ecrans) : Ecrans.SousCurseur(ecrans);
         var hwnd = new WindowInteropHelper(this).EnsureHandle();
-        if (NatifVerre.Flouter(hwnd, true))
-        {
-            // Verre flouté par Windows (maquette) : la fenêtre a la taille du verre, coins et
-            // ombre de Windows ; la teinte s'éclaircit comme la maquette (0,62).
-            NatifVerre.Arrondir(hwnd, CoinsWindows.Arrondis);
-            _racine.Margin = new Thickness(0);
-            _racine.Effect = null;
-            _racine.CornerRadius = new CornerRadius(8);
-            _racine.Background = new SolidColorBrush(Color.FromArgb(0x9E, 0x16, 0x18, 0x1E));
-        }
+        Verre.Flouter(hwnd, _racine, 0.62); // teinte du panneau de la maquette
         // Posé d'abord sur son écran, pour en prendre l'échelle avant d'être mesuré.
         Natif.Placer(hwnd, new Cadre(_ecran.Travail.X, _ecran.Travail.Y, 1, 1), avecTaille: false);
         ToujoursDevant = true; // au-dessus du voile de l'étagère et d'un widget « toujours devant »

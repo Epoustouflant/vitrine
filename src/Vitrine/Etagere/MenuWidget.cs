@@ -77,7 +77,7 @@ internal static class MenuWidget
             Margin = new Thickness(0, 0, 24, 24), // place pour l'ombre
             MinWidth = 186,
             Padding = new Thickness(6),
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(Verre.Rayon),
             Background = Verre.Menu,
             BorderBrush = Verre.Filet,
             BorderThickness = new Thickness(1),
@@ -88,6 +88,13 @@ internal static class MenuWidget
         TextElement.SetFontSize(racine, 14);
         TextElement.SetForeground(racine, Verre.Texte);
         popup.Child = racine;
+        // Le popup a sa propre fenêtre, créée à l'ouverture : on la floute alors (teinte du menu
+        // de la maquette).
+        popup.Opened += (_, _) =>
+        {
+            if (PresentationSource.FromVisual(racine) is System.Windows.Interop.HwndSource source)
+                Verre.Flouter(source.Handle, racine, 0.55);
+        };
         popup.IsOpen = true;
     }
 
