@@ -5,7 +5,7 @@ namespace Vitrine;
 
 /// <summary>
 /// L'icône de la zone de notification : clic pour l'étagère, menu court (étagère, démarrage avec
-/// Windows, quitter).
+/// Windows, mise à jour, quitter) et bulles.
 /// </summary>
 internal sealed class IconeNotification : IDisposable
 {
@@ -27,6 +27,7 @@ internal sealed class IconeNotification : IDisposable
             menu.Items.Add(demarrage);
         }
 
+        menu.Items.Add(app.CreerItemMiseAJour());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => app.Quitter());
 
@@ -43,6 +44,10 @@ internal sealed class IconeNotification : IDisposable
             if (e.Button == Forms.MouseButtons.Left) app.OuvrirEtagere();
         };
     }
+
+    public void Bulle(Vitrine.Coeur.Bulle bulle) =>
+        _icone.ShowBalloonTip(5000, bulle.Titre, bulle.Texte,
+            bulle.Alerte ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info);
 
     public void Dispose()
     {

@@ -1,0 +1,106 @@
+# Construit Vitrine.exe et son installeur, et les publie à chaque push sur main : l'app propose ensuite
+# l'exe en mise à jour (menu de l'icône). Repris de Témoin. Version 0.1.N : majeure et mineure de
+# src/Vitrine/Vitrine.csproj, N = numéro du run.
+name: Construire et publier
+
+on:
+  push:
+    branches: [main]
+    # Ni la doc ni les maquettes ne changent l'exe.
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publier-${{ github.ref }}
+
+jobs:
+  construire:
+    # L'exe WPF se compile sous Linux (EnableWindowsTargeting), comme sur leo-server.
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests
+        run: dotnet test -c Release
+
+      - name: Version
+        id: version
+        run: |
+          base=$(grep -oP '(?<=<Version>)\d+\.\d+' src/Vitrine/Vitrine.csproj)
+          echo "version=$base.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Exe
+        run: dotnet publish src/Vitrine -c Release -o publi -p:Version=${{ steps.version.outputs.version }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: publi/Vitrine.exe
+
+  installeur:
+    # Inno Setup ne tourne que sous Windows.
+    needs: construire
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+          path: publi
+
+      - name: Installeur
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc.FullName "/DVersion=${{ needs.construire.outputs.version }}" "/DExe=$PWD\publi" installeur\Vitrine.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installeur
+          path: publi/Vitrine-installation.exe
+
+  publier:
+    needs: [construire, installeur]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.construire.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: publi
+          merge-multiple: true
+
+      - name: Publication GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          precedente=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          {
+            echo "Première installation : Vitrine-installation.exe. Ensuite, Vitrine se met à jour depuis le menu de son icône (« Installer la version … »)."
+            echo
+            echo "Changements :"
+            git log --no-merges --pretty='- %s' ${precedente:+$precedente..}HEAD | head -50
+          } > notes.md
+          gh release create "v$VERSION" publi/Vitrine.exe publi/Vitrine-installation.exe \
+            --target "$GITHUB_SHA" --title "Vitrine $VERSION" --notes-file notes.md
