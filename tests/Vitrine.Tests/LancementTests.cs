@@ -30,3 +30,30 @@ public class LancementTests
     public void Un_argument_douteux_est_refuse(params string[] arguments) =>
         Assert.Throws<ArgumentException>(() => Lancement.Lire(arguments));
 }
+
+public class LancementApresMiseAJourTests
+{
+    [Fact]
+    public void Relancee_apres_une_mise_a_jour_elle_le_sait()
+    {
+        Assert.False(Lancement.Lire([]).ApresMiseAJour);
+        var l = Lancement.Lire(["--instance", "fil-557", "--apres-mise-a-jour"]);
+        Assert.True(l.ApresMiseAJour);
+        Assert.Equal("fil-557", l.Instance);
+    }
+
+    [Fact]
+    public void La_relance_garde_l_instance_et_signale_la_mise_a_jour()
+    {
+        Assert.Equal(["--apres-mise-a-jour"], Lancement.Lire([]).ArgumentsRelance);
+        Assert.Equal(["--instance", "fil-557", "--apres-mise-a-jour"],
+            Lancement.Lire(["--instance", "fil-557"]).ArgumentsRelance);
+    }
+
+    [Fact]
+    public void Relancer_une_relance_ne_double_pas_l_argument()
+    {
+        var l = Lancement.Lire(["--apres-mise-a-jour"]);
+        Assert.Equal(["--apres-mise-a-jour"], Lancement.Lire(l.ArgumentsRelance).ArgumentsRelance);
+    }
+}
