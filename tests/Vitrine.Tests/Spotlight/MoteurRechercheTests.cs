@@ -14,6 +14,9 @@ public sealed class SourceFactice(string id, params string[] groupes) : ISource
     /// <summary>Si posé, chaque recherche attend qu'on le libère.</summary>
     public TaskCompletionSource? Barriere { get; set; }
 
+    /// <summary>Libéré dès qu'une première requête atteint la source.</summary>
+    public TaskCompletionSource PremiereRequete { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public async Task<IReadOnlyList<Resultat>> Chercher(Requete requete, CancellationToken jeton)
     {
         lock (Requetes)
@@ -21,6 +24,7 @@ public sealed class SourceFactice(string id, params string[] groupes) : ISource
             Requetes.Add(requete);
             Jetons.Add(jeton);
         }
+        PremiereRequete.TrySetResult();
         if (Barriere is { } b) await b.Task;
         if (Panne is not null) throw Panne;
         return Groupes.Where(g => requete.Groupe is null || requete.Groupe == g)
@@ -101,7 +105,9 @@ public sealed class MoteurRechercheTests
         var lente = new TaskCompletionSource();
         _everything.Barriere = lente;
         var premiere = _moteur.Chercher("o", "Tout");
-        await Task.Delay(20);
+        // Attendre que la première requête soit bien chez Everything : un délai fixe ne suffit pas sur
+        // une machine chargée (la CI), où elle serait annulée avant d'y arriver.
+        await _everything.PremiereRequete.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         _everything.Barriere = null;
         var reponse = await _moteur.Chercher("ob", "Tout");
