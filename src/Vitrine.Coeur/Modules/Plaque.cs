@@ -25,9 +25,13 @@ public static class Plaque
     public static readonly ReglageNombre Opacite =
         new("verre.opacite", "Opacité", Groupe, defaut: 45, min: 0, max: 100, pas: 5, unite: "%");
 
-    /// <summary>Teintes sombres seulement : le texte des widgets reste clair.</summary>
+    /// <summary>
+    /// Teintes assez soutenues pour se voir à 45 % sur le flou de Windows (déjà sombre), assez
+    /// sombres pour que le texte clair des widgets reste lisible : graphite, nuit, forêt, brou,
+    /// prune, vin, ardoise.
+    /// </summary>
     public static readonly ReglageCouleur Teinte = new("verre.teinte", "Teinte", Groupe, "#16181E",
-        ["#16181E", "#0E1A2B", "#14241D", "#2A1E14", "#241A2E", "#2B1418", "#000000"]);
+        ["#16181E", "#123A6E", "#145233", "#5C3512", "#4A2366", "#6B1C2C", "#3E5C6E"]);
 
     public static readonly ReglageInterrupteur Bordure = new("verre.bordure", "Bordure", Groupe, defaut: true);
 

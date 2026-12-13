@@ -69,13 +69,15 @@ internal sealed class BarreSpotlight
         if (_proprietaires.FirstOrDefault() is { } c) c.Journaliser(texte);
     }
 
-    public void Basculer()
+    /// <summary>Ouvre ou ferme la barre ; ouverte, elle prend la taille réglée chez <paramref name="depuis"/>.</summary>
+    public void Basculer(ContexteWidget depuis)
     {
         if (_fenetre is { IsVisible: true }) Cacher();
-        else Ouvrir();
+        else Ouvrir(depuis);
     }
 
-    public void Ouvrir()
+    /// <summary>Ouvre la barre à la taille réglée chez le widget d'où on l'ouvre (lue à chaque ouverture).</summary>
+    public void Ouvrir(ContexteWidget depuis)
     {
         if (_moteur is null) return;
         if (_fenetre is null) CreerFenetre();
@@ -86,7 +88,7 @@ internal sealed class BarreSpotlight
         _voile?.Close();
         _voile = new Voile();
         _voile.Couvrir(ecran);
-        var taille = _proprietaires.Count > 0 ? _proprietaires[0].Lire<OptionsSpotlight>().Taille : TailleBarre.Moyenne;
+        var taille = ReglagesSpotlight.TailleDe(depuis.Valeur(ReglagesSpotlight.Taille));
         _fenetre!.Montrer(ecran, TaillesBarre.Facteur(taille));
         Afficher(null);
     }

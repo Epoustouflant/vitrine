@@ -133,4 +133,23 @@ public sealed class ReglagesCommunsTests : IDisposable
 
         Assert.Equal(["verre.flou", "verre.opacite", "verre.opacite", "verre.flou", "verre.opacite"], socle);
     }
+
+    /// <summary>
+    /// Posées à 45 % sur le flou de Windows, déjà sombre, des teintes trop voisines ne se voient
+    /// pas (retour de Léo : « la teinte ne change rien ») : chaque paire doit s'écarter nettement.
+    /// </summary>
+    [Fact]
+    public void Les_teintes_du_nuancier_se_distinguent_nettement()
+    {
+        static (int R, int G, int B) Rvb(string c) =>
+            (Convert.ToInt32(c[1..3], 16), Convert.ToInt32(c[3..5], 16), Convert.ToInt32(c[5..7], 16));
+        var teintes = Plaque.Teinte.Nuancier;
+        foreach (var a in teintes)
+        foreach (var b in teintes.Where(b => b != a))
+        {
+            var (x, y) = (Rvb(a), Rvb(b));
+            var ecart = Math.Abs(x.R - y.R) + Math.Abs(x.G - y.G) + Math.Abs(x.B - y.B);
+            Assert.True(ecart >= 60, $"{a} et {b} trop proches ({ecart})");
+        }
+    }
 }

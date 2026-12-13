@@ -21,6 +21,9 @@ public sealed class WidgetSpotlight : IWidget, IPastille
     public string? Icone => Loupe;
     public string? Raccourci { get; private set; } = "Alt+Espace";
 
+    /// <summary>La taille de la barre d'Alt+Espace (clic droit sur la pastille de l'étagère).</summary>
+    public IReadOnlyList<Reglage> Reglages => ReglagesSpotlight.Tous;
+
     public void Allumer(ContexteWidget contexte)
     {
         var (barre, jeton) = BarreSpotlight.Prendre(contexte);
@@ -38,7 +41,7 @@ public sealed class WidgetSpotlight : IWidget, IPastille
             raccourci = Coeur.Raccourci.Lire("Alt+Espace");
         }
         Raccourci = raccourci.ToString();
-        contexte.Raccourci(raccourci, barre.Basculer);
+        contexte.Raccourci(raccourci, () => barre.Basculer(contexte));
     }
 
     public void Eteindre()

@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Vitrine.Coeur.Modules;
+using Vitrine.Coeur.Spotlight;
 using Path = System.Windows.Shapes.Path;
 
 namespace Vitrine.Widgets.Spotlight;
@@ -21,6 +22,9 @@ public sealed class WidgetRecherche : WidgetPose
     public override string Id => "spotlight-bureau";
     public override string Nom => "Recherche";
     public override Size Taille => new(360, 64);
+
+    /// <summary>La taille de la barre qu'il ouvre (la sienne, distincte de celle d'Alt+Espace).</summary>
+    public override IReadOnlyList<Reglage> Reglages => ReglagesSpotlight.Tous;
 
     public override FrameworkElement CreerApercu() => Champ();
 
@@ -46,7 +50,7 @@ public sealed class WidgetRecherche : WidgetPose
                 if (appui is not { } a) return;
                 appui = null;
                 var (x, y) = Natif.Curseur();
-                if (Math.Abs(x - a.X) < Seuil && Math.Abs(y - a.Y) < Seuil) barre.Ouvrir();
+                if (Math.Abs(x - a.X) < Seuil && Math.Abs(y - a.Y) < Seuil) barre.Ouvrir(contexte);
             }), handledEventsToo: true);
         };
         return champ;

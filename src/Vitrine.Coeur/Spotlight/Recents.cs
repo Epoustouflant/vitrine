@@ -9,17 +9,31 @@ public sealed class OptionsSpotlight
     /// <summary>Raccourci qui ouvre la barre.</summary>
     public string Raccourci { get; set; } = "Alt+Espace";
 
-    /// <summary>
-    /// Taille de la barre, lue à chaque ouverture. Réglage prêt pour le menu de réglages des
-    /// widgets (fil 558) ; en attendant, il se change dans reglages.json.
-    /// </summary>
-    public TailleBarre Taille { get; set; } = TailleBarre.Moyenne;
-
     public List<Recent> Recents { get; set; } = [];
 }
 
 /// <summary>Les trois tailles de la barre de Spotlight.</summary>
 public enum TailleBarre { Petite, Moyenne, Grande }
+
+/// <summary>
+/// Réglages de Spotlight, déclarés par ses deux widgets (pastille et barre posée) : chacun a les
+/// siens, et la barre ouverte depuis l'un prend la taille de celui-ci.
+/// </summary>
+public static class ReglagesSpotlight
+{
+    public static readonly Modules.ReglageChoix Taille = new("taille", "Taille de la barre", Modules.Groupes.Taille,
+        [new Modules.Option("petite", "Petite"), new Modules.Option("moyenne", "Moyenne"), new Modules.Option("grande", "Grande")],
+        "moyenne");
+
+    public static IReadOnlyList<Modules.Reglage> Tous => [Taille];
+
+    public static TailleBarre TailleDe(string valeur) => valeur switch
+    {
+        "petite" => TailleBarre.Petite,
+        "grande" => TailleBarre.Grande,
+        _ => TailleBarre.Moyenne,
+    };
+}
 
 public static class TaillesBarre
 {
