@@ -8,7 +8,7 @@ n'est pas versionnée : la copier depuis `C:\Windows\Fonts\bahnschrift.ttf` du P
 Solution .NET 10 WPF : `Vitrine.Coeur` (logique, sans WPF), `Vitrine` (app), `Vitrine.Tests`.
 Repris de Témoin par copie : verrou d'instance, fenêtres sans focus (`WS_EX_NOACTIVATE`,
 `WS_EX_TOOLWINDOW`), raccourcis globaux (`RegisterHotKey`), démarrage avec Windows, journal.
-Nouveau : icône de la zone de notification (ouvrir l'étagère, quitter), réglages JSON
+Icône : `logo/vitrine.ico` (16 à 256 px, dessin simplifié `logo-petit.svg` jusqu'à 32 px). Nouveau : icône de la zone de notification (ouvrir l'étagère, quitter), réglages JSON
 dans `%APPDATA%\Vitrine`, contrat d'un module (`IWidget` : nom, réglages, allumer, éteindre ; éteint,
 il ne garde ni fenêtre, ni minuterie, ni abonnement). Mise à jour GitHub et installeur : en fin de
 fil ou dans un fil 4, comme Témoin (dépôt à passer public le moment venu).
