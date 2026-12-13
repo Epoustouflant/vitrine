@@ -302,7 +302,7 @@ internal sealed class FenetreEtagere : FenetreSansFocus
         var pastille = new Border
         {
             Padding = new Thickness(14, 10, 14, 10),
-            CornerRadius = new CornerRadius(999),
+            CornerRadius = new CornerRadius(Verre.Rayon),
             Background = Verre.Survol,
             BorderBrush = Verre.Filet,
             BorderThickness = new Thickness(1),
