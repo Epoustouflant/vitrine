@@ -33,11 +33,8 @@ internal static partial class NatifSpotlight
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetWindowPos(nint hwnd, nint apres, int x, int y, int cx, int cy, uint options);
 
-    [LibraryImport("user32.dll")]
-    private static partial int SetWindowRgn(nint hwnd, nint region, [MarshalAs(UnmanagedType.Bool)] bool redessiner);
-
-    [LibraryImport("gdi32.dll")]
-    private static partial nint CreateRoundRectRgn(int x1, int y1, int x2, int y2, int l, int h);
+    [LibraryImport("dwmapi.dll")]
+    private static partial int DwmSetWindowAttribute(nint hwnd, int attribut, ref int valeur, int taille);
 
     /// <summary>
     /// Flou acrylique de Windows derrière la fenêtre (le verre de la maquette). La teinte vient du
@@ -60,9 +57,15 @@ internal static partial class NatifSpotlight
         }
     }
 
-    /// <summary>Découpe la fenêtre en rectangle arrondi (le flou ne déborde pas des coins).</summary>
-    public static void Arrondir(nint hwnd, int largeur, int hauteur, int rayon) =>
-        SetWindowRgn(hwnd, CreateRoundRectRgn(0, 0, largeur + 1, hauteur + 1, 2 * rayon, 2 * rayon), true);
+    /// <summary>
+    /// Coins arrondis par Windows 11 (lissés, flou compris). Une découpe par SetWindowRgn laissait
+    /// le flou acrylique déborder en carré aux coins.
+    /// </summary>
+    public static void Arrondir(nint hwnd)
+    {
+        var preference = 2; // DWMWCP_ROUND
+        DwmSetWindowAttribute(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, ref preference, sizeof(int));
+    }
 
     /// <summary>
     /// Rendu par le processeur : une fenêtre affichée quelques secondes n'a pas besoin des surfaces

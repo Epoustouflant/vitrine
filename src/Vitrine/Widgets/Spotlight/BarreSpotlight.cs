@@ -86,7 +86,8 @@ internal sealed class BarreSpotlight
         _voile?.Close();
         _voile = new Voile();
         _voile.Couvrir(ecran);
-        _fenetre!.Montrer(ecran);
+        var taille = _proprietaires.Count > 0 ? _proprietaires[0].Lire<OptionsSpotlight>().Taille : TailleBarre.Moyenne;
+        _fenetre!.Montrer(ecran, TaillesBarre.Facteur(taille));
         Afficher(null);
     }
 
