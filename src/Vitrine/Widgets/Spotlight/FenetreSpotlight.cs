@@ -58,7 +58,11 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
             Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0),
             VerticalContentAlignment = VerticalAlignment.Center, SelectionBrush = Laiton,
         };
-        _saisie.TextChanged += (_, _) => TexteChange?.Invoke(_saisie.Text);
+        _saisie.TextChanged += (_, _) =>
+        {
+            _invite!.Visibility = _saisie.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            TexteChange?.Invoke(_saisie.Text);
+        };
         _invite = new TextBlock
         {
             Text = "Fichiers, dossiers, applis", FontSize = 30, FontWeight = FontWeights.Light, Foreground = Pale,
@@ -97,9 +101,10 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
         };
 
         _liste.Margin = new Thickness(8, 6, 8, 8);
+        // 560 : trois groupes de trois lignes sans défiler.
         _defilement = new ScrollViewer
         {
-            MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = _liste, Focusable = false,
+            MaxHeight = 560, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = _liste, Focusable = false,
         };
 
         var pile = new StackPanel();
@@ -120,7 +125,12 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
             Child = pile,
         };
 
-        SourceInitialized += (_, _) => NatifSpotlight.Flouter(new WindowInteropHelper(this).Handle);
+        SourceInitialized += (_, _) =>
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            NatifSpotlight.RenduLogiciel(hwnd);
+            NatifSpotlight.Flouter(hwnd);
+        };
         SizeChanged += (_, _) => Arrondir();
         PreviewKeyDown += Touche;
     }
@@ -180,7 +190,6 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
     /// </summary>
     public void AfficherResultats(IReadOnlyList<GroupeResultats> groupes, string recherche, string? vide, bool applisSeules = false)
     {
-        _invite.Visibility = _saisie.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         _liste.Children.Clear();
         _lignes.Clear();
         foreach (var groupe in groupes)
@@ -271,6 +280,7 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
                 break;
             default:
                 var sigle = r.Genre == Genre.Fichier ? r.Extension : Initiales(r.Titre);
+                if (sigle.Length == 0) sigle = "·"; // fichier sans extension
                 boite.Background = Pinceau(0xFF, 0xFF, 0xFF, 0x12);
                 boite.Child = new TextBlock
                 {

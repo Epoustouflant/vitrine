@@ -54,6 +54,7 @@ public enum Genre
 public sealed record Resultat(string Source, string Groupe, Genre Genre, string Titre, string Detail, string Cle, string? Info = null)
 {
     /// <summary>Extension en majuscules (« PDF ») pour l'icône d'un fichier, sinon vide.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public string Extension => Genre == Genre.Fichier ? Path.GetExtension(Titre).TrimStart('.').ToUpperInvariant() : "";
 }
 

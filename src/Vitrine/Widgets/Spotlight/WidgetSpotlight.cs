@@ -82,14 +82,15 @@ public sealed class WidgetSpotlight : IWidget
 
         var ecran = Forms.Screen.FromPoint(Forms.Cursor.Position).Bounds;
         _filtre = MoteurRecherche.Tout;
-        _voile!.Couvrir(ecran);
+        _voile?.Close();
+        _voile = new Voile();
+        _voile.Couvrir(ecran);
         _fenetre!.Montrer(ecran);
         Afficher(null);
     }
 
     private void CreerFenetre()
     {
-        _voile = new Voile();
         _fenetre = new FenetreSpotlight();
         _fenetre.TexteChange += texte => _ = Chercher(texte);
         _fenetre.FiltreChange += sens =>
@@ -188,7 +189,8 @@ public sealed class WidgetSpotlight : IWidget
     private void Cacher()
     {
         _fenetre?.Hide();
-        _voile?.Hide();
+        _voile?.Close();
+        _voile = null;
     }
 
     private void RafraichirApplis()

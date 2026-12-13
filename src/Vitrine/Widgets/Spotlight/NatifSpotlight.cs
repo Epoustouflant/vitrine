@@ -64,6 +64,16 @@ internal static partial class NatifSpotlight
     public static void Arrondir(nint hwnd, int largeur, int hauteur, int rayon) =>
         SetWindowRgn(hwnd, CreateRoundRectRgn(0, 0, largeur + 1, hauteur + 1, 2 * rayon, 2 * rayon), true);
 
+    /// <summary>
+    /// Rendu par le processeur : une fenêtre affichée quelques secondes n'a pas besoin des surfaces
+    /// Direct3D que WPF réserve sinon (et garde) à la taille de la fenêtre.
+    /// </summary>
+    public static void RenduLogiciel(nint hwnd)
+    {
+        if (System.Windows.Interop.HwndSource.FromHwnd(hwnd)?.CompositionTarget is { } cible)
+            cible.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+    }
+
     /// <summary>Place la fenêtre en pixels physiques, sans l'activer.</summary>
     public static void Placer(nint hwnd, int x, int y, int largeur = 0, int hauteur = 0) =>
         SetWindowPos(hwnd, 0, x, y, largeur, hauteur,

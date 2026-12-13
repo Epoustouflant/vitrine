@@ -35,4 +35,13 @@ public sealed class CorrespondanceTests
         Assert.True(debut < mot);
         Assert.True(mot < milieu);
     }
+
+    [Fact]
+    public void Un_nom_qui_commence_par_le_mot_entier_passe_devant_un_nom_plus_long()
+    {
+        var motEntier = Correspondance.Score("OBS Studio", "obs")!.Value;
+        var debut = Correspondance.Score("Obsidian", "obs")!.Value;
+
+        Assert.True(motEntier < debut);
+    }
 }

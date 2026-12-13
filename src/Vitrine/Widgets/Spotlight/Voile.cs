@@ -5,6 +5,9 @@ namespace Vitrine.Widgets.Spotlight;
 /// <summary>
 /// Le bureau s'assombrit légèrement sous la barre. Les clics le traversent : cliquer ailleurs
 /// rend la main à la fenêtre visée, et la barre se ferme en perdant le focus.
+///
+/// Créé à chaque ouverture et fermé à chaque fermeture : transparent pixel par pixel, il tient
+/// des tampons de la taille de l'écran qu'il ne faut pas garder entre deux recherches.
 /// </summary>
 internal sealed class Voile : FenetreSansFocus
 {
@@ -14,6 +17,7 @@ internal sealed class Voile : FenetreSansFocus
         Background = new SolidColorBrush(Color.FromArgb(0x47, 0, 0, 0));
         Traversante = true;
         Topmost = true;
+        SourceInitialized += (_, _) => NatifSpotlight.RenduLogiciel(new System.Windows.Interop.WindowInteropHelper(this).Handle);
     }
 
     /// <summary>Couvre l'écran donné (pixels physiques).</summary>

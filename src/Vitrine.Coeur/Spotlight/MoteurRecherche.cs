@@ -19,7 +19,7 @@ public sealed class MoteurRecherche(IReadOnlyList<ISource> sources, Action<strin
     public const string Tout = "Tout";
 
     /// <summary>Résultats demandés par groupe quand tous les groupes sont affichés.</summary>
-    public const int MaxSurTout = 5;
+    public const int MaxSurTout = 3;
 
     /// <summary>Résultats demandés quand un seul groupe est affiché (filtre de Tab).</summary>
     public const int MaxSurFiltre = 40;

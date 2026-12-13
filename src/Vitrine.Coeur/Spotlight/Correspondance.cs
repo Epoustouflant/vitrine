@@ -45,8 +45,9 @@ public static class Correspondance
     }
 
     /// <summary>
-    /// Null si un terme manque. Sinon plus petit = meilleur : le nom commence par la recherche (0),
-    /// un mot commence par le premier terme (1), le premier terme est au milieu d'un mot (2).
+    /// Null si un terme manque. Sinon plus petit = meilleur : le nom commence par la recherche en
+    /// mot entier (0, « OBS Studio » pour « obs »), le nom commence par la recherche (1), un mot
+    /// commence par le premier terme (2), le premier terme est au milieu d'un mot (3).
     /// </summary>
     public static int? Score(string nom, string recherche)
     {
@@ -55,16 +56,18 @@ public static class Correspondance
         foreach (var terme in termes)
             if (Comparaison.IndexOf(nom, terme, Souple) < 0) return null;
 
-        if (Comparaison.IsPrefix(nom, recherche.Trim(), Souple)) return 0;
+        var entiere = recherche.Trim();
+        if (Comparaison.IsPrefix(nom, entiere, Souple, out var longueurDebut))
+            return longueurDebut == nom.Length || !char.IsLetterOrDigit(nom[longueurDebut]) ? 0 : 1;
         var debut = 0;
         while (debut < nom.Length)
         {
             var i = Comparaison.IndexOf(nom.AsSpan(debut), termes[0], Souple, out var longueur);
             if (i < 0 || longueur == 0) break;
             var position = debut + i;
-            if (position == 0 || !char.IsLetterOrDigit(nom[position - 1])) return 1;
+            if (position == 0 || !char.IsLetterOrDigit(nom[position - 1])) return 2;
             debut = position + longueur;
         }
-        return 2;
+        return 3;
     }
 }

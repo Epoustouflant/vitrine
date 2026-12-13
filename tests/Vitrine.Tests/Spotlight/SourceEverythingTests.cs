@@ -31,6 +31,9 @@ public sealed class LanceurFactice : ILanceur
 
 public sealed class SourceEverythingTests
 {
+    // Ce qu'Everything reçoit : la frappe, puis les dossiers de Windows sans intérêt écartés.
+    private const string Ecartes = @" !C:\Windows\Prefetch\ !C:\Windows\WinSxS\ !C:\Windows\ServiceProfiles\ !\$Recycle.Bin\";
+
     private static readonly DateTime Maintenant = new(2026, 12, 13, 16, 42, 0);
     private readonly EverythingFactice _everything = new();
     private readonly LanceurFactice _lanceur = new();
@@ -39,12 +42,12 @@ public sealed class SourceEverythingTests
     public SourceEverythingTests()
     {
         _source = new SourceEverything(_everything, _lanceur, () => Maintenant);
-        _everything.Index["folder: obs"] =
+        _everything.Index["folder: obs" + Ecartes] =
         [
             new("obs-studio", @"C:\Users\leoml\AppData\Roaming", true, null, new DateTime(2026, 12, 13, 9, 0, 0)),
             new("obs", @"C:\Users\leoml\dev\temoin", true, null, new DateTime(2026, 12, 10, 9, 0, 0)),
         ];
-        _everything.Index["file: obs"] =
+        _everything.Index["file: obs" + Ecartes] =
         [
             new("Sans_nom.json", @"C:\Users\leoml\AppData\Roaming\obs-studio\basic\scenes", false, 49_152, null),
         ];
@@ -55,7 +58,7 @@ public sealed class SourceEverythingTests
     {
         var resultats = await _source.Chercher(new Requete("obs", null, 5), CancellationToken.None);
 
-        Assert.Equal([("folder: obs", 5), ("file: obs", 5)], _everything.Recherches);
+        Assert.Equal([("folder: obs" + Ecartes, 5), ("file: obs" + Ecartes, 5)], _everything.Recherches);
         Assert.Equal(
             [
                 new Resultat("everything", "Dossiers", Genre.Dossier, "obs-studio", @"C:\Users\leoml\AppData\Roaming",
@@ -75,7 +78,7 @@ public sealed class SourceEverythingTests
     {
         var resultats = await _source.Chercher(new Requete("obs", "Fichiers", 40), CancellationToken.None);
 
-        Assert.Equal([("file: obs", 40)], _everything.Recherches);
+        Assert.Equal([("file: obs" + Ecartes, 40)], _everything.Recherches);
         Assert.All(resultats, r => Assert.Equal(Genre.Fichier, r.Genre));
     }
 

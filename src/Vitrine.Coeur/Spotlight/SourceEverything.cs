@@ -9,6 +9,9 @@ public sealed class SourceEverything(IEverything everything, ILanceur lanceur, F
     public const string Dossiers = "Dossiers";
     public const string Fichiers = "Fichiers";
 
+    /// <summary>Dossiers de Windows sans intérêt pour une recherche (traces, cache, corbeille), écartés.</summary>
+    private const string Ecartes = @" !C:\Windows\Prefetch\ !C:\Windows\WinSxS\ !C:\Windows\ServiceProfiles\ !\$Recycle.Bin\";
+
     public string Id => "everything";
     public IReadOnlyList<string> Groupes { get; } = [Dossiers, Fichiers];
 
@@ -20,12 +23,12 @@ public sealed class SourceEverything(IEverything everything, ILanceur lanceur, F
             if (requete.Groupe is null or Dossiers)
             {
                 jeton.ThrowIfCancellationRequested();
-                resultats.AddRange(everything.Chercher($"folder: {requete.Texte}", requete.Max).Select(Traduire));
+                resultats.AddRange(everything.Chercher($"folder: {requete.Texte}{Ecartes}", requete.Max).Select(Traduire));
             }
             if (requete.Groupe is null or Fichiers)
             {
                 jeton.ThrowIfCancellationRequested();
-                resultats.AddRange(everything.Chercher($"file: {requete.Texte}", requete.Max).Select(Traduire));
+                resultats.AddRange(everything.Chercher($"file: {requete.Texte}{Ecartes}", requete.Max).Select(Traduire));
             }
         }
         catch (EverythingIndisponibleException e)
