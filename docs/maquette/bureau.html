@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vitrine : le bureau rangé</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Le bureau entier de Léo, ses 3 écrans à leur vraie place (positions de Windows × 0,625) :
+   gauche 1080 × 1920 à (-1080, -113), principal 2560 × 1440 à (0, 0), droite 1440 × 2560 à (2560, -462).
+   Comme dans les autres planches, les tailles des widgets se lisent telles quelles en pixels logiques (DIP).
+   États : #aujourdhui, #vitrine, #ranger, #glisser, #ouverte, #reglages ; vue : 3 écrans, gauche, principal, droite. */
+:root{--coin:8px}
+body{font-family:Bahn,"Segoe UI",sans-serif;color:var(--texte)}
+.barre{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 12px;
+  background:#101216;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.barre div{display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.06)}
+.barre button{font:inherit;color:rgba(255,255,255,.72);background:none;border:0;padding:5px 10px;border-radius:6px;cursor:pointer}
+.barre button:hover{color:#fff}
+.barre button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.barre button:focus-visible{outline:2px solid var(--laiton);outline-offset:1px}
+body.capture .barre{display:none}
+.cadre{position:relative;overflow:hidden;background:#000}
+.bureau{position:absolute;left:0;top:0;width:3175px;height:1600px;transform-origin:0 0}
+.bureau.anime{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.bureau.anime{transition:none}}
+.ecran{position:absolute;overflow:hidden;background:#000 center/cover no-repeat;outline:3px solid #000;
+  font-family:Bahn,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#e-gauche{left:0;top:218.125px;width:675px;height:1200px;background-image:url(fond-gauche.jpg)}
+#e-principal{left:675px;top:288.75px;width:1600px;height:900px;background-image:url(fond.jpg)}
+#e-droite{left:2275px;top:0;width:900px;height:1600px;background-image:url(fond-droite.jpg)}
+.vue-tout .ecran{cursor:zoom-in}
+
+/* Verre des widgets : coins de 8 px, les seuls que Windows 11 arrondit avec le flou (Plaque.Rayon) */
+.widget{border-radius:var(--coin)}
+.widget h2 span{color:rgba(255,255,255,.55);font-weight:400}
+
+/* Icônes de Windows (aujourd'hui) */
+.win{position:absolute;width:47.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.win img{width:30px;height:30px}
+.win span{font-size:7.5px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:46px}
+
+/* Case : un widget qui range des icônes */
+.case{padding:9px 10px 8px}
+.case h2{margin:0 2px 4px;height:19px}
+.case .nb{font-size:12px}
+.grille{display:grid;grid-template-columns:repeat(5,72px)}
+.ic-c{height:74px;padding:6px 4px 0;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.ic-c img{width:32px;height:32px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.ic-c .lb{font-size:12px;line-height:15px;text-align:center;color:rgba(255,255,255,.92);max-width:66px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ic-c.survol{background:rgba(255,255,255,.12)}
+.ic-c.plus .pl{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-weight:600;
+  background:rgba(255,255,255,.14)}
+.rangee{display:flex;flex-wrap:wrap}
+.rangee span{width:38px;height:40px;display:grid;place-items:center;border-radius:6px}
+.rangee img{width:28px;height:28px}
+.case.rangee{padding-bottom:6px}
+.li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;height:34px;padding:0 4px;border-radius:6px;font-size:14px}
+.li img,.li .fi{width:24px;height:24px}
+.li .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .m{font-size:12.5px;color:rgba(255,255,255,.55)}
+.fi{display:grid;place-items:center;border-radius:4px;font-style:normal;font-size:7.5px;font-weight:700;background:rgba(255,255,255,.85);color:#16181E}
+.fi.pdf{background:#E5544B;color:#fff} .fi.exe{background:#6EB8FF} .fi.f3d{background:#7CE0B5}
+.nouv{font-size:12px;color:var(--laiton)!important}
+.src{display:flex;align-items:center;gap:5px;font-size:12px}
+.src svg{width:13px;height:13px}
+
+/* Widgets proposés */
+.meteo{display:flex;justify-content:space-between;align-items:center}
+.meteo .ciel{display:flex;align-items:center;gap:10px;font-size:15px;text-align:right}
+.meteo .ciel svg{width:34px;height:34px;color:rgba(255,255,255,.85)}
+.meteo em,.ag em,.tuile em,.volet em,.fil em{display:block;font-style:normal;font-size:12.5px;color:rgba(255,255,255,.6)}
+.heures{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:rgba(255,255,255,.6)}
+.heures span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.heures b{font-weight:500;font-size:14px;color:var(--texte);height:17px}
+.heures b.pl svg{width:17px;height:17px;color:#6EB8FF}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.tuile{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:6px;background:rgba(255,255,255,.07);font-size:14px}
+.tuile svg{width:20px;height:20px;flex:none;color:rgba(255,255,255,.5)}
+.tuile.on{background:rgba(255,196,110,.20)}
+.tuile.on svg{color:#FFC46E}
+.volet{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:6px 4px 0;font-size:14px}
+.volet .bt{display:flex;gap:4px}
+.volet .bt i{font-style:normal;width:32px;height:28px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.08);font-size:11px}
+.ag{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:6px 0;font-size:15px}
+.ag + .ag{border-top:1px solid rgba(255,255,255,.09)}
+.ag .j{font-size:13px;color:rgba(255,255,255,.6);padding-top:2px}
+.ag b{font-weight:500}
+.fil{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}
+.fil .pt{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.fil.cr .pt{background:var(--laiton)}
+.fil .et{font-size:12.5px;color:rgba(255,255,255,.6)}
+.fil.cr .et{color:var(--laiton)}
+.affiches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.aff{height:150px;border-radius:5px;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:1.2;
+  background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55)),var(--t);border:1px solid rgba(255,255,255,.08)}
+.aff em{font-style:normal;font-size:11.5px;color:rgba(255,255,255,.7)}
+
+/* États */
+.e-avant,.e-glisser,.e-ouverte,.e-reglages,.e-ranger{display:none}
+body[data-etat="aujourdhui"] .e-avant,body[data-etat="ranger"] .e-avant{display:block}
+body[data-etat="aujourdhui"] .e-vitrine,body[data-etat="ranger"] .e-vitrine{display:none}
+body[data-etat="ranger"] .e-ranger{display:block}
+body[data-etat="glisser"] .e-glisser,body[data-etat="ouverte"] .e-ouverte,body[data-etat="reglages"] .e-reglages{display:block}
+body[data-etat="glisser"] .e-pas-glisser,body[data-etat="ouverte"] .e-pas-ouverte{display:none}
+body[data-etat="reglages"] #c-dl{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
+
+/* Ranger le bureau : la première fois, Vitrine propose les cases */
+.voile{position:absolute;inset:0 0 30px 0;background:rgba(0,0,0,.30)}
+.dlg{position:absolute;left:560px;top:120px;width:480px;padding:18px 18px 14px;border-radius:var(--coin);
+  background:rgba(22,24,30,.62);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.dlg h3{font-size:20px;font-weight:500}
+.dlg p{font-size:13.5px;color:rgba(255,255,255,.65);margin:3px 0 12px}
+.prop{display:grid;grid-template-columns:92px 28px 1fr;align-items:center;gap:8px;height:38px;padding:0 8px;border-radius:6px;font-size:14.5px}
+.prop:nth-child(odd){background:rgba(255,255,255,.04)}
+.prop b{font-weight:500}
+.prop .c{color:rgba(255,255,255,.55);font-size:13px;text-align:right}
+.prop .ics{display:flex;gap:6px;align-items:center}
+.prop .ics img{width:22px;height:22px}
+.prop .r{font-size:12px;color:rgba(255,255,255,.55);margin-left:2px}
+.dlg .opt{display:flex;align-items:center;justify-content:space-between;margin:12px 8px 0;font-size:14px}
+.dlg .pied{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.bouton{font-size:14px;padding:7px 16px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--texte)}
+.bouton.pr{background:var(--texte);color:#16181E;font-weight:600}
+.inter{width:30px;height:16px;border-radius:8px;background:rgba(255,255,255,.2);position:relative;display:inline-block}
+.inter::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.inter.on{background:var(--ok)}
+.inter.on::after{left:16px;background:#16181E}
+
+/* Glisser une icône d'une case à l'autre */
+.case.cible{outline:2px solid #fff;outline-offset:3px;background:rgba(22,24,30,.56)}
+.ic-c.insert{position:relative}
+.ic-c.insert::before{content:"";position:absolute;left:2px;top:8px;bottom:14px;width:2px;border-radius:1px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.ic-c.parti,.li.parti{opacity:.3}
+.fantome{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;opacity:.9;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.fantome img{width:32px;height:32px}
+.fantome span{font-size:12px;padding:1px 6px;border-radius:4px;background:rgba(40,120,255,.85)}
+.souris{position:absolute;width:14px;height:21px}
+
+/* Case ouverte : « +9 » montre toute la case, par-dessus, sans changer sa taille */
+.ouverte{position:absolute;left:15px;top:212px;width:480px;padding:10px;border-radius:var(--coin);
+  background:rgba(22,24,30,.66);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.ouverte .grille{grid-template-columns:repeat(6,76px)}
+.ouverte h2{font-size:13px;font-weight:500;color:rgba(255,255,255,.72);margin:0 4px 4px;display:flex;justify-content:space-between}
+
+/* Réglages d'une case (même panneau que les autres widgets) */
+.panneau{position:absolute;width:300px;padding:14px 14px 10px;border-radius:var(--coin);
+  background:rgba(22,24,30,.62);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 20px 50px rgba(0,0,0,.45);font-size:14px}
+.panneau header{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.panneau header b{font-weight:500;font-size:15px}
+.panneau header span{color:rgba(255,255,255,.55);font-size:13px}
+.panneau header .x{margin-left:auto;color:rgba(255,255,255,.7)}
+.panneau h3{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin:12px 2px 4px}
+.panneau h3:first-of-type{margin-top:2px}
+.reg{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 2px}
+.reg > span:first-child{flex:1;color:rgba(255,255,255,.85)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:6px;background:rgba(255,255,255,.07)}
+.seg i{font-style:normal;font-size:13px;padding:4px 9px;border-radius:4px;color:rgba(255,255,255,.7)}
+.seg i.on{background:rgba(255,255,255,.18);color:#fff}
+.champ{flex:1;padding:5px 8px;border-radius:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panneau .lien{font-size:13px;color:rgba(255,255,255,.75);padding:4px 8px;border-radius:5px;background:rgba(255,255,255,.08)}
+.panneau footer{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)}
+.panneau footer span{font-size:12px;color:rgba(255,255,255,.6);padding:4px 8px}
+</style></head>
+<body data-etat="vitrine">
+<nav class="barre" aria-label="Maquette">
+  <div role="group" aria-label="État">
+    <button data-etat="aujourdhui">Aujourd'hui</button><button data-etat="vitrine">Avec Vitrine</button>
+    <button data-etat="ranger">Ranger le bureau</button><button data-etat="glisser">Glisser une icône</button>
+    <button data-etat="ouverte">Case ouverte</button><button data-etat="reglages">Réglages d'une case</button>
+  </div>
+  <div role="group" aria-label="Vue">
+    <button data-vue="tout">3 écrans</button><button data-vue="gauche">Gauche</button>
+    <button data-vue="principal">Principal</button><button data-vue="droite">Droite</button>
+  </div>
+</nav>
+<div class="cadre"><div class="bureau">
+
+<!-- Écran de gauche (PHL 242E2F, vertical) : libre, jamais couvert : la maison et ce qu'on surveille -->
+<section class="ecran" id="e-gauche" data-vue="gauche">
+  <div class="e-vitrine">
+  <div class="widget" style="left:15px;top:15px;width:315px">
+    <h2>Dehors<span>Maison</span></h2>
+    <div class="meteo"><span class="gros num">6<small>°C</small></span><span class="ciel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17a4 4 0 1 1 1-7.9A5 5 0 0 1 18 11a3 3 0 0 1-1 6z"/></svg><span>Couvert<br><em>Pluie vers 18 h</em></span></span></div>
+    <div class="heures num"><span>17 h<b>6°</b></span><span>18 h<b class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3 3 0 0 1-1 6z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></b></span><span>19 h<b class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3 3 0 0 1-1 6z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></b></span><span>20 h<b>5°</b></span><span>21 h<b>4°</b></span></div>
+  </div>
+  <div class="widget" style="left:15px;top:160px;width:315px">
+    <h2>Chambre<span class="num">CO₂ 820</span></h2>
+    <div class="gros">21,4<small>°C</small></div>
+    <div class="ligne"><span>Humidité</span><span class="num">48 %</span></div>
+  </div>
+  <div class="widget" style="left:15px;top:286px;width:315px">
+    <h2>Lumières</h2>
+    <div class="tuiles">
+      <div class="tuile on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Chevet<em>40 %</em></span></div>
+      <div class="tuile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Bureau<em>Éteinte</em></span></div>
+      <div class="tuile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Imprimante<em>Éteinte</em></span></div>
+      <div class="tuile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Tout éteindre<em>1 allumée</em></span></div>
+    </div>
+    <div class="volet"><span>Volet Léo<em class="num">Ouvert à 100 %</em></span><span class="bt"><i>▲</i><i>■</i><i>▼</i></span></div>
+  </div>
+
+  <div class="widget" style="left:345px;top:15px;width:315px">
+    <h2>Agenda</h2>
+    <div class="ag"><span class="j">Demain</span><div><b>Dentiste</b><em class="num">10:00, rue Pasteur</em></div></div>
+    <div class="ag"><span class="j">Mer. 17</span><div><b>Séance muscu</b><em class="num">18:30</em></div></div>
+    <div class="ag"><span class="j">Ven. 19</span><div><b>Anniversaire de Laurine</b><em>Toute la journée</em></div></div>
+  </div>
+  <div class="widget" style="left:345px;top:196px;width:315px">
+    <h2>Imprimante 3D<span class="num">P1S</span></h2>
+    <div class="ligne" style="margin-top:2px"><span style="color:var(--texte);font-size:16px">boite-esp32</span><span class="num">62 %</span></div>
+    <div class="jauge"><i style="width:62%"></i></div>
+    <div class="ligne"><span>Reste</span><span class="num">1 h 14</span></div>
+    <div class="ligne" style="margin-top:4px"><span>Buse, plateau</span><span class="num">220°, 55°</span></div>
+  </div>
+  <div class="widget" style="left:345px;top:347px;width:315px">
+    <h2>leo-server<span class="ok">32/32</span></h2>
+    <div class="ligne" style="margin-top:0"><span>Processeur</span><span class="num">12 %</span></div>
+    <div class="jauge"><i style="width:12%"></i></div>
+    <div class="ligne"><span>Mémoire</span><span class="num">41 %</span></div>
+    <div class="jauge"><i style="width:41%"></i></div>
+    <div class="ligne"><span>Prise</span><span class="num">78 W</span></div>
+  </div>
+  <div class="widget" style="left:345px;top:514px;width:315px">
+    <h2>Muninn<span>3 fils</span></h2>
+    <div class="fil"><i class="pt"></i><span>Maquette du bureau<em class="num">n° 562</em></span><span class="et">En cours</span></div>
+    <div class="fil"><i class="pt"></i><span>File d'attente des essais<em class="num">n° 563</em></span><span class="et">En cours</span></div>
+    <div class="fil cr"><i class="pt"></i><span>Réglages de chaque widget<em class="num">n° 560</em></span><span class="et">À lire</span></div>
+  </div>
+</div>
+  <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
+</section>
+
+<!-- Écran principal (MSI, 2560 × 1440) : les fenêtres de travail ; Win+D montre les cases -->
+<section class="ecran" id="e-principal" data-vue="principal">
+  <div class="temoin"><b></b>Replay 20:00</div>
+  <div class="e-avant"><div class="win" style="left:2.0px;top:3.00px"><img src="icones/dossier-tor.png" alt=""><span>Tor Browser</span></div><div class="win" style="left:2.0px;top:61.75px"><img src="icones/anki.png" alt=""><span>Anki</span></div><div class="win" style="left:2.0px;top:120.50px"><img src="icones/arduino.png" alt=""><span>Arduino IDE</span></div><div class="win" style="left:2.0px;top:179.25px"><img src="icones/artcraft.png" alt=""><span>ArtCraft Launcher</span></div><div class="win" style="left:2.0px;top:238.00px"><img src="icones/asus-driverhub.png" alt=""><span>ASUS DriverHub</span></div><div class="win" style="left:2.0px;top:296.75px"><img src="icones/bo2-multi.png" alt=""><span>Call of Duty Black Ops II - Multiplayer</span></div><div class="win" style="left:2.0px;top:355.50px"><img src="icones/bo2.png" alt=""><span>Call of Duty Black Ops II</span></div><div class="win" style="left:2.0px;top:414.25px"><img src="icones/warzone.png" alt=""><span>Call of Duty® Modern Warfare® II Warzone™ 2.0</span></div><div class="win" style="left:2.0px;top:473.00px"><img src="icones/cinebench.png" alt=""><span>Cinebench</span></div><div class="win" style="left:2.0px;top:531.75px"><img src="icones/code-couleur-icue.png" alt=""><span>code couleur icue</span></div><div class="win" style="left:2.0px;top:590.50px"><img src="icones/csgo.png" alt=""><span>Counter-Strike Global Offensive</span></div><div class="win" style="left:2.0px;top:649.25px"><img src="icones/cryptomator.png" alt=""><span>Cryptomator</span></div><div class="win" style="left:2.0px;top:708.00px"><img src="icones/deej.png" alt=""><span>DeejControl</span></div><div class="win" style="left:2.0px;top:766.75px"><img src="icones/desmume.png" alt=""><span>DeSmuME</span></div><div class="win" style="left:49.5px;top:3.00px"><img src="icones/discord.png" alt=""><span>Discord</span></div><div class="win" style="left:49.5px;top:61.75px"><img src="icones/docker.png" alt=""><span>Docker Desktop</span></div><div class="win" style="left:49.5px;top:120.50px"><img src="icones/ds4windows.png" alt=""><span>DS4Windows</span></div><div class="win" style="left:49.5px;top:179.25px"><img src="icones/electrum.png" alt=""><span>Electrum</span></div><div class="win" style="left:49.5px;top:238.00px"><img src="icones/firefox.png" alt=""><span>Firefox</span></div><div class="win" style="left:49.5px;top:296.75px"><img src="icones/geometry-dash.png" alt=""><span>Geometry Dash</span></div><div class="win" style="left:49.5px;top:355.50px"><img src="icones/gta-v.png" alt=""><span>Grand Theft Auto V Enhanced</span></div><div class="win" style="left:49.5px;top:414.25px"><img src="icones/hogwarts.png" alt=""><span>Hogwarts Legacy L&#x27;Héritage de Poudlard</span></div><div class="win" style="left:49.5px;top:473.00px"><img src="icones/icloud.png" alt=""><span>iCloud</span></div><div class="win" style="left:49.5px;top:531.75px"><img src="icones/inazuma.png" alt=""><span>INAZUMA ELEVEN Victory Road</span></div><div class="win" style="left:49.5px;top:590.50px"><img src="icones/lunar-client.png" alt=""><span>Lunar Client</span></div><div class="win" style="left:49.5px;top:649.25px"><img src="icones/brave.png" alt=""><span>Léo - Brave</span></div><div class="win" style="left:49.5px;top:708.00px"><img src="icones/minecraft.png" alt=""><span>Minecraft Launcher</span></div><div class="win" style="left:49.5px;top:766.75px"><img src="icones/mixabit.png" alt=""><span>mixabit</span></div><div class="win" style="left:97.0px;top:3.00px"><img src="icones/mqtt-explorer.png" alt=""><span>MQTT Explorer</span></div><div class="win" style="left:97.0px;top:61.75px"><img src="icones/non.png" alt=""><span>non</span></div><div class="win" style="left:97.0px;top:120.50px"><img src="icones/obsidian.png" alt=""><span>Obsidian</span></div><div class="win" style="left:97.0px;top:179.25px"><img src="icones/paladins.png" alt=""><span>Paladins</span></div><div class="win" style="left:97.0px;top:238.00px"><img src="icones/postman.png" alt=""><span>Postman</span></div><div class="win" style="left:97.0px;top:296.75px"><img src="icones/prompt-chatgpt.png" alt=""><span>Prompt ChatGPT</span></div><div class="win" style="left:97.0px;top:355.50px"><img src="icones/rockstar.png" alt=""><span>Rockstar Games Launcher</span></div><div class="win" style="left:97.0px;top:414.25px"><img src="icones/civ-vi.png" alt=""><span>Sid Meier&#x27;s Civilization VI</span></div><div class="win" style="left:97.0px;top:473.00px"><img src="icones/site-paypal.png" alt=""><span>site paypal acheter pas cher</span></div><div class="win" style="left:97.0px;top:531.75px"><img src="icones/subtitle-edit.png" alt=""><span>Subtitle Edit</span></div><div class="win" style="left:97.0px;top:590.50px"><img src="icones/timberborn.png" alt=""><span>Timberborn</span></div><div class="win" style="left:97.0px;top:649.25px"><img src="icones/r6-siege.png" alt=""><span>Tom Clancy&#x27;s Rainbow Six® Siege X</span></div><div class="win" style="left:97.0px;top:708.00px"><img src="icones/tor-browser.png" alt=""><span>Tor Browser</span></div><div class="win" style="left:97.0px;top:766.75px"><img src="icones/trackmania.png" alt=""><span>TrackMania Nations Forever</span></div><div class="win" style="left:144.5px;top:3.00px"><img src="icones/ubisoft.png" alt=""><span>Ubisoft Connect</span></div><div class="win" style="left:144.5px;top:61.75px"><img src="icones/winscp.png" alt=""><span>WinSCP</span></div><div class="win" style="left:144.5px;top:120.50px"><img src="icones/youtube-music.png" alt=""><span>YouTube Music</span></div><div class="win" style="left:144.5px;top:179.25px"><img src="icones/audacity.png" alt=""><span>Audacity</span></div><div class="win" style="left:144.5px;top:238.00px"><img src="icones/az-launcher.png" alt=""><span>AZ Launcher - Minecraft</span></div><div class="win" style="left:144.5px;top:296.75px"><img src="icones/bambu-studio.png" alt=""><span>Bambu Studio</span></div><div class="win" style="left:144.5px;top:355.50px"><img src="icones/ea-fc-27.png" alt=""><span>EA SPORTS FC 27</span></div><div class="win" style="left:144.5px;top:414.25px"><img src="icones/ea.png" alt=""><span>EA</span></div><div class="win" style="left:144.5px;top:473.00px"><img src="icones/epic.png" alt=""><span>Epic Games Launcher</span></div><div class="win" style="left:144.5px;top:531.75px"><img src="icones/everything.png" alt=""><span>Everything</span></div><div class="win" style="left:144.5px;top:590.50px"><img src="icones/handbrake.png" alt=""><span>HandBrake</span></div><div class="win" style="left:144.5px;top:649.25px"><img src="icones/icue.png" alt=""><span>iCUE</span></div><div class="win" style="left:144.5px;top:708.00px"><img src="icones/g-hub.png" alt=""><span>Logitech G HUB</span></div><div class="win" style="left:144.5px;top:766.75px"><img src="icones/meshlab.png" alt=""><span>MeshLab</span></div><div class="win" style="left:192.0px;top:3.00px"><img src="icones/muninn.png" alt=""><span>Muninn</span></div><div class="win" style="left:192.0px;top:61.75px"><img src="icones/nextcloud.png" alt=""><span>Nextcloud</span></div><div class="win" style="left:192.0px;top:120.50px"><img src="icones/nvidia.png" alt=""><span>NVIDIA App</span></div><div class="win" style="left:192.0px;top:179.25px"><img src="icones/obs.png" alt=""><span>OBS Studio</span></div><div class="win" style="left:192.0px;top:238.00px"><img src="icones/virtualbox.png" alt=""><span>Oracle VirtualBox</span></div><div class="win" style="left:192.0px;top:296.75px"><img src="icones/ps-accessories.png" alt=""><span>PlayStation® Accessories</span></div><div class="win" style="left:192.0px;top:355.50px"><img src="icones/rgbfusion.png" alt=""><span>RGBFusion</span></div><div class="win" style="left:192.0px;top:414.25px"><img src="icones/rog-azoth.png" alt=""><span>ROG AZOTH</span></div><div class="win" style="left:192.0px;top:473.00px"><img src="icones/solidworks.png" alt=""><span>SOLIDWORKS 2020</span></div><div class="win" style="left:192.0px;top:531.75px"><img src="icones/solidworks-pcb.png" alt=""><span>SOLIDWORKS PCB 2020</span></div><div class="win" style="left:192.0px;top:590.50px"><img src="icones/steam.png" alt=""><span>Steam</span></div><div class="win" style="left:192.0px;top:649.25px"><img src="icones/veracrypt.png" alt=""><span>VeraCrypt</span></div></div>
+
+  <div class="e-ranger">
+    <div class="voile"></div>
+    <div class="dlg">
+      <h3>Ranger le bureau</h3>
+      <p>68 icônes en 9 cases. Les fichiers restent sur le Bureau.</p>
+      <div class="prop"><b>Jeux</b><span class="num c">18</span><span class="ics"><img src="icones/bo2.png" alt=""><img src="icones/bo2-multi.png" alt=""><img src="icones/warzone.png" alt=""><img src="icones/csgo.png" alt=""><img src="icones/r6-siege.png" alt=""><img src="icones/gta-v.png" alt=""><img src="icones/hogwarts.png" alt=""><span class="r num">+11</span></span></div><div class="prop"><b>Quotidien</b><span class="num c">10</span><span class="ics"><img src="icones/brave.png" alt=""><img src="icones/firefox.png" alt=""><img src="icones/tor-browser.png" alt=""><img src="icones/discord.png" alt=""><img src="icones/youtube-music.png" alt=""><img src="icones/obsidian.png" alt=""><img src="icones/anki.png" alt=""><span class="r num">+3</span></span></div><div class="prop"><b>Création</b><span class="num c">9</span><span class="ics"><img src="icones/obs.png" alt=""><img src="icones/bambu-studio.png" alt=""><img src="icones/solidworks.png" alt=""><img src="icones/solidworks-pcb.png" alt=""><img src="icones/meshlab.png" alt=""><img src="icones/arduino.png" alt=""><img src="icones/audacity.png" alt=""><span class="r num">+2</span></span></div><div class="prop"><b>Outils</b><span class="num c">7</span><span class="ics"><img src="icones/docker.png" alt=""><img src="icones/postman.png" alt=""><img src="icones/winscp.png" alt=""><img src="icones/mqtt-explorer.png" alt=""><img src="icones/virtualbox.png" alt=""><img src="icones/everything.png" alt=""><img src="icones/cinebench.png" alt=""></span></div><div class="prop"><b>Matériel</b><span class="num c">9</span><span class="ics"><img src="icones/icue.png" alt=""><img src="icones/g-hub.png" alt=""><img src="icones/rgbfusion.png" alt=""><img src="icones/rog-azoth.png" alt=""><img src="icones/nvidia.png" alt=""><img src="icones/asus-driverhub.png" alt=""><img src="icones/ds4windows.png" alt=""><span class="r num">+2</span></span></div><div class="prop"><b>Lanceurs</b><span class="num c">5</span><span class="ics"><img src="icones/steam.png" alt=""><img src="icones/epic.png" alt=""><img src="icones/ea.png" alt=""><img src="icones/ubisoft.png" alt=""><img src="icones/rockstar.png" alt=""></span></div><div class="prop"><b>Notes</b><span class="num c">5</span><span class="ics"><img src="icones/code-couleur-icue.png" alt=""><img src="icones/mixabit.png" alt=""><img src="icones/prompt-chatgpt.png" alt=""><img src="icones/site-paypal.png" alt=""><img src="icones/dossier-tor.png" alt=""></span></div><div class="prop"><b>Coffre</b><span class="num c">3</span><span class="ics"><img src="icones/cryptomator.png" alt=""><img src="icones/veracrypt.png" alt=""><img src="icones/electrum.png" alt=""></span></div><div class="prop"><b>Arrivées</b><span class="num c">2</span><span class="ics"><img src="icones/artcraft.png" alt=""><img src="icones/non.png" alt=""></span></div>
+      <div class="opt"><span>Masquer les icônes de Windows</span><span class="inter on"></span></div>
+      <div class="pied"><span class="bouton">Pas maintenant</span><span class="bouton pr">Ranger</span></div>
+    </div>
+  </div>
+
+  <div class="e-vitrine">
+    <div class="e-pas-glisser e-pas-ouverte"><div class="widget case icones" id="c-jeux" style="left:15px;top:15px;width:380px"><h2>Jeux<span class="nb num">18</span></h2><div class="grille"><div class="ic-c"><img src="icones/bo2.png" alt=""><span class="lb">Call of Duty Black Ops II</span></div><div class="ic-c"><img src="icones/bo2-multi.png" alt=""><span class="lb">Call of Duty Black Ops II - Multiplayer</span></div><div class="ic-c"><img src="icones/warzone.png" alt=""><span class="lb">Call of Duty® Modern Warfare® II Warzone™ 2.0</span></div><div class="ic-c"><img src="icones/csgo.png" alt=""><span class="lb">Counter-Strike Global Offensive</span></div><div class="ic-c"><img src="icones/r6-siege.png" alt=""><span class="lb">Tom Clancy&#x27;s Rainbow Six® Siege X</span></div><div class="ic-c"><img src="icones/gta-v.png" alt=""><span class="lb">Grand Theft Auto V Enhanced</span></div><div class="ic-c"><img src="icones/hogwarts.png" alt=""><span class="lb">Hogwarts Legacy L&#x27;Héritage de Poudlard</span></div><div class="ic-c"><img src="icones/inazuma.png" alt=""><span class="lb">INAZUMA ELEVEN Victory Road</span></div><div class="ic-c"><img src="icones/paladins.png" alt=""><span class="lb">Paladins</span></div><div class="ic-c"><img src="icones/civ-vi.png" alt=""><span class="lb">Sid Meier&#x27;s Civilization VI</span></div><div class="ic-c"><img src="icones/timberborn.png" alt=""><span class="lb">Timberborn</span></div><div class="ic-c"><img src="icones/trackmania.png" alt=""><span class="lb">TrackMania Nations Forever</span></div><div class="ic-c"><img src="icones/geometry-dash.png" alt=""><span class="lb">Geometry Dash</span></div><div class="ic-c"><img src="icones/ea-fc-27.png" alt=""><span class="lb">EA SPORTS FC 27</span></div><div class="ic-c"><img src="icones/minecraft.png" alt=""><span class="lb">Minecraft Launcher</span></div><div class="ic-c"><img src="icones/lunar-client.png" alt=""><span class="lb">Lunar Client</span></div><div class="ic-c"><img src="icones/az-launcher.png" alt=""><span class="lb">AZ Launcher - Minecraft</span></div><div class="ic-c"><img src="icones/desmume.png" alt=""><span class="lb">DeSmuME</span></div></div></div><div class="widget case rangee" style="left:15px;top:366px;width:225px"><h2>Lanceurs<span class="nb num">5</span></h2><div class="rangee"><span title="Steam"><img src="icones/steam.png" alt=""></span><span title="Epic Games Launcher"><img src="icones/epic.png" alt=""></span><span title="EA"><img src="icones/ea.png" alt=""></span><span title="Ubisoft Connect"><img src="icones/ubisoft.png" alt=""></span><span title="Rockstar Games Launcher"><img src="icones/rockstar.png" alt=""></span></div></div><div class="widget case rangee" style="left:255px;top:366px;width:140px"><h2>Coffre<span class="nb num">3</span></h2><div class="rangee"><span title="Cryptomator"><img src="icones/cryptomator.png" alt=""></span><span title="VeraCrypt"><img src="icones/veracrypt.png" alt=""></span><span title="Electrum"><img src="icones/electrum.png" alt=""></span></div></div><div class="widget case icones" style="left:15px;top:463px;width:380px"><h2>Notes<span class="nb num">5</span></h2><div class="grille"><div class="ic-c"><img src="icones/code-couleur-icue.png" alt=""><span class="lb">code couleur icue</span></div><div class="ic-c"><img src="icones/mixabit.png" alt=""><span class="lb">mixabit</span></div><div class="ic-c"><img src="icones/prompt-chatgpt.png" alt=""><span class="lb">Prompt ChatGPT</span></div><div class="ic-c"><img src="icones/site-paypal.png" alt=""><span class="lb">site paypal acheter pas cher</span></div><div class="ic-c"><img src="icones/dossier-tor.png" alt=""><span class="lb">Tor Browser</span></div></div></div><div class="widget case liste" id="c-arr" style="left:15px;top:592px;width:380px"><h2>Arrivées<span class="nouv num">2 nouvelles</span></h2><div class="li"><img src="icones/artcraft.png" alt="" class=p><span class="n">ArtCraft Launcher</span><span class="m">hier</span></div><div class="li"><img src="icones/non.png" alt="" class=p><span class="n">non</span><span class="m">il y a 3 j</span></div></div><div class="widget case icones" style="left:410px;top:15px;width:380px"><h2>Quotidien<span class="nb num">10</span></h2><div class="grille"><div class="ic-c"><img src="icones/brave.png" alt=""><span class="lb">Léo - Brave</span></div><div class="ic-c"><img src="icones/firefox.png" alt=""><span class="lb">Firefox</span></div><div class="ic-c"><img src="icones/tor-browser.png" alt=""><span class="lb">Tor Browser</span></div><div class="ic-c"><img src="icones/discord.png" alt=""><span class="lb">Discord</span></div><div class="ic-c"><img src="icones/youtube-music.png" alt=""><span class="lb">YouTube Music</span></div><div class="ic-c"><img src="icones/obsidian.png" alt=""><span class="lb">Obsidian</span></div><div class="ic-c"><img src="icones/anki.png" alt=""><span class="lb">Anki</span></div><div class="ic-c"><img src="icones/muninn.png" alt=""><span class="lb">Muninn</span></div><div class="ic-c"><img src="icones/nextcloud.png" alt=""><span class="lb">Nextcloud</span></div><div class="ic-c"><img src="icones/icloud.png" alt=""><span class="lb">iCloud</span></div></div></div><div class="widget case icones" style="left:410px;top:218px;width:380px"><h2>Création<span class="nb num">9</span></h2><div class="grille"><div class="ic-c"><img src="icones/obs.png" alt=""><span class="lb">OBS Studio</span></div><div class="ic-c"><img src="icones/bambu-studio.png" alt=""><span class="lb">Bambu Studio</span></div><div class="ic-c"><img src="icones/solidworks.png" alt=""><span class="lb">SOLIDWORKS 2020</span></div><div class="ic-c"><img src="icones/solidworks-pcb.png" alt=""><span class="lb">SOLIDWORKS PCB 2020</span></div><div class="ic-c"><img src="icones/meshlab.png" alt=""><span class="lb">MeshLab</span></div><div class="ic-c"><img src="icones/arduino.png" alt=""><span class="lb">Arduino IDE</span></div><div class="ic-c"><img src="icones/audacity.png" alt=""><span class="lb">Audacity</span></div><div class="ic-c"><img src="icones/handbrake.png" alt=""><span class="lb">HandBrake</span></div><div class="ic-c"><img src="icones/subtitle-edit.png" alt=""><span class="lb">Subtitle Edit</span></div></div></div><div class="widget case icones" style="left:410px;top:421px;width:380px"><h2>Outils<span class="nb num">7</span></h2><div class="grille"><div class="ic-c"><img src="icones/docker.png" alt=""><span class="lb">Docker Desktop</span></div><div class="ic-c"><img src="icones/postman.png" alt=""><span class="lb">Postman</span></div><div class="ic-c"><img src="icones/winscp.png" alt=""><span class="lb">WinSCP</span></div><div class="ic-c"><img src="icones/mqtt-explorer.png" alt=""><span class="lb">MQTT Explorer</span></div><div class="ic-c"><img src="icones/virtualbox.png" alt=""><span class="lb">Oracle VirtualBox</span></div><div class="ic-c"><img src="icones/everything.png" alt=""><span class="lb">Everything</span></div><div class="ic-c"><img src="icones/cinebench.png" alt=""><span class="lb">Cinebench</span></div></div></div><div class="widget case rangee" style="left:410px;top:624px;width:380px"><h2>Matériel<span class="nb num">9</span></h2><div class="rangee"><span title="iCUE"><img src="icones/icue.png" alt=""></span><span title="Logitech G HUB"><img src="icones/g-hub.png" alt=""></span><span title="RGBFusion"><img src="icones/rgbfusion.png" alt=""></span><span title="ROG AZOTH"><img src="icones/rog-azoth.png" alt=""></span><span title="NVIDIA App"><img src="icones/nvidia.png" alt=""></span><span title="ASUS DriverHub"><img src="icones/asus-driverhub.png" alt=""></span><span title="DS4Windows"><img src="icones/ds4windows.png" alt=""></span><span title="PlayStation® Accessories"><img src="icones/ps-accessories.png" alt=""></span><span title="DeejControl"><img src="icones/deej.png" alt=""></span></div></div><div class="widget case liste" id="c-dl" style="left:410px;top:721px;width:380px"><h2>Téléchargements<span class="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg>Downloads</span></h2><div class="li"><i class="fi pdf">PDF</i><span class="n">facture-edf-novembre.pdf</span><span class="m">10:42</span></div><div class="li"><i class="fi exe">EXE</i><span class="n">Everything-1.5a-x64-Setup.exe</span><span class="m">hier</span></div><div class="li"><i class="fi f3d">3MF</i><span class="n">boite-esp32.3mf</span><span class="m">jeu.</span></div></div></div>
+
+    <div class="e-glisser">
+      <div class="widget case icones cible" id="c-jeux" style="left:15px;top:15px;width:380px"><h2>Jeux<span class="nb num">18</span></h2><div class="grille"><div class="ic-c"><img src="icones/bo2.png" alt=""><span class="lb">Call of Duty Black Ops II</span></div><div class="ic-c"><img src="icones/bo2-multi.png" alt=""><span class="lb">Call of Duty Black Ops II - Multiplayer</span></div><div class="ic-c"><img src="icones/warzone.png" alt=""><span class="lb">Call of Duty® Modern Warfare® II Warzone™ 2.0</span></div><div class="ic-c"><img src="icones/csgo.png" alt=""><span class="lb">Counter-Strike Global Offensive</span></div><div class="ic-c"><img src="icones/r6-siege.png" alt=""><span class="lb">Tom Clancy&#x27;s Rainbow Six® Siege X</span></div><div class="ic-c"><img src="icones/gta-v.png" alt=""><span class="lb">Grand Theft Auto V Enhanced</span></div><div class="ic-c"><img src="icones/hogwarts.png" alt=""><span class="lb">Hogwarts Legacy L&#x27;Héritage de Poudlard</span></div><div class="ic-c"><img src="icones/inazuma.png" alt=""><span class="lb">INAZUMA ELEVEN Victory Road</span></div><div class="ic-c"><img src="icones/paladins.png" alt=""><span class="lb">Paladins</span></div><div class="ic-c"><img src="icones/civ-vi.png" alt=""><span class="lb">Sid Meier&#x27;s Civilization VI</span></div><div class="ic-c"><img src="icones/timberborn.png" alt=""><span class="lb">Timberborn</span></div><div class="ic-c"><img src="icones/trackmania.png" alt=""><span class="lb">TrackMania Nations Forever</span></div><div class="ic-c insert"></div><div class="ic-c"><img src="icones/geometry-dash.png" alt=""><span class="lb">Geometry Dash</span></div><div class="ic-c"><img src="icones/ea-fc-27.png" alt=""><span class="lb">EA SPORTS FC 27</span></div><div class="ic-c"><img src="icones/minecraft.png" alt=""><span class="lb">Minecraft Launcher</span></div><div class="ic-c"><img src="icones/lunar-client.png" alt=""><span class="lb">Lunar Client</span></div><div class="ic-c"><img src="icones/az-launcher.png" alt=""><span class="lb">AZ Launcher - Minecraft</span></div><div class="ic-c"><img src="icones/desmume.png" alt=""><span class="lb">DeSmuME</span></div></div></div><div class="widget case rangee" style="left:15px;top:366px;width:225px"><h2>Lanceurs<span class="nb num">5</span></h2><div class="rangee"><span title="Steam"><img src="icones/steam.png" alt=""></span><span title="Epic Games Launcher"><img src="icones/epic.png" alt=""></span><span title="EA"><img src="icones/ea.png" alt=""></span><span title="Ubisoft Connect"><img src="icones/ubisoft.png" alt=""></span><span title="Rockstar Games Launcher"><img src="icones/rockstar.png" alt=""></span></div></div><div class="widget case rangee" style="left:255px;top:366px;width:140px"><h2>Coffre<span class="nb num">3</span></h2><div class="rangee"><span title="Cryptomator"><img src="icones/cryptomator.png" alt=""></span><span title="VeraCrypt"><img src="icones/veracrypt.png" alt=""></span><span title="Electrum"><img src="icones/electrum.png" alt=""></span></div></div><div class="widget case icones" style="left:15px;top:463px;width:380px"><h2>Notes<span class="nb num">5</span></h2><div class="grille"><div class="ic-c"><img src="icones/code-couleur-icue.png" alt=""><span class="lb">code couleur icue</span></div><div class="ic-c"><img src="icones/mixabit.png" alt=""><span class="lb">mixabit</span></div><div class="ic-c"><img src="icones/prompt-chatgpt.png" alt=""><span class="lb">Prompt ChatGPT</span></div><div class="ic-c"><img src="icones/site-paypal.png" alt=""><span class="lb">site paypal acheter pas cher</span></div><div class="ic-c"><img src="icones/dossier-tor.png" alt=""><span class="lb">Tor Browser</span></div></div></div><div class="widget case liste" id="c-arr" style="left:15px;top:592px;width:380px"><h2>Arrivées<span class="nouv num">2 nouvelles</span></h2><div class="li parti"><img src="icones/artcraft.png" alt="" class=p><span class="n">ArtCraft Launcher</span><span class="m">hier</span></div><div class="li"><img src="icones/non.png" alt="" class=p><span class="n">non</span><span class="m">il y a 3 j</span></div></div><div class="widget case icones" style="left:410px;top:15px;width:380px"><h2>Quotidien<span class="nb num">10</span></h2><div class="grille"><div class="ic-c"><img src="icones/brave.png" alt=""><span class="lb">Léo - Brave</span></div><div class="ic-c"><img src="icones/firefox.png" alt=""><span class="lb">Firefox</span></div><div class="ic-c"><img src="icones/tor-browser.png" alt=""><span class="lb">Tor Browser</span></div><div class="ic-c"><img src="icones/discord.png" alt=""><span class="lb">Discord</span></div><div class="ic-c"><img src="icones/youtube-music.png" alt=""><span class="lb">YouTube Music</span></div><div class="ic-c"><img src="icones/obsidian.png" alt=""><span class="lb">Obsidian</span></div><div class="ic-c"><img src="icones/anki.png" alt=""><span class="lb">Anki</span></div><div class="ic-c"><img src="icones/muninn.png" alt=""><span class="lb">Muninn</span></div><div class="ic-c"><img src="icones/nextcloud.png" alt=""><span class="lb">Nextcloud</span></div><div class="ic-c"><img src="icones/icloud.png" alt=""><span class="lb">iCloud</span></div></div></div><div class="widget case icones" style="left:410px;top:218px;width:380px"><h2>Création<span class="nb num">9</span></h2><div class="grille"><div class="ic-c"><img src="icones/obs.png" alt=""><span class="lb">OBS Studio</span></div><div class="ic-c"><img src="icones/bambu-studio.png" alt=""><span class="lb">Bambu Studio</span></div><div class="ic-c"><img src="icones/solidworks.png" alt=""><span class="lb">SOLIDWORKS 2020</span></div><div class="ic-c"><img src="icones/solidworks-pcb.png" alt=""><span class="lb">SOLIDWORKS PCB 2020</span></div><div class="ic-c"><img src="icones/meshlab.png" alt=""><span class="lb">MeshLab</span></div><div class="ic-c"><img src="icones/arduino.png" alt=""><span class="lb">Arduino IDE</span></div><div class="ic-c"><img src="icones/audacity.png" alt=""><span class="lb">Audacity</span></div><div class="ic-c"><img src="icones/handbrake.png" alt=""><span class="lb">HandBrake</span></div><div class="ic-c"><img src="icones/subtitle-edit.png" alt=""><span class="lb">Subtitle Edit</span></div></div></div><div class="widget case icones" style="left:410px;top:421px;width:380px"><h2>Outils<span class="nb num">7</span></h2><div class="grille"><div class="ic-c"><img src="icones/docker.png" alt=""><span class="lb">Docker Desktop</span></div><div class="ic-c"><img src="icones/postman.png" alt=""><span class="lb">Postman</span></div><div class="ic-c"><img src="icones/winscp.png" alt=""><span class="lb">WinSCP</span></div><div class="ic-c"><img src="icones/mqtt-explorer.png" alt=""><span class="lb">MQTT Explorer</span></div><div class="ic-c"><img src="icones/virtualbox.png" alt=""><span class="lb">Oracle VirtualBox</span></div><div class="ic-c"><img src="icones/everything.png" alt=""><span class="lb">Everything</span></div><div class="ic-c"><img src="icones/cinebench.png" alt=""><span class="lb">Cinebench</span></div></div></div><div class="widget case rangee" style="left:410px;top:624px;width:380px"><h2>Matériel<span class="nb num">9</span></h2><div class="rangee"><span title="iCUE"><img src="icones/icue.png" alt=""></span><span title="Logitech G HUB"><img src="icones/g-hub.png" alt=""></span><span title="RGBFusion"><img src="icones/rgbfusion.png" alt=""></span><span title="ROG AZOTH"><img src="icones/rog-azoth.png" alt=""></span><span title="NVIDIA App"><img src="icones/nvidia.png" alt=""></span><span title="ASUS DriverHub"><img src="icones/asus-driverhub.png" alt=""></span><span title="DS4Windows"><img src="icones/ds4windows.png" alt=""></span><span title="PlayStation® Accessories"><img src="icones/ps-accessories.png" alt=""></span><span title="DeejControl"><img src="icones/deej.png" alt=""></span></div></div><div class="widget case liste" id="c-dl" style="left:410px;top:721px;width:380px"><h2>Téléchargements<span class="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg>Downloads</span></h2><div class="li"><i class="fi pdf">PDF</i><span class="n">facture-edf-novembre.pdf</span><span class="m">10:42</span></div><div class="li"><i class="fi exe">EXE</i><span class="n">Everything-1.5a-x64-Setup.exe</span><span class="m">hier</span></div><div class="li"><i class="fi f3d">3MF</i><span class="n">boite-esp32.3mf</span><span class="m">jeu.</span></div></div>
+      <div class="fantome" style="left:184px;top:226px"><img src="icones/artcraft.png" alt=""><span>Déplacer vers Jeux</span></div>
+      <svg class="souris" style="left:172px;top:212px" viewBox="0 0 16 24"><path d="M1 1v19l5-5 4 8 3-1.5-4-8h7z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="e-ouverte"><div class="widget case icones" id="c-jeux" style="left:15px;top:15px;width:380px"><h2>Jeux<span class="nb num">18</span></h2><div class="grille"><div class="ic-c"><img src="icones/bo2.png" alt=""><span class="lb">Call of Duty Black Ops II</span></div><div class="ic-c"><img src="icones/bo2-multi.png" alt=""><span class="lb">Call of Duty Black Ops II - Multiplayer</span></div><div class="ic-c"><img src="icones/warzone.png" alt=""><span class="lb">Call of Duty® Modern Warfare® II Warzone™ 2.0</span></div><div class="ic-c"><img src="icones/csgo.png" alt=""><span class="lb">Counter-Strike Global Offensive</span></div><div class="ic-c"><img src="icones/r6-siege.png" alt=""><span class="lb">Tom Clancy&#x27;s Rainbow Six® Siege X</span></div><div class="ic-c"><img src="icones/gta-v.png" alt=""><span class="lb">Grand Theft Auto V Enhanced</span></div><div class="ic-c"><img src="icones/hogwarts.png" alt=""><span class="lb">Hogwarts Legacy L&#x27;Héritage de Poudlard</span></div><div class="ic-c"><img src="icones/inazuma.png" alt=""><span class="lb">INAZUMA ELEVEN Victory Road</span></div><div class="ic-c"><img src="icones/paladins.png" alt=""><span class="lb">Paladins</span></div><div class="ic-c plus"><span class="pl">+9</span><span class="lb">Tout voir</span></div></div></div><div class="widget case rangee" style="left:15px;top:366px;width:225px"><h2>Lanceurs<span class="nb num">5</span></h2><div class="rangee"><span title="Steam"><img src="icones/steam.png" alt=""></span><span title="Epic Games Launcher"><img src="icones/epic.png" alt=""></span><span title="EA"><img src="icones/ea.png" alt=""></span><span title="Ubisoft Connect"><img src="icones/ubisoft.png" alt=""></span><span title="Rockstar Games Launcher"><img src="icones/rockstar.png" alt=""></span></div></div><div class="widget case rangee" style="left:255px;top:366px;width:140px"><h2>Coffre<span class="nb num">3</span></h2><div class="rangee"><span title="Cryptomator"><img src="icones/cryptomator.png" alt=""></span><span title="VeraCrypt"><img src="icones/veracrypt.png" alt=""></span><span title="Electrum"><img src="icones/electrum.png" alt=""></span></div></div><div class="widget case icones" style="left:15px;top:463px;width:380px"><h2>Notes<span class="nb num">5</span></h2><div class="grille"><div class="ic-c"><img src="icones/code-couleur-icue.png" alt=""><span class="lb">code couleur icue</span></div><div class="ic-c"><img src="icones/mixabit.png" alt=""><span class="lb">mixabit</span></div><div class="ic-c"><img src="icones/prompt-chatgpt.png" alt=""><span class="lb">Prompt ChatGPT</span></div><div class="ic-c"><img src="icones/site-paypal.png" alt=""><span class="lb">site paypal acheter pas cher</span></div><div class="ic-c"><img src="icones/dossier-tor.png" alt=""><span class="lb">Tor Browser</span></div></div></div><div class="widget case liste" id="c-arr" style="left:15px;top:592px;width:380px"><h2>Arrivées<span class="nouv num">2 nouvelles</span></h2><div class="li"><img src="icones/artcraft.png" alt="" class=p><span class="n">ArtCraft Launcher</span><span class="m">hier</span></div><div class="li"><img src="icones/non.png" alt="" class=p><span class="n">non</span><span class="m">il y a 3 j</span></div></div><div class="widget case icones" style="left:410px;top:15px;width:380px"><h2>Quotidien<span class="nb num">10</span></h2><div class="grille"><div class="ic-c"><img src="icones/brave.png" alt=""><span class="lb">Léo - Brave</span></div><div class="ic-c"><img src="icones/firefox.png" alt=""><span class="lb">Firefox</span></div><div class="ic-c"><img src="icones/tor-browser.png" alt=""><span class="lb">Tor Browser</span></div><div class="ic-c"><img src="icones/discord.png" alt=""><span class="lb">Discord</span></div><div class="ic-c"><img src="icones/youtube-music.png" alt=""><span class="lb">YouTube Music</span></div><div class="ic-c"><img src="icones/obsidian.png" alt=""><span class="lb">Obsidian</span></div><div class="ic-c"><img src="icones/anki.png" alt=""><span class="lb">Anki</span></div><div class="ic-c"><img src="icones/muninn.png" alt=""><span class="lb">Muninn</span></div><div class="ic-c"><img src="icones/nextcloud.png" alt=""><span class="lb">Nextcloud</span></div><div class="ic-c"><img src="icones/icloud.png" alt=""><span class="lb">iCloud</span></div></div></div><div class="widget case icones" style="left:410px;top:218px;width:380px"><h2>Création<span class="nb num">9</span></h2><div class="grille"><div class="ic-c"><img src="icones/obs.png" alt=""><span class="lb">OBS Studio</span></div><div class="ic-c"><img src="icones/bambu-studio.png" alt=""><span class="lb">Bambu Studio</span></div><div class="ic-c"><img src="icones/solidworks.png" alt=""><span class="lb">SOLIDWORKS 2020</span></div><div class="ic-c"><img src="icones/solidworks-pcb.png" alt=""><span class="lb">SOLIDWORKS PCB 2020</span></div><div class="ic-c"><img src="icones/meshlab.png" alt=""><span class="lb">MeshLab</span></div><div class="ic-c"><img src="icones/arduino.png" alt=""><span class="lb">Arduino IDE</span></div><div class="ic-c"><img src="icones/audacity.png" alt=""><span class="lb">Audacity</span></div><div class="ic-c"><img src="icones/handbrake.png" alt=""><span class="lb">HandBrake</span></div><div class="ic-c"><img src="icones/subtitle-edit.png" alt=""><span class="lb">Subtitle Edit</span></div></div></div><div class="widget case icones" style="left:410px;top:421px;width:380px"><h2>Outils<span class="nb num">7</span></h2><div class="grille"><div class="ic-c"><img src="icones/docker.png" alt=""><span class="lb">Docker Desktop</span></div><div class="ic-c"><img src="icones/postman.png" alt=""><span class="lb">Postman</span></div><div class="ic-c"><img src="icones/winscp.png" alt=""><span class="lb">WinSCP</span></div><div class="ic-c"><img src="icones/mqtt-explorer.png" alt=""><span class="lb">MQTT Explorer</span></div><div class="ic-c"><img src="icones/virtualbox.png" alt=""><span class="lb">Oracle VirtualBox</span></div><div class="ic-c"><img src="icones/everything.png" alt=""><span class="lb">Everything</span></div><div class="ic-c"><img src="icones/cinebench.png" alt=""><span class="lb">Cinebench</span></div></div></div><div class="widget case rangee" style="left:410px;top:624px;width:380px"><h2>Matériel<span class="nb num">9</span></h2><div class="rangee"><span title="iCUE"><img src="icones/icue.png" alt=""></span><span title="Logitech G HUB"><img src="icones/g-hub.png" alt=""></span><span title="RGBFusion"><img src="icones/rgbfusion.png" alt=""></span><span title="ROG AZOTH"><img src="icones/rog-azoth.png" alt=""></span><span title="NVIDIA App"><img src="icones/nvidia.png" alt=""></span><span title="ASUS DriverHub"><img src="icones/asus-driverhub.png" alt=""></span><span title="DS4Windows"><img src="icones/ds4windows.png" alt=""></span><span title="PlayStation® Accessories"><img src="icones/ps-accessories.png" alt=""></span><span title="DeejControl"><img src="icones/deej.png" alt=""></span></div></div><div class="widget case liste" id="c-dl" style="left:410px;top:721px;width:380px"><h2>Téléchargements<span class="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg>Downloads</span></h2><div class="li"><i class="fi pdf">PDF</i><span class="n">facture-edf-novembre.pdf</span><span class="m">10:42</span></div><div class="li"><i class="fi exe">EXE</i><span class="n">Everything-1.5a-x64-Setup.exe</span><span class="m">hier</span></div><div class="li"><i class="fi f3d">3MF</i><span class="n">boite-esp32.3mf</span><span class="m">jeu.</span></div></div></div>
+  </div>
+
+  <div class="e-ouverte">
+    <div class="ouverte">
+      <h2>Jeux<span class="num">18</span></h2>
+      <div class="grille"><div class="ic-c"><img src="icones/bo2.png" alt=""><span class="lb">Call of Duty Black Ops II</span></div><div class="ic-c"><img src="icones/bo2-multi.png" alt=""><span class="lb">Call of Duty Black Ops II - Multiplayer</span></div><div class="ic-c"><img src="icones/warzone.png" alt=""><span class="lb">Call of Duty® Modern Warfare® II Warzone™ 2.0</span></div><div class="ic-c"><img src="icones/csgo.png" alt=""><span class="lb">Counter-Strike Global Offensive</span></div><div class="ic-c"><img src="icones/r6-siege.png" alt=""><span class="lb">Tom Clancy&#x27;s Rainbow Six® Siege X</span></div><div class="ic-c"><img src="icones/gta-v.png" alt=""><span class="lb">Grand Theft Auto V Enhanced</span></div><div class="ic-c survol"><img src="icones/hogwarts.png" alt=""><span class="lb">Hogwarts Legacy L&#x27;Héritage de Poudlard</span></div><div class="ic-c"><img src="icones/inazuma.png" alt=""><span class="lb">INAZUMA ELEVEN Victory Road</span></div><div class="ic-c"><img src="icones/paladins.png" alt=""><span class="lb">Paladins</span></div><div class="ic-c"><img src="icones/civ-vi.png" alt=""><span class="lb">Sid Meier&#x27;s Civilization VI</span></div><div class="ic-c"><img src="icones/timberborn.png" alt=""><span class="lb">Timberborn</span></div><div class="ic-c"><img src="icones/trackmania.png" alt=""><span class="lb">TrackMania Nations Forever</span></div><div class="ic-c"><img src="icones/geometry-dash.png" alt=""><span class="lb">Geometry Dash</span></div><div class="ic-c"><img src="icones/ea-fc-27.png" alt=""><span class="lb">EA SPORTS FC 27</span></div><div class="ic-c"><img src="icones/minecraft.png" alt=""><span class="lb">Minecraft Launcher</span></div><div class="ic-c"><img src="icones/lunar-client.png" alt=""><span class="lb">Lunar Client</span></div><div class="ic-c"><img src="icones/az-launcher.png" alt=""><span class="lb">AZ Launcher - Minecraft</span></div><div class="ic-c"><img src="icones/desmume.png" alt=""><span class="lb">DeSmuME</span></div></div>
+    </div>
+  </div>
+
+  <div class="e-reglages">
+    <div class="panneau" style="left:805px;top:385px">
+      <header><b>Téléchargements</b><span>Réglages</span><span class="x">✕</span></header>
+      <h3>Contenu</h3>
+      <div class="reg"><span>Source</span><span class="seg"><i>Bureau</i><i class="on">Dossier</i></span></div>
+      <div class="reg"><span class="champ">C:\Users\leoml\Downloads</span><span class="lien">Changer</span></div>
+      <div class="reg"><span>Déposer</span><span class="seg"><i class="on">Déplace</i><i>Copie</i></span></div>
+      <h3>Affichage</h3>
+      <div class="reg"><span>Vue</span><span class="seg"><i>Icônes</i><i class="on">Liste</i><i>Rangée</i></span></div>
+      <div class="reg"><span>Tri</span><span class="seg"><i>À la main</i><i>Nom</i><i class="on">Date</i></span></div>
+      <div class="reg"><span>Ouvrir d'un</span><span class="seg"><i class="on">Clic</i><i>Double-clic</i></span></div>
+      <h3>Plaque</h3>
+      <div class="reg"><span>Flou</span><span class="inter on"></span></div>
+      <div class="reg"><span>Bordure</span><span class="inter on"></span></div>
+      <footer><span>Supprimer la case</span><span>Par défaut</span></footer>
+    </div>
+  </div>
+  <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
+</section>
+
+<!-- Écran de droite (MSI, vertical) : Muninn y est ouvert ; les médias, vus en passant -->
+<section class="ecran" id="e-droite" data-vue="droite">
+  <div class="e-vitrine">
+  <div class="widget" style="left:15px;top:15px;width:430px">
+    <h2>Jellyfin<span>Ajouts récents</span></h2>
+    <div class="affiches">
+      <div class="aff" style="--t:#3B2A55"><span>Black Clover</span><em>S02E11</em></div><div class="aff" style="--t:#5A2B2B"><span>Tokyo Revengers</span><em>S04E11</em></div><div class="aff" style="--t:#2B3D2E"><span>BAKI-DOU</span><em>Série</em></div><div class="aff" style="--t:#2E3448"><span>Star Wars : Maul</span><em>Série</em></div>
+    </div>
+  </div>
+  <div class="widget" style="left:15px;top:250px;width:430px">
+    <h2>À venir</h2>
+    <div class="ag"><span class="j">Jeu. 18</span><div><b>Tokyo Revengers</b><em class="num">S04E12, 17:30</em></div></div>
+    <div class="ag"><span class="j">Ven. 19</span><div><b>Black Clover</b><em class="num">S02E12, 15:00</em></div></div>
+  </div>
+  <div class="widget" style="left:15px;top:385px;width:430px">
+    <h2>Tdarr</h2>
+    <div class="gros">3<small>en cours</small></div>
+    <div class="ligne"><span>File</span><span class="num">41</span></div>
+    <div class="ligne"><span>Place gagnée</span><span class="num">1,2 To</span></div>
+  </div>
+</div>
+  <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
+</section>
+
+</div></div>
+<script>
+// Maquette : état et vue par l'ancre (#etat ou #etat/vue), mise à l'échelle à la largeur de la fenêtre.
+const VUES={tout:[0,0,3175,1600],gauche:[0,218.125,675,1200],principal:[675,288.75,1600,900],droite:[2275,0,900,1600]};
+const PRINCIPAL=["ranger","glisser","ouverte","reglages"];
+let etat="vitrine",vue="tout";
+function appliquer(anime){
+  document.body.dataset.etat=etat;document.body.classList.toggle("vue-tout",vue==="tout");
+  document.querySelectorAll("[data-etat]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",b.dataset.etat===etat));
+  document.querySelectorAll("button[data-vue]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vue===vue));
+  const [x,y,w,h]=VUES[vue],W=document.documentElement.clientWidth,k=vue==="tout"?W/w:Math.min(W/w,1);
+  const b=document.querySelector(".bureau"),c=document.querySelector(".cadre");
+  b.classList.toggle("anime",!!anime);b.style.transform=`translate(${-x*k}px,${-y*k}px) scale(${k})`;
+  c.style.height=h*k+"px";c.style.width=Math.min(W,w*k)+"px";
+}
+function lire(){const [e,v]=location.hash.slice(1).split("/");if(e)etat=e;vue=v||(PRINCIPAL.includes(etat)?"principal":"tout");appliquer(false)}
+document.querySelectorAll("button[data-etat]").forEach(b=>b.onclick=()=>{etat=b.dataset.etat;if(PRINCIPAL.includes(etat))vue="principal";history.replaceState(null,"","#"+etat+"/"+vue);appliquer(true)});
+document.querySelectorAll("button[data-vue]").forEach(b=>b.onclick=()=>{vue=b.dataset.vue;history.replaceState(null,"","#"+etat+"/"+vue);appliquer(true)});
+document.querySelectorAll(".ecran").forEach(s=>s.onclick=()=>{if(vue==="tout"){vue=s.dataset.vue;history.replaceState(null,"","#"+etat+"/"+vue);appliquer(true)}});
+if(new URLSearchParams(location.search).has("capture"))document.body.classList.add("capture");
+lire();addEventListener("hashchange",lire);addEventListener("resize",()=>appliquer(false));
+</script>
+</body></html>
