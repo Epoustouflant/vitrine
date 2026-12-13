@@ -1,4 +1,3 @@
-using Vitrine.Coeur;
 using Vitrine.Coeur.Spotlight;
 
 namespace Vitrine.Tests.Spotlight;
@@ -35,21 +34,17 @@ public sealed class SourceFactice(string id, params string[] groupes) : ISource
         [new ActionResultat("Ouvrir", Geste.Entree, () => Ouverts.Add(resultat))];
 }
 
-public sealed class MoteurRechercheTests : IDisposable
+public sealed class MoteurRechercheTests
 {
-    private readonly DossierTemporaire _dossier = new();
-    private readonly Journal _journal;
+    private readonly List<string> _journal = [];
     private readonly SourceFactice _applis = new("applis", "Applis");
     private readonly SourceFactice _everything = new("everything", "Dossiers", "Fichiers");
     private readonly MoteurRecherche _moteur;
 
     public MoteurRechercheTests()
     {
-        _journal = new Journal(_dossier.Chemins.Journal);
-        _moteur = new MoteurRecherche([_applis, _everything], _journal);
+        _moteur = new MoteurRecherche([_applis, _everything], _journal.Add);
     }
-
-    public void Dispose() => _dossier.Dispose();
 
     [Fact]
     public void Tab_parcourt_tout_puis_les_groupes_de_chaque_source() =>
@@ -141,7 +136,7 @@ public sealed class MoteurRechercheTests : IDisposable
         var reponse = await _moteur.Chercher("edf", "Tout");
 
         Assert.Contains("Recherche impossible", Assert.Single(reponse!.Pannes).Message);
-        Assert.Contains("boum", File.ReadAllText(_journal.Chemin));
+        Assert.Contains("boum", Assert.Single(_journal));
     }
 
     [Fact]

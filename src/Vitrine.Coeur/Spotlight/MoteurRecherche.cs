@@ -13,7 +13,8 @@ public sealed record Reponse(string Texte, string Filtre, IReadOnlyList<GroupeRe
 /// Interroge les sources à chaque frappe, sur des fils de fond, et rassemble leurs réponses par
 /// groupe. Une nouvelle recherche annule la précédente, dont la réponse est jetée (null).
 /// </summary>
-public sealed class MoteurRecherche(IReadOnlyList<ISource> sources, Journal journal)
+/// <param name="journaliser">Note une erreur imprévue d'une source (le journal du widget).</param>
+public sealed class MoteurRecherche(IReadOnlyList<ISource> sources, Action<string> journaliser)
 {
     public const string Tout = "Tout";
 
@@ -90,7 +91,7 @@ public sealed class MoteurRecherche(IReadOnlyList<ISource> sources, Journal jour
         }
         catch (Exception e)
         {
-            journal.Erreur("spotlight", $"recherche dans {source.Id}", e);
+            journaliser($"recherche dans {source.Id} : {e.GetType().Name} : {e.Message}");
             return ([], new Panne(source.Id, $"Recherche impossible dans {source.Id} : voir le journal", null));
         }
     }
