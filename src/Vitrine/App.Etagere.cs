@@ -14,6 +14,7 @@ public partial class App
     private void DemarrerEtagere()
     {
         _etagere = new Etagere(Widgets, new Placements(_magasin), _journal, _raccourcis, Lancement.EstEssai);
+        Services.Reglages = _etagere.OuvrirReglages;
         if (_raccourcis.Inscrire(RaccourciEtagere, _etagere.Basculer) is not null) return;
         _journal.Ecrire("étagère", $"raccourci {RaccourciEtagere} déjà pris par une autre app");
         // Une copie d'essai à côté d'une autre prend Ctrl+Alt+Maj+V.

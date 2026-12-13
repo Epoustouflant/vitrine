@@ -41,6 +41,10 @@ public sealed class ServicesFactices(Journal journal) : IServicesSocle
 
     public void SurInterface(Action action) => action();
 
+    public List<string> PanneauxOuverts { get; } = [];
+
+    public void OuvrirReglages(string id) => PanneauxOuverts.Add(id);
+
     private sealed class Rendu(Action action) : IDisposable
     {
         public void Dispose() => action();
@@ -75,6 +79,8 @@ public class WidgetFactice : IWidget
     public Ressource? Fenetre { get; private set; }
     public Raccourci? RaccourciVoulu { get; init; }
     public bool EchoueALAllumage { get; init; }
+    public IReadOnlyList<Reglage> ReglagesDeclares { get; init; } = [];
+    public IReadOnlyList<Reglage> Reglages => ReglagesDeclares;
 
     public void Allumer(ContexteWidget contexte)
     {

@@ -11,15 +11,16 @@ namespace Vitrine;
 
 /// <summary>
 /// Le menu d'un widget posé, au clic droit (maquette « reglage ») : trois tailles, « Toujours
-/// devant », « Ranger ». Petit verre, des icônes, aucun texte de plus.
+/// devant », « Réglages » (les siens et sa plaque, voir <see cref="PanneauReglages"/>), « Ranger ». Petit verre, des icônes, aucun texte de plus.
 /// </summary>
 internal static class MenuWidget
 {
     private const string IconeEpingle = "M12 17v5M5 17h14l-2-5V4H7v8z";
+    private const string IconeReglages = "M4 7h10M18 7h2M4 17h4M12 17h8M14 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M8 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0";
     private const string IconeRanger = "M12 4v12M6 11l6 6 6-6M4 20h16";
 
     public static void Ouvrir(FenetreWidget fenetre, PlacementWidget placement,
-        Action<Taille> taille, Action<bool> devant, Action ranger)
+        Action<Taille> taille, Action<bool> devant, Action? reglages, Action ranger)
     {
         var popup = new Popup
         {
@@ -67,15 +68,16 @@ internal static class MenuWidget
                 tailles,
                 Filet(),
                 Ligne(IconeEpingle, "Toujours devant", interrupteur, () => Puis(() => devant(!placement.ToujoursDevant))),
-                Ligne(IconeRanger, "Ranger", null, () => Puis(ranger)),
             },
         };
+        if (reglages is not null) lignes.Children.Add(Ligne(IconeReglages, "Réglages", null, () => Puis(reglages)));
+        lignes.Children.Add(Ligne(IconeRanger, "Ranger", null, () => Puis(ranger)));
         var racine = new Border
         {
             Margin = new Thickness(0, 0, 24, 24), // place pour l'ombre
             MinWidth = 186,
             Padding = new Thickness(6),
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(Verre.Rayon),
             Background = Verre.Menu,
             BorderBrush = Verre.Filet,
             BorderThickness = new Thickness(1),
@@ -86,6 +88,13 @@ internal static class MenuWidget
         TextElement.SetFontSize(racine, 14);
         TextElement.SetForeground(racine, Verre.Texte);
         popup.Child = racine;
+        // Le popup a sa propre fenêtre, créée à l'ouverture : on la floute alors (teinte du menu
+        // de la maquette).
+        popup.Opened += (_, _) =>
+        {
+            if (PresentationSource.FromVisual(racine) is System.Windows.Interop.HwndSource source)
+                Verre.Flouter(source.Handle, racine, 0.55);
+        };
         popup.IsOpen = true;
     }
 
@@ -126,7 +135,7 @@ internal static class MenuWidget
         return ligne;
     }
 
-    private static FrameworkElement Interrupteur(bool actif)
+    internal static FrameworkElement Interrupteur(bool actif)
     {
         var fond = new Border
         {

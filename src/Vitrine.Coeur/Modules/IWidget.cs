@@ -30,6 +30,13 @@ public interface IWidget
     /// <summary>Allumé au premier lancement, avant tout choix de l'utilisateur.</summary>
     bool AllumeParDefaut => false;
 
+    /// <summary>
+    /// Ses réglages, montrés par le socle dans le panneau du clic droit et retenus pour lui seul.
+    /// Une liste fixe, sans calcul : elle est lue même widget éteint. Valeurs : <see
+    /// cref="ContexteWidget.Valeur{T}"/> ; changements : <see cref="ContexteWidget.ReglageChange"/>.
+    /// </summary>
+    IReadOnlyList<Reglage> Reglages => [];
+
     /// <summary>Démarre le widget : fenêtre, raccourcis, abonnements.</summary>
     void Allumer(ContexteWidget contexte);
 

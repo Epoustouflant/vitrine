@@ -13,4 +13,7 @@ public interface IServicesSocle
 
     /// <summary>Exécute l'action sur le fil de l'interface (depuis un fil de fond).</summary>
     void SurInterface(Action action);
+
+    /// <summary>Ouvre le panneau de réglages du widget, près de la souris.</summary>
+    void OuvrirReglages(string id);
 }

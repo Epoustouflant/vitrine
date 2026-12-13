@@ -12,4 +12,9 @@ internal sealed class ServicesSocle(Journal journal, Raccourcis raccourcis, Disp
     public IDisposable? InscrireRaccourci(Raccourci raccourci, Action action) => raccourcis.Inscrire(raccourci, action);
 
     public void SurInterface(Action action) => interfaceUtilisateur.BeginInvoke(action);
+
+    /// <summary>Branché par l'app une fois le panneau de réglages prêt.</summary>
+    public Action<string>? Reglages { get; set; }
+
+    public void OuvrirReglages(string id) => interfaceUtilisateur.BeginInvoke(() => Reglages?.Invoke(id));
 }

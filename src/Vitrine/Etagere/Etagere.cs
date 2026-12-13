@@ -28,6 +28,7 @@ internal sealed class Etagere : IDisposable
     private IDisposable? _echap;
     private Glisse? _glisse;
     private DispatcherTimer? _attenteEcrans;
+    private PanneauReglages? _panneau;
 
     public Etagere(GestionnaireWidgets widgets, Placements placements, Journal journal, Raccourcis raccourcis, bool essai)
     {
@@ -37,6 +38,7 @@ internal sealed class Etagere : IDisposable
         _raccourcis = raccourcis;
         _essai = essai;
         _widgets.Change += Changer;
+        _widgets.ReglageChange += ReglageChange;
         SystemEvents.DisplaySettingsChanged += EcransChanges;
     }
 
@@ -92,7 +94,9 @@ internal sealed class Etagere : IDisposable
 
     private void AppuiEchap()
     {
-        if (_glisse is not null) FinGlisser(annuler: true);
+        // Échap est pris par l'étagère (raccourci global) : il ferme d'abord le panneau de réglages.
+        if (_panneau is not null) _panneau.Fermer();
+        else if (_glisse is not null) FinGlisser(annuler: true);
         else Fermer();
     }
 
@@ -121,6 +125,7 @@ internal sealed class Etagere : IDisposable
         if (widget.Fenetre is not { } fenetre) return;
         var placement = _placements.De(widget.Id);
         fenetre.ChoisirTaille(placement.Taille);
+        fenetre.Habiller(Apparence(widget));
         var cadre = _placements.CadreDe(widget.Id, widget.Taille.Width, widget.Taille.Height, Ecrans.Lire());
         Natif.Placer(fenetre.Hwnd, cadre, avecTaille: false);
         if (!fenetre.IsVisible) fenetre.Show();
@@ -184,7 +189,44 @@ internal sealed class Etagere : IDisposable
                 _placements.ChoisirDevant(id, devant);
                 if (!Ouverte) Ranger(fenetre);
             },
+            AReglages(fenetre.Widget) ? () => OuvrirReglages(id) : null,
             () => _widgets.Eteindre(id));
+    }
+
+    // --- Réglages ---
+
+    /// <summary>
+    /// Ouvre le panneau de réglages d'un widget : à côté de lui s'il est posé, sinon près de la
+    /// souris. Un seul panneau à la fois. Rien pour un widget sans réglage déclaré.
+    /// </summary>
+    public bool AReglages(IWidget widget) => _widgets.ReglagesDe(widget.Id).Count > 0;
+
+    /// <summary>La plaque du widget selon ses réglages communs.</summary>
+    public Apparence Apparence(WidgetPose widget) => Vitrine.Apparence.De(_widgets, widget.Id);
+
+    /// <summary>Un réglage de plaque a changé : on rhabille le widget posé et sa miniature.</summary>
+    private void ReglageChange(string id, Reglage reglage)
+    {
+        if (!Plaque.Reglages.Contains(reglage)) return;
+        if (_widgets.Widgets.FirstOrDefault(w => w.Id == id) is WidgetPose { Fenetre: { } fenetre } pose)
+            fenetre.Habiller(Apparence(pose));
+        _fenetre?.Remplir();
+    }
+
+    public void OuvrirReglages(string id)
+    {
+        var widget = _widgets.Widgets.FirstOrDefault(w => w.Id == id);
+        if (widget is null || !AReglages(widget)) return;
+        _panneau?.Fermer();
+        var panneau = new PanneauReglages(widget, _widgets);
+        panneau.Closed += (_, _) =>
+        {
+            if (_panneau == panneau) _panneau = null;
+        };
+        _panneau = panneau;
+        var pres = widget is WidgetPose { Fenetre: { IsVisible: true } fenetre } ? fenetre.Cadre : (Cadre?)null;
+        panneau.Montrer(pres);
+        _journal.Ecrire("étagère", $"réglages de {id} ouverts");
     }
 
     // --- Glisser ---
@@ -209,6 +251,7 @@ internal sealed class Etagere : IDisposable
     {
         var apercu = new FenetreWidget(widget, widget.CreerApercu());
         apercu.ChoisirTaille(_placements.De(widget.Id).Taille);
+        apercu.Habiller(Apparence(widget));
         apercu.ToujoursDevant = true;
         DebutGlisser(widget, apercu, apercu: true, priseX, priseY);
         apercu.Show();
@@ -295,9 +338,11 @@ internal sealed class Etagere : IDisposable
 
     public void Dispose()
     {
+        _panneau?.Fermer();
         Fermer();
         _attenteEcrans?.Stop();
         SystemEvents.DisplaySettingsChanged -= EcransChanges;
         _widgets.Change -= Changer;
+        _widgets.ReglageChange -= ReglageChange;
     }
 }
