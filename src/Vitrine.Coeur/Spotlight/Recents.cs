@@ -9,7 +9,30 @@ public sealed class OptionsSpotlight
     /// <summary>Raccourci qui ouvre la barre.</summary>
     public string Raccourci { get; set; } = "Alt+Espace";
 
+    /// <summary>
+    /// Taille de la barre, lue à chaque ouverture. Réglage prêt pour le menu de réglages des
+    /// widgets (fil 558) ; en attendant, il se change dans reglages.json.
+    /// </summary>
+    public TailleBarre Taille { get; set; } = TailleBarre.Moyenne;
+
     public List<Recent> Recents { get; set; } = [];
+}
+
+/// <summary>Les trois tailles de la barre de Spotlight.</summary>
+public enum TailleBarre { Petite, Moyenne, Grande }
+
+public static class TaillesBarre
+{
+    /// <summary>
+    /// Facteur appliqué aux mesures de la maquette (barre de 740 px, saisie en 30 px), en pixels
+    /// logiques : Windows y ajoute l'échelle de l'écran. Moyenne : 592 px de large.
+    /// </summary>
+    public static double Facteur(TailleBarre taille) => taille switch
+    {
+        TailleBarre.Petite => 0.65,
+        TailleBarre.Grande => 1.0,
+        _ => 0.8,
+    };
 }
 
 /// <summary>

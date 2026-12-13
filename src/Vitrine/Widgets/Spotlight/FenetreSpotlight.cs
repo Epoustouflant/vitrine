@@ -11,8 +11,9 @@ namespace Vitrine.Widgets.Spotlight;
 
 /// <summary>
 /// La barre de Spotlight (maquette <c>docs/maquette/spotlight.html</c>). Elle est dessinée aux
-/// mesures de la maquette (scène de 1600 px de large) puis mise à l'échelle de l'écran de la
-/// souris. Elle prend le focus pour la frappe et se cache dès qu'elle le perd.
+/// mesures de la maquette puis réduite selon sa taille (<see cref="TaillesBarre"/>), en pixels
+/// logiques. Ses coins sont arrondis par Windows, flou compris. Elle prend le focus pour la frappe
+/// et se cache dès qu'elle le perd.
 /// </summary>
 internal sealed class FenetreSpotlight : FenetreSansFocus
 {
@@ -26,9 +27,13 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
     private static readonly Geometry Loupe = Geometry.Parse("M10.5,4 A6.5,6.5 0 1 1 10.49,4 Z M15.5,15.5 L21,21");
     private static readonly Geometry Dossier = Geometry.Parse("M3,6 a2,2 0 0 1 2,-2 h4 l2,2 h8 a2,2 0 0 1 2,2 v9 a2,2 0 0 1 -2,2 H5 a2,2 0 0 1 -2,-2 z");
 
-    private const double LargeurScene = 1600, HauteurScene = 900, Largeur = 740, Haut = 170, Rayon = 18;
+    private const double HauteurScene = 900, Largeur = 740, Haut = 170;
+
+    /// <summary>Rayon des coins arrondis par Windows 11, en pixels logiques.</summary>
+    private const double RayonWindows = 8;
 
     private readonly ScaleTransform _echelle = new(1, 1);
+    private readonly Border _cadre;
     private readonly TextBox _saisie;
     private readonly TextBlock _invite;
     private readonly StackPanel _sources = new() { Orientation = Orientation.Horizontal };
@@ -114,10 +119,9 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
         pile.Children.Add(_bandeau);
         pile.Children.Add(_defilement);
 
-        Content = new Border
+        Content = _cadre = new Border
         {
             Width = Largeur,
-            CornerRadius = new CornerRadius(Rayon),
             Background = Pinceau(0x16, 0x18, 0x1E, 0x75),
             BorderBrush = Pinceau(0xFF, 0xFF, 0xFF, 0x29),
             BorderThickness = new Thickness(1),
@@ -130,8 +134,8 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
             var hwnd = new WindowInteropHelper(this).Handle;
             NatifSpotlight.RenduLogiciel(hwnd);
             NatifSpotlight.Flouter(hwnd);
+            NatifSpotlight.Arrondir(hwnd);
         };
-        SizeChanged += (_, _) => Arrondir();
         PreviewKeyDown += Touche;
     }
 
@@ -147,18 +151,22 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
     /// <summary>Échap, ou la barre perd le focus.</summary>
     public event Action? Fermee;
 
-    /// <summary>Montre la barre sur l'écran donné (pixels physiques), vide, le focus dans la saisie.</summary>
-    public void Montrer(System.Drawing.Rectangle ecran)
+    /// <summary>
+    /// Montre la barre sur l'écran donné (pixels physiques), vide, le focus dans la saisie ;
+    /// <paramref name="facteur"/> réduit les mesures de la maquette.
+    /// </summary>
+    public void Montrer(System.Drawing.Rectangle ecran, double facteur)
     {
         var hwnd = new WindowInteropHelper(this).EnsureHandle();
-        var x = ecran.X + (int)(ecran.Width * (1 - Largeur / LargeurScene) / 2);
         var y = ecran.Y + (int)(ecran.Height * Haut / HauteurScene);
-        // D'abord sur le bon écran (WPF y prend sa résolution), puis à l'échelle de cet écran.
-        NatifSpotlight.Placer(hwnd, x, y);
+        // D'abord sur le bon écran (WPF y prend sa résolution), puis à la taille voulue.
+        NatifSpotlight.Placer(hwnd, ecran.X + ecran.Width / 4, y);
         var dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        var k = ecran.Width / dpi / LargeurScene;
-        _echelle.ScaleX = _echelle.ScaleY = k;
-        Width = Largeur * k;
+        _echelle.ScaleX = _echelle.ScaleY = facteur;
+        // Le filet suit l'arrondi de Windows, quelle que soit la taille.
+        _cadre.CornerRadius = new CornerRadius(RayonWindows / facteur);
+        Width = Largeur * facteur;
+        var x = ecran.X + (int)((ecran.Width - Largeur * facteur * dpi) / 2);
 
         _saisie.Text = "";
         Show();
@@ -177,7 +185,7 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
             var on = f == choisi;
             _sources.Children.Add(new Border
             {
-                CornerRadius = new CornerRadius(999), Padding = new Thickness(11, 4, 11, 4), Margin = new Thickness(0, 0, 6, 0),
+                CornerRadius = new CornerRadius(7), Padding = new Thickness(11, 4, 11, 4), Margin = new Thickness(0, 0, 6, 0),
                 Background = on ? Pinceau(0xFF, 0xFF, 0xFF, 0x24) : Brushes.Transparent,
                 Child = new TextBlock { Text = f, FontSize = 13, Foreground = on ? Texte : Pinceau(0xFF, 0xFF, 0xFF, 0xB3) },
             });
@@ -368,15 +376,6 @@ internal sealed class FenetreSpotlight : FenetreSansFocus
     {
         base.OnDeactivated(e);
         if (IsVisible) Fermee?.Invoke();
-    }
-
-    private void Arrondir()
-    {
-        var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == 0) return;
-        var dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        NatifSpotlight.Arrondir(hwnd, (int)Math.Round(ActualWidth * dpi), (int)Math.Round(ActualHeight * dpi),
-            (int)Math.Round(Rayon * _echelle.ScaleX * dpi));
     }
 
     private static Button BoutonClair()

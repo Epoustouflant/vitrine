@@ -67,3 +67,14 @@ public sealed class RecentsTests
         Assert.Equal("Alt+Espace", options.Raccourci);
     }
 }
+
+public sealed class TaillesBarreTests
+{
+    [Fact]
+    public void La_barre_est_moyenne_par_defaut_et_les_tailles_croissent()
+    {
+        Assert.Equal(TailleBarre.Moyenne, new OptionsSpotlight().Taille);
+        Assert.True(TaillesBarre.Facteur(TailleBarre.Petite) < TaillesBarre.Facteur(TailleBarre.Moyenne));
+        Assert.True(TaillesBarre.Facteur(TailleBarre.Moyenne) < TaillesBarre.Facteur(TailleBarre.Grande));
+    }
+}
