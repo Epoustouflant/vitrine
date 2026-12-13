@@ -15,3 +15,23 @@
 - Tests automatiques pour la logique (cœur séparé de l'interface) ; l'affichage se vérifie sur le PC
   par une capture d'écran.
 - Commits petits, message à l'impératif qui dit ce qui change.
+
+## Essayer l'app sur le PC : une place, une file d'attente
+
+Un seul fil essaie Vitrine sur le PC à la fois (raccourcis globaux, fenêtres, clics simulés).
+Avant d'essayer l'app sur le PC, prends la place ; libère-la à la fin, même en cas d'échec.
+
+- Script : `%USERPROFILE%\Vitrine-essais\place-pc.ps1` (source `outils/place-pc.ps1` ; s'il manque
+  sur le PC ou diffère du dépôt, le recopier par `mcp__pc__copier_vers_pc`). Par `mcp__pc__powershell` :
+  - `& "$env:USERPROFILE\Vitrine-essais\place-pc.ps1" prendre <fil>` : prend la place, ou attend
+    son tour jusqu'à 90 s. Sortie « Pas encore ton tour » (code 2) : relancer la même commande (ou
+    `-Attente 550` avec `delai_s` 600), sans rien lancer sur le PC en attendant.
+  - `... liberer <fil>` : arrête la copie d'essai du fil, efface `%USERPROFILE%\Vitrine-<fil>` et
+    `%APPDATA%\Vitrine-fil-<fil>`, rend la place.
+  - `... etat` : qui tient la place, depuis quand, qui attend ; journal dans `Vitrine-essais\journal.txt`.
+- Prendre la place juste avant de copier l'exe sur le PC (construire avant), et la relancer
+  (`prendre`) au moins toutes les 20 min pendant un long essai : une place non prolongée est
+  reprise par le fil suivant, qui arrête et efface la copie du fil en retard.
+- Conventions de la copie d'essai, que `liberer` nettoie : exe dans `%USERPROFILE%\Vitrine-<fil>\`,
+  lancé avec `--instance fil-<fil>`. La copie installée n'est jamais touchée.
+- Un geste à demander à Léo (glisser entre écrans…) se fait place tenue ; libérer après sa réponse.
