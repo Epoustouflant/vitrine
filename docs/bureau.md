@@ -1,8 +1,8 @@
 # Vitrine : le bureau rangé (proposition du 2026-12-13, à valider)
 
 Maquette : `docs/maquette/bureau.html` (états par la barre du haut : « Aujourd'hui », « Avec Vitrine »,
-« Ranger le bureau », « Glisser une icône », « Case ouverte », « Réglages d'une case » ; vues :
-3 écrans, gauche, principal, droite). Fonds et icônes sont ceux du PC (68 icônes : 45 du Bureau de
+« Ranger le bureau », « Survol », « Déroulé », « Glisser une icône », « Réglages d'un dossier » ;
+vues : 3 écrans, gauche, principal, droite). Le survol des dossiers y marche pour de vrai. Fonds et icônes sont ceux du PC (68 icônes : 45 du Bureau de
 Léo, 23 du Bureau public).
 
 ## Où va quoi
@@ -10,7 +10,7 @@ Léo, 23 du Bureau public).
 - **Gauche** (vertical, jamais couvert) : ce qu'on regarde d'un œil. Dehors (météo de HA), Chambre,
   Lumières et volet, Agenda, Imprimante 3D (seulement pendant une impression), leo-server, Muninn.
   Le bas gauche reste libre pour le personnage du fond.
-- **Principal** (fenêtres de travail) : les cases, à la place des icônes ; Win+D les montre.
+- **Principal** (fenêtres de travail) : les dossiers fermés, à la place des icônes ; Win+D les montre.
 - **Droite** (Muninn y est ouvert) : les médias, vus en passant : Jellyfin (ajouts récents),
   À venir (Sonarr, Radarr), Tdarr.
 
@@ -36,12 +36,18 @@ Légèreté : HA par sa WebSocket (états poussés, rien à interroger) ; les au
 toutes les 30 s, et seulement si le widget est posé. Les jetons (HA, Jellyfin…) se saisissent dans
 les réglages du widget et sont chiffrés par Windows (DPAPI).
 
-## Les cases (dossiers-widgets)
+## Les dossiers (cases d'icônes)
 
-Une case est un widget qui range des icônes. Trois vues : **Icônes** (avec noms), **Rangée**
-(icônes seules, nom au survol) et **Liste** (nom et date). Clic : ouvre (réglable en double-clic).
-Clic droit sur une icône : le menu de Windows, plus « Retirer de la case ». Une case trop petite
-finit par « +9 Tout voir », qui ouvre toute la case par-dessus, sans changer sa taille.
+Demande de Léo (2026-12-13) : un dossier est **fermé** et **déroule sa liste au survol**, après
+quelques instants. Fermé, c'est une tête de 230 × 48 : un aperçu de 4 icônes, le nom, le nombre
+(Arrivées montre « 2 nouvelles »). Souris dessus : une barre dorée se remplit le long du bas
+pendant le délai (1 s par défaut ; 0,5 s ou 2 s dans les réglages), puis la liste se déroule vers
+le bas, par-dessus ce qui est dessous. Elle se referme 0,3 s après que la souris est partie. Un clic
+sur la tête l'ouvre tout de suite. Réglable : ouvrir au survol ou au clic, vue Liste ou Icônes.
+
+Dans la liste : clic pour ouvrir ; clic droit sur une icône, le menu de Windows plus « Retirer du
+dossier ». En glissant une icône sur un dossier fermé : lâcher l'ajoute à la fin ; attendre le
+délai le déroule pour la placer.
 
 ### D'où viennent les icônes : deux sources
 
@@ -65,20 +71,20 @@ icônes.
 - **Première fois : « Ranger le bureau »**. Vitrine propose une répartition (jeux Steam et
   lanceurs par leur cible, `.txt` dans Notes, le reste dans Arrivées) ; Léo corrige d'un glisser
   et valide.
-- **Glisser-déposer** d'une case à l'autre, depuis l'Explorateur vers une case (le fichier va sur
-  le Bureau, ou dans le dossier de la case), et d'une case vers une fenêtre (Discord, navigateur) :
-  un vrai glisser de fichier.
+- **Glisser-déposer** d'un dossier à l'autre, depuis l'Explorateur vers un dossier (le fichier va
+  sur le Bureau, ou dans le vrai dossier de la case), et d'un dossier vers une fenêtre (Discord,
+  navigateur) : un vrai glisser de fichier.
 - **Arrivées** se vide au fil de l'eau : on glisse chaque nouvelle icône à sa place.
 
 ## Suite en fils (après validation)
 
-1. **Cases : cœur et affichage** : modèle des cases et des attributions, source Bureau (les deux
-   Bureaux réunis), Arrivées, vues Icônes, Rangée et Liste, icônes de Windows
+1. **Dossiers : cœur et affichage** : modèle des dossiers et des attributions, source Bureau (les
+   deux Bureaux réunis), Arrivées, tête fermée et déroulé au survol (délai réglable), icônes de Windows
    (`IShellItemImageFactory`), ouvrir, menu de Windows au clic droit, masquer et remettre les
    icônes de Windows. Tests du cœur.
-2. **Cases : glisser et ranger** (après le 1) : glisser entre cases, depuis l'Explorateur et vers
-   dehors, « Tout voir », « Ranger le bureau » et ses règles de tri.
-3. **Cases : source Dossier** (après le 1, en parallèle du 2) : suivi en direct, déposer déplace ou
+2. **Dossiers : glisser et ranger** (après le 1) : glisser entre dossiers, depuis l'Explorateur et
+   vers dehors, déroulé pendant un glisser, « Ranger le bureau » et ses règles de tri.
+3. **Dossiers : source Dossier** (après le 1, en parallèle du 2) : suivi en direct, déposer déplace ou
    copie, Téléchargements.
 4. **Widgets Maison** (indépendant) : connexion WebSocket à HA, jeton chiffré, puis Dehors,
    Chambre, Lumières, Imprimante 3D.
