@@ -10,6 +10,10 @@ internal static unsafe partial class Natif
     private const int VK_SHIFT = 0x10;
     private const uint SWP_NOZORDER = 0x4;
     private static readonly nint HWND_BOTTOM = 1;
+    private const int GWLP_HWNDPARENT = -8;
+
+    /// <summary>Message envoyé à toutes les fenêtres quand Explorer (re)démarre.</summary>
+    public static readonly int WM_TASKBARCREATED = (int)RegisterWindowMessage("TaskbarCreated");
 
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT
@@ -63,6 +67,12 @@ internal static unsafe partial class Natif
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PoserFenetre(nint hwnd, nint apres, int x, int y, int cx, int cy, uint options);
 
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessage(string nom);
+
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint FindWindow(string? classe, string? titre);
+
     public static (double X, double Y) Curseur() => GetCursorPos(out var p) ? (p.X, p.Y) : (0, 0);
 
     public static bool MajEnfoncee => (GetKeyState(VK_SHIFT) & 0x8000) != 0;
@@ -86,5 +96,19 @@ internal static unsafe partial class Natif
 
     /// <summary>Tout au fond, sur le papier peint, sous les fenêtres ordinaires.</summary>
     public static void AuFond(nint hwnd) => PoserFenetre(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+    /// <summary>
+    /// Donne le bureau (Progman, d'Explorer) pour propriétaire à la fenêtre : une fenêtre possédée
+    /// reste au-dessus de son propriétaire, donc visible quand Win+D fait passer le bureau devant.
+    /// Si Explorer meurt, Windows retire seulement le lien (fenêtre d'un autre processus) : on le
+    /// refait à <see cref="WM_TASKBARCREATED"/>. Faux si le bureau est introuvable.
+    /// </summary>
+    public static bool SurLeBureau(nint hwnd)
+    {
+        var bureau = FindWindow("Progman", null);
+        if (bureau == 0) return false;
+        if (GetWindowLongPtr(hwnd, GWLP_HWNDPARENT) != bureau) SetWindowLongPtr(hwnd, GWLP_HWNDPARENT, bureau);
+        return true;
+    }
 
 }
