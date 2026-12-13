@@ -6,7 +6,7 @@
 <style>
 /* Pas de fenêtre d'app. Ctrl+Alt+V (ou clic sur l'icône) fait monter une étagère de verre au bas du bureau :
    on en tire un widget pour le poser, on l'y remet pour le ranger. Échap ou clic dans le vide : elle redescend.
-   États : #bureau, #etagere, #glisser, #reglage */
+   États : #bureau, #etagere, #glisser, #reglage, #reglages */
 .voile{position:absolute;inset:0 0 30px 0;background:rgba(0,0,0,.16);display:none}
 
 .etagere{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:none;align-items:flex-end;gap:26px;
@@ -48,6 +48,8 @@
 .menu hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:3px 4px}
 .inter{width:30px;height:16px;border-radius:8px;background:rgba(255,255,255,.2);position:relative}
 .inter::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.inter.on{background:var(--ok)}
+.inter.on::after{left:16px;background:#16181E}
 .widget.vise{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
 
 body[data-etat="etagere"] .voile,body[data-etat="glisser"] .voile{display:block}
@@ -57,6 +59,37 @@ body[data-etat="reglage"] .menu{display:flex}
 body:not([data-etat="glisser"]) .e-glisser{display:none}
 body[data-etat="glisser"] .e-pas-glisser{display:none}
 body[data-etat="reglage"] #chambre{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
+
+/* Réglages : « Réglages » du menu (ou clic droit sur une pastille) ouvre le panneau du widget.
+   Chaque widget déclare les siens, rangés par groupe ; tout s'applique aussitôt, rien à valider. */
+.panneau{position:absolute;display:none;width:292px;padding:14px 14px 10px;border-radius:14px;
+  background:rgba(22,24,30,.62);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 20px 50px rgba(0,0,0,.45);font-size:14px}
+.panneau header{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.panneau header b{font-weight:500;font-size:15px}
+.panneau header span{color:rgba(255,255,255,.55);font-size:13px}
+.panneau header .x{margin-left:auto;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:rgba(255,255,255,.7)}
+.panneau h3{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);
+  margin:12px 2px 4px}
+.panneau h3:first-of-type{margin-top:2px}
+.reg{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 2px}
+.reg > span:first-child{flex:1;color:rgba(255,255,255,.85)}
+.reg .val{font-size:13px;color:rgba(255,255,255,.65);min-width:44px;text-align:right}
+.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.07)}
+.seg i{font-style:normal;font-size:13px;padding:4px 10px;border-radius:6px;color:rgba(255,255,255,.7)}
+.seg i.on{background:rgba(255,255,255,.18);color:#fff}
+.curseur{position:relative;width:120px;height:16px}
+.curseur::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:rgba(255,255,255,.2)}
+.curseur b{position:absolute;left:0;top:7px;height:2px;border-radius:1px;background:var(--texte)}
+.curseur u{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.nuancier{display:flex;gap:7px;padding:4px 2px 2px}
+.nuancier i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+.nuancier i.on{outline:2px solid #fff;outline-offset:2px}
+.champ{width:140px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px}
+.panneau footer{display:flex;justify-content:flex-end;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)}
+.panneau footer span{font-size:12px;color:rgba(255,255,255,.6);padding:4px 8px;border-radius:6px}
+body[data-etat="reglages"] .panneau{display:block}
+body[data-etat="reglages"] #chambre{outline:1.5px solid rgba(255,255,255,.55);outline-offset:3px}
 </style></head>
 <body data-etat="etagere">
 <div class="scene">
@@ -96,7 +129,23 @@ body[data-etat="reglage"] #chambre{outline:1.5px solid rgba(255,255,255,.55);out
     </div>
     <hr>
     <div class="ligne-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M5 17h14l-2-5V4H7v8z"/></svg>Toujours devant<span class="inter"></span></div>
+    <div class="ligne-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</div>
     <div class="ligne-m survol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>Ranger</div>
+  </div>
+
+  <!-- Réglages de Chambre : panneau du widget, à côté de lui -->
+  <div class="panneau" style="right:256px;top:15px">
+    <header><b>Chambre</b><span>Réglages</span><span class="x">✕</span></header>
+    <h3>Affichage</h3>
+    <div class="reg"><span>Titre</span><span class="champ">Chambre</span></div>
+    <div class="reg"><span>Humidité</span><span class="inter on"></span></div>
+    <div class="reg"><span>CO₂</span><span class="inter on"></span></div>
+    <h3>Design</h3>
+    <div class="reg"><span>Style</span><span class="seg"><i class="on">Verre</i><i>Plein</i><i>Nu</i></span></div>
+    <div class="reg"><span>Opacité</span><span class="curseur"><b style="width:66%"></b><u style="left:66%"></u></span><span class="val num">80 %</span></div>
+    <h3>Couleur</h3>
+    <div class="nuancier"><i style="background:#EEF1F5"></i><i class="on" style="background:#D6B06E"></i><i style="background:#7CE0B5"></i><i style="background:#6EB8FF"></i><i style="background:#B79CFF"></i><i style="background:#FF8FA3"></i><i style="background:#FFB020"></i><i style="background:#FF6B5B"></i></div>
+    <footer><span>Par défaut</span></footer>
   </div>
 
   <!-- L'étagère -->
