@@ -21,6 +21,9 @@ public sealed class ReglagesWidget
 {
     public bool Allume { get; set; }
     public JsonObject? Options { get; set; }
+
+    /// <summary>Place du widget sur le bureau (étagère et placement), s'il se pose.</summary>
+    public Placement.PlacementWidget? Placement { get; set; }
 }
 
 /// <summary>Lecture et écriture du fichier de réglages, sans jamais perdre celui de l'utilisateur.</summary>
