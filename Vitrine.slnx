@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Vitrine.Coeur/Vitrine.Coeur.csproj" />
+    <Project Path="src/Vitrine/Vitrine.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vitrine.Tests/Vitrine.Tests.csproj" />
+  </Folder>
+</Solution>

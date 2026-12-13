@@ -1,0 +1,52 @@
+using System.Drawing;
+using Forms = System.Windows.Forms;
+
+namespace Vitrine;
+
+/// <summary>
+/// L'icône de la zone de notification : clic pour l'étagère, menu court (étagère, démarrage avec
+/// Windows, quitter).
+/// </summary>
+internal sealed class IconeNotification : IDisposable
+{
+    private readonly Forms.NotifyIcon _icone;
+
+    public IconeNotification(App app, string titre)
+    {
+        var menu = new Forms.ContextMenuStrip();
+        var etagere = new Forms.ToolStripMenuItem("Ouvrir l'étagère") { ShortcutKeyDisplayString = "Ctrl+Alt+V" };
+        etagere.Font = new Font(etagere.Font, FontStyle.Bold);
+        etagere.Click += (_, _) => app.OuvrirEtagere();
+        menu.Items.Add(etagere);
+
+        if (app.DemarrageDisponible)
+        {
+            var demarrage = new Forms.ToolStripMenuItem("Démarrer avec Windows") { CheckOnClick = true };
+            menu.Opening += (_, _) => demarrage.Checked = app.DemarrerAvecWindows;
+            demarrage.Click += (_, _) => app.ChoisirDemarrage(demarrage.Checked);
+            menu.Items.Add(demarrage);
+        }
+
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("Quitter", null, (_, _) => app.Quitter());
+
+        // Logo à venir : icône générique en attendant.
+        _icone = new Forms.NotifyIcon
+        {
+            Icon = SystemIcons.Application,
+            Text = titre,
+            ContextMenuStrip = menu,
+            Visible = true,
+        };
+        _icone.MouseClick += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Left) app.OuvrirEtagere();
+        };
+    }
+
+    public void Dispose()
+    {
+        _icone.Visible = false;
+        _icone.Dispose();
+    }
+}
