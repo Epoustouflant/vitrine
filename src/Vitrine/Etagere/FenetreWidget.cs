@@ -11,8 +11,8 @@ namespace Vitrine;
 
 /// <summary>
 /// La fenêtre d'un widget posé : une plaque de verre à la taille du widget, qui ne prend jamais le
-/// focus. Glissée au bouton gauche (au-delà de quelques pixels, pour laisser les clics au contenu),
-/// menu au clic droit. Sert aussi d'aperçu pendant qu'on tire un widget de l'étagère.
+/// focus. En mode placement, glissée au bouton gauche (au-delà de quelques pixels, pour laisser les
+/// clics au contenu) ; menu au clic droit. Sert aussi d'aperçu pendant qu'on tire un widget de l'étagère.
 /// </summary>
 internal sealed class FenetreWidget : FenetreSansFocus
 {
@@ -80,7 +80,8 @@ internal sealed class FenetreWidget : FenetreSansFocus
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (Etagere is null || e.Handled) return;
+        // On ne déplace un widget qu'en mode placement (étagère ouverte) : sinon le clic est au contenu.
+        if (Etagere is not { Ouverte: true } || e.Handled) return;
         _appui = Natif.Curseur();
         CaptureMouse();
     }
@@ -134,7 +135,8 @@ internal sealed class FenetreWidget : FenetreSansFocus
     {
         // Échelle de l'écran changée (ou écran changé) : WPF redimensionne, puis on recale, sauf
         // pendant un glisser, que l'étagère mène elle-même.
-        if (message == Natif.WM_DPICHANGED && !_glisse && Etagere is { } etagere)
+        // Explorer redémarré : le lien au bureau est perdu, le recalage le refait.
+        if ((message == Natif.WM_DPICHANGED || message == Natif.WM_TASKBARCREATED) && !_glisse && Etagere is { } etagere)
             Dispatcher.BeginInvoke(() => etagere.Recaler(Widget));
         return 0;
     }

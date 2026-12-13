@@ -134,9 +134,13 @@ internal sealed class Etagere : IDisposable
         else Ranger(fenetre);
     }
 
-    /// <summary>Rang du widget hors placement : toujours devant, ou au fond sur le papier peint.</summary>
+    /// <summary>
+    /// Rang du widget hors placement : toujours devant, ou au fond sur le papier peint ; dans les
+    /// deux cas rattaché au bureau, pour rester visible après Win+D.
+    /// </summary>
     private void Ranger(FenetreWidget fenetre)
     {
+        if (!Natif.SurLeBureau(fenetre.Hwnd)) _journal.Ecrire("étagère", "bureau introuvable : Win+D masquera les widgets");
         var devant = _placements.De(fenetre.Widget.Id).ToujoursDevant;
         fenetre.ToujoursDevant = devant;
         if (!devant) Natif.AuFond(fenetre.Hwnd);

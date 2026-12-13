@@ -81,4 +81,34 @@ public class AimantTests
         Assert.Equal(new Cadre(2596, 36, 360, 180), a.Cadre);
         Assert.All(a.Cotes, c => Assert.Equal(24, c.Valeur));
     }
+
+    [Fact]
+    public void Pres_du_milieu_de_l_ecran_il_se_centre_avec_l_axe_en_guide()
+    {
+        var a = Disposition.Aimanter(new Cadre(1150, 400, 240, 120), Principal, [], actif: true);
+
+        Assert.Equal(new Cadre(1160, 400, 240, 120), a.Cadre);
+        Assert.Equal(new Trait(1280, 0, 1280, 1392), Assert.Single(a.Guides));
+        Assert.Empty(a.Cotes);
+    }
+
+    [Fact]
+    public void Sous_un_voisin_il_se_centre_sur_son_axe()
+    {
+        var voisin = new Cadre(1000, 400, 240, 120); // axe à 1120
+        var a = Disposition.Aimanter(new Cadre(1015, 800, 200, 100), Principal, [voisin], actif: true);
+
+        Assert.Equal(new Cadre(1020, 800, 200, 100), a.Cadre);
+        Assert.Equal(new Trait(1120, 400, 1120, 900), Assert.Single(a.Guides));
+    }
+
+    [Fact]
+    public void A_cote_d_un_voisin_il_se_centre_sur_son_axe_horizontal()
+    {
+        var voisin = new Cadre(400, 300, 240, 200); // axe à 400
+        var a = Disposition.Aimanter(new Cadre(900, 345, 200, 100), Principal, [voisin], actif: true);
+
+        Assert.Equal(new Cadre(900, 350, 200, 100), a.Cadre);
+        Assert.Equal(new Trait(400, 400, 1100, 400), Assert.Single(a.Guides));
+    }
 }
