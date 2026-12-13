@@ -39,11 +39,20 @@ les réglages du widget et sont chiffrés par Windows (DPAPI).
 ## Les dossiers (cases d'icônes)
 
 Demande de Léo (2026-12-13) : un dossier est **fermé** et **déroule sa liste au survol**, après
-quelques instants. Fermé, c'est une tête de 230 × 48 : un aperçu de 4 icônes, le nom, le nombre
-(Arrivées montre « 2 nouvelles »). Souris dessus : une barre dorée se remplit le long du bas
-pendant le délai (1 s par défaut ; 0,5 s ou 2 s dans les réglages), puis la liste se déroule vers
-le bas, par-dessus ce qui est dessous. Elle se referme 0,3 s après que la souris est partie. Un clic
-sur la tête l'ouvre tout de suite. Réglable : ouvrir au survol ou au clic, vue Liste ou Icônes.
+quelques instants ; la première tête, une simple barre, faisait « juste un carré ». Deux variantes à
+choisir (barre du haut de la maquette, « A Chemise » ou « B Éventail ») :
+
+- **A. Chemise** (152 × 118) : une chemise teintée à onglet, d'où dépassent les 3 premières icônes ;
+  devant, une face de verre avec le nom et le nombre. Au survol, la face bascule vers l'avant, les
+  icônes se lèvent, et l'onglet se remplit de la couleur du dossier pendant le délai.
+- **B. Éventail** (112 × 100) : les 3 premières icônes en éventail sur une plaque teintée, le nom en
+  pastille dessous, le nombre dans un rond de couleur. Au survol, l'éventail s'ouvre et un anneau
+  blanc fait le tour du nombre pendant le délai.
+
+Chaque dossier a sa couleur (le même nuancier que les widgets). Après le délai (1 s par défaut ;
+0,5 s ou 2 s dans les réglages), la liste se déroule sous le dossier, par-dessus ce qui est dessous,
+avec un filet de sa couleur ; elle se referme 0,3 s après que la souris est partie. Un clic l'ouvre
+tout de suite. Réglable : ouvrir au survol ou au clic, vue Liste ou Icônes, couleur.
 
 Dans la liste : clic pour ouvrir ; clic droit sur une icône, le menu de Windows plus « Retirer du
 dossier ». En glissant une icône sur un dossier fermé : lâcher l'ajoute à la fin ; attendre le
@@ -93,6 +102,7 @@ icônes.
 
 ## À décider par Léo
 
+- La variante de dossier : A Chemise ou B Éventail.
 - Masquer les icônes de Windows et tout montrer dans les cases (source Bureau), ou garder les
   icônes de Windows et ne ranger que par dossiers réels.
 - Les cases sur l'écran principal (cachées par les fenêtres, Win+D les montre) ou une partie sur
