@@ -62,6 +62,8 @@ Filename: "{app}\Vitrine.exe"; Description: "Lancer Vitrine"; Flags: nowait post
 [UninstallRun]
 ; Ferme la Vitrine installée, et elle seule (pas une copie d'essai lancée d'ailleurs).
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""Get-CimInstance Win32_Process -Filter \""Name='Vitrine.exe'\"" | Where-Object ExecutablePath -eq '{app}\Vitrine.exe' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }"""; Flags: runhidden waituntilterminated; RunOnceId: "FermerVitrine"
+; Remet les icônes du bureau que les dossiers de Vitrine avaient masquées.
+Filename: "{app}\Vitrine.exe"; Parameters: "--remettre-icones"; Flags: runhidden waituntilterminated; RunOnceId: "RemettreIcones"
 
 [UninstallDelete]
 ; Restes de la mise à jour depuis l'app.

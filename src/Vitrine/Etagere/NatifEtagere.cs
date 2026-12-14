@@ -97,6 +97,9 @@ internal static unsafe partial class Natif
     /// <summary>Tout au fond, sur le papier peint, sous les fenêtres ordinaires.</summary>
     public static void AuFond(nint hwnd) => PoserFenetre(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
+    /// <summary>En tête des fenêtres ordinaires (pas « toujours devant »), sans l'activer.</summary>
+    public static void AuDessus(nint hwnd) => PoserFenetre(hwnd, 0 /* HWND_TOP */, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
     /// <summary>
     /// Donne le bureau (Progman, d'Explorer) pour propriétaire à la fenêtre : une fenêtre possédée
     /// reste au-dessus de son propriétaire, donc visible quand Win+D fait passer le bureau devant.
