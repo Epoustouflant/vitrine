@@ -26,6 +26,8 @@ internal sealed class Chemise : Canvas
     private static readonly (double X, double Y, double Repos, double Leve, double Penche)[] Papiers =
         [(16, 22, -9, -8, -14), (56, 18, -1, -12, 0), (96, 22, 8, -8, 13)];
 
+    /// <summary>Le fond d'écran flouté sous l'onglet et le dos (backdrop-filter de la maquette).</summary>
+    private readonly Image _fond = new() { Width = Largeur, Height = Hauteur, Stretch = Stretch.Fill };
     private readonly Border _onglet = new();
     private readonly Border _attente = new() { HorizontalAlignment = HorizontalAlignment.Left, Width = 0, Opacity = 0.9 };
     private readonly Border _dos = new();
@@ -41,6 +43,16 @@ internal sealed class Chemise : Canvas
     {
         Width = Largeur;
         Height = Hauteur;
+
+        _fond.Clip = new GeometryGroup
+        {
+            Children =
+            {
+                Geometry.Parse("M0,16 V7 A7,7 0 0 1 7,0 H55 A7,7 0 0 1 62,7 V16 Z"),
+                Geometry.Parse("M0,12 H144 A8,8 0 0 1 152,20 V110 A8,8 0 0 1 144,118 H8 A8,8 0 0 1 0,110 Z"),
+            },
+        };
+        Children.Add(_fond);
 
         var fondOnglet = new Grid { Width = LargeurOnglet, Height = 16, Children = { _onglet, _attente } };
         fondOnglet.Clip = Geometry.Parse("M0,16 V7 A7,7 0 0 1 7,0 H55 A7,7 0 0 1 62,7 V16 Z");
@@ -150,6 +162,12 @@ internal sealed class Chemise : Canvas
         _attente.Background = Gel(couleur);
         _dos.Background = new LinearGradientBrush(Melange(couleur, 0.42, Sombre, 0.5), Melange(couleur, 0.22, Sombre, 0.55), 90);
     }
+
+    /// <summary>
+    /// Le morceau de fond d'écran flouté derrière la chemise (null : aucun, pendant qu'on la glisse
+    /// ou si le fond ne se lit pas : la teinte seule reste).
+    /// </summary>
+    public void Fond(ImageSource? image) => _fond.Source = image;
 
     /// <summary>La souris est sur le dossier (ou sa liste est déroulée) : la face bascule, les icônes se lèvent.</summary>
     public void Survoler(bool survol)

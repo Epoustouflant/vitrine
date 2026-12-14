@@ -115,9 +115,9 @@ icônes.
 - Un dossier se déplace en glissant sa chemise, à tout moment (comme une icône du bureau), sans
   passer par le mode placement des widgets ; aimanté à la grille de 15 px, Maj sans aimant ; sa place
   est retenue sur son écran (ancrage au coin le plus proche, comme les widgets).
-- La face de verre floute les icônes qui passent derrière elle ; le fond d'écran, lui, n'est pas
-  flouté sous la chemise (le flou de Windows ne suit pas la forme à onglet). La liste déroulée, elle,
-  a le flou de Windows.
+- Sous l'onglet et le dos, le fond d'écran est flouté par Vitrine (`FondFlou`, comme les plaques
+  des widgets, 26 px), recalculé au placement, au lâcher et au changement de fond ; la face de verre
+  floute les icônes qui passent derrière elle. La liste déroulée a le flou de Windows.
 - « Afficher les icônes du bureau » masque aussi la Corbeille et « Ce PC » : ils ne sont pas dans les
   dossiers (source fichiers seulement).
 - Au lancement, les dossiers attendent leurs icônes (2 s au plus, ~1 s mesuré pour 68 icônes sur

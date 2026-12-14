@@ -32,6 +32,9 @@ public sealed class WidgetDossiers : IWidget, IPastille
     public string Nom => "Dossiers";
     public string? Icone => Trace;
 
+    /// <summary>Au lancement, les dossiers passent avant tout le reste (démarrage rapide).</summary>
+    public bool AfficheEnPremier => true;
+
     internal CacheIcones Icones { get; private set; } = new(32);
 
     private static App Appli => (App)System.Windows.Application.Current;
@@ -52,9 +55,11 @@ public sealed class WidgetDossiers : IWidget, IPastille
         _source.Change += Resynchroniser;
         _source.Renomme += Renommer;
         SystemEvents.DisplaySettingsChanged += EcransChanges;
+        FondFlou.Change += Reflouter;
         contexte.AlExtinction(() =>
         {
             SystemEvents.DisplaySettingsChanged -= EcransChanges;
+            FondFlou.Change -= Reflouter;
             _attenteEcrans?.Stop();
             _panneau?.Fermer();
             foreach (var v in _vues) v.Dispose();
@@ -146,6 +151,12 @@ public sealed class WidgetDossiers : IWidget, IPastille
                 break;
             }
         }
+    }
+
+    /// <summary>Le fond d'écran a changé : le flou sous chaque chemise est à refaire.</summary>
+    private void Reflouter()
+    {
+        foreach (var v in _vues) v.Reflouter();
     }
 
     internal void Recaler(VueDossier vue) => vue.Placer(CadreDe(vue.Dossier, Ecrans.Lire()));

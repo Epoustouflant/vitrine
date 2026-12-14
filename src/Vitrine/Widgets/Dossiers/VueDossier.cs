@@ -21,6 +21,9 @@ internal sealed class VueDossier : IDisposable
     private const double Marge = 14;
     private const double Seuil = 4;
 
+    /// <summary>Flou du fond d'écran sous la chemise, en px (maquette : blur(26px)).</summary>
+    private const double RayonFlou = 26;
+
     private readonly WidgetDossiers _module;
     private readonly FenetreSansFocus _fenetre;
     private readonly Chemise _chemise = new();
@@ -106,7 +109,7 @@ internal sealed class VueDossier : IDisposable
     private Color Couleur => (Color)ColorConverter.ConvertFromString(Editeur.Valeur(ReglagesDossier.Couleur));
 
     /// <summary>Place la chemise à ce cadre (pixels physiques, sans la marge), rattachée au bureau, au fond.</summary>
-    public void Placer(Cadre chemise)
+    public void Placer(Cadre chemise, bool reflouter = true)
     {
         var e = chemise.Largeur / Chemise.Largeur;
         var cadre = new Cadre(chemise.X - Marge * e, chemise.Y - Marge * e, (Chemise.Largeur + 2 * Marge) * e, (Chemise.Hauteur + 2 * Marge) * e);
@@ -116,7 +119,11 @@ internal sealed class VueDossier : IDisposable
         Natif.Placer(hwnd, cadre, avecTaille: false);
         Natif.SurLeBureau(hwnd);
         Natif.AuFond(hwnd);
+        if (reflouter) Reflouter();
     }
+
+    /// <summary>Recalcule le fond d'écran flouté derrière la chemise, à sa place du moment.</summary>
+    public void Reflouter() => _chemise.Fond(FondFlou.Rendre(CadreChemise, RayonFlou));
 
     /// <summary>Fait paraître la chemise en fondu (au lancement, quand tout est prêt).</summary>
     public void Paraitre(bool fondu) =>
@@ -241,6 +248,7 @@ internal sealed class VueDossier : IDisposable
             _deroule.Fermer();
             Planifier();
             _chemise.Survoler(false);
+            _chemise.Fond(null); // refait au lâcher : trop coûteux à chaque pas
         }
         var ecran = Disposition.EcranDe(new Cadre(x, y, 1, 1), Ecrans.Lire());
         var f = ecran.Echelle;
@@ -249,7 +257,7 @@ internal sealed class VueDossier : IDisposable
         var priseY = (appui.Y - _depart.Y) / _depart.Hauteur;
         var l = Chemise.Largeur * f;
         var h = Chemise.Hauteur * f;
-        Placer(Disposition.Grille(new Cadre(x - priseX * l, y - priseY * h, l, h), ecran, actif: !Natif.MajEnfoncee));
+        Placer(Disposition.Grille(new Cadre(x - priseX * l, y - priseY * h, l, h), ecran, actif: !Natif.MajEnfoncee), reflouter: false);
     }
 
     private void Lacher()
@@ -262,6 +270,7 @@ internal sealed class VueDossier : IDisposable
         if (glisse)
         {
             _module.Poser(this, CadreChemise);
+            Reflouter();
             return;
         }
         _deroule.Cliquer();
