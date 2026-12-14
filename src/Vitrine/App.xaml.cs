@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Threading;
 using Vitrine.Coeur;
+using Vitrine.Coeur.Dossiers;
 using Vitrine.Coeur.Modules;
+using Vitrine.Widgets.Dossiers;
 
 namespace Vitrine;
 
@@ -23,6 +25,12 @@ public partial class App : System.Windows.Application
     internal GestionnaireWidgets Widgets { get; private set; } = null!;
     internal ServicesSocle Services { get; private set; } = null!;
 
+    /// <summary>Les icônes de Windows, masquées tant que les dossiers sont affichés.</summary>
+    internal GardeIcones Icones { get; private set; } = null!;
+
+    /// <summary>Vrai dès que Vitrine s'arrête par son menu ou sa mise à jour.</summary>
+    internal bool Quitte { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -39,6 +47,15 @@ public partial class App : System.Windows.Application
         }
 
         var chemins = Chemins.DansAppData(Lancement.NomDossier);
+        if (Lancement.RemettreIcones)
+        {
+            // Désinstallation : les icônes du bureau que Vitrine a masquées reviennent, rien d'autre.
+            var reglages = new MagasinReglages(chemins.Reglages);
+            reglages.Charger();
+            new GardeIcones(new IconesExplorateur(), reglages).Remettre();
+            Shutdown();
+            return;
+        }
         _journal = new Journal(chemins.Journal);
         _verrou = VerrouInstance.Prendre(Lancement.NomVerrou, AttenteVerrou);
         if (_verrou is null)
@@ -53,6 +70,7 @@ public partial class App : System.Windows.Application
 
         _magasin = new MagasinReglages(chemins.Reglages, _journal);
         _magasin.Charger();
+        Icones = new GardeIcones(new IconesExplorateur(), _magasin);
         _raccourcis = new Raccourcis();
         Services = new ServicesSocle(_journal, _raccourcis, Dispatcher);
         // Les widgets posés ont en plus les réglages de leur plaque de verre, appliqués par le socle.
@@ -77,6 +95,8 @@ public partial class App : System.Windows.Application
     {
         var prete = DateTimeOffset.Now;
         Widgets.DemarrerPremiers();
+        // Après un plantage, si les dossiers ne s'affichent pas, les icônes de Windows reviennent.
+        Icones.AuLancement(Widgets.EstAllume("dossiers"));
         // ContextIdle passe après le rendu : les fenêtres allumées sont dessinées.
         Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
         {
@@ -140,8 +160,13 @@ public partial class App : System.Windows.Application
     private void Planter(object sender, DispatcherUnhandledExceptionEventArgs e) =>
         _journal.Erreur("socle", "erreur non rattrapée", e.Exception);
 
-    internal void Quitter()
+    /// <param name="remettreIcones">
+    /// Faux pour une mise à jour qui relance Vitrine aussitôt : les icônes de Windows restent masquées.
+    /// </param>
+    internal void Quitter(bool remettreIcones = true)
     {
+        Quitte = true;
+        if (remettreIcones) Icones.Remettre();
         ArreterMiseAJour();
         Widgets.ToutEteindre();
         _icone?.Dispose();

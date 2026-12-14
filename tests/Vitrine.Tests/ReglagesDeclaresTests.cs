@@ -39,6 +39,18 @@ public sealed class ReglagesDeclaresTests : IDisposable
         Assert.False(Gestionnaire(Widget(Memoire)).Valeur("w", Memoire));
     }
 
+    [Fact]
+    public void Le_panneau_passe_par_l_editeur_du_widget_et_retrouve_ses_reglages()
+    {
+        var editeur = Gestionnaire(Widget(Memoire)).EditeurDe("w");
+
+        Assert.Equal("W", editeur.Nom);
+        editeur.Changer(Memoire, false);
+        Assert.False(Gestionnaire(Widget(Memoire)).Valeur("w", Memoire));
+        editeur.ToutParDefaut();
+        Assert.True(editeur.Valeur(Memoire));
+    }
+
     private static readonly ReglageNombre Largeur = new("largeur", "Largeur", Groupes.Taille, defaut: 640, min: 480, max: 960, pas: 20, unite: "px");
     private static readonly ReglageChoix Style = new("style", "Style", Groupes.Design,
         [new Option("verre", "Verre"), new Option("plein", "Plein")], defaut: "verre");

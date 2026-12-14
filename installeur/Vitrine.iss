@@ -65,6 +65,8 @@ Filename: "{app}\Vitrine.exe"; Description: "Lancer Vitrine"; Flags: nowait post
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""Get-CimInstance Win32_Process -Filter \""Name='Vitrine.exe'\"" | Where-Object ExecutablePath -eq '{app}\Vitrine.exe' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }"""; Flags: runhidden waituntilterminated; RunOnceId: "FermerVitrine"
 ; Retire la tâche d'ouverture de session (absente si le démarrage avec Windows était coupé).
 Filename: "schtasks.exe"; Parameters: "/Delete /TN ""Vitrine"" /F"; Flags: runhidden waituntilterminated; RunOnceId: "TacheVitrine"
+; Remet les icônes du bureau que les dossiers de Vitrine avaient masquées.
+Filename: "{app}\Vitrine.exe"; Parameters: "--remettre-icones"; Flags: runhidden waituntilterminated; RunOnceId: "RemettreIcones"
 
 [UninstallDelete]
 ; Restes de la mise à jour depuis l'app.

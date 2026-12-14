@@ -97,7 +97,7 @@ public partial class App
                 foreach (var argument in Lancement.ArgumentsRelance) relance.ArgumentList.Add(argument);
                 Process.Start(relance);
                 _journal.Ecrire("mise à jour", $"{version.Version} installée, relance");
-                Quitter();
+                Quitter(remettreIcones: false);
                 return;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)

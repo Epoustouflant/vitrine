@@ -9,6 +9,12 @@ public sealed class ReglagesVitrine
 {
     public bool DemarrerAvecWindows { get; set; } = true;
 
+    /// <summary>
+    /// Vrai tant que les icônes du bureau de Windows sont masquées par Vitrine (dossiers), même
+    /// Vitrine fermée : voir <see cref="Dossiers.GardeIcones"/>.
+    /// </summary>
+    public bool IconesMasqueesParVitrine { get; set; }
+
     /// <summary>Réglages de chaque widget, par <see cref="Modules.IWidget.Id"/>.</summary>
     public Dictionary<string, ReglagesWidget> Widgets { get; set; } = [];
 }

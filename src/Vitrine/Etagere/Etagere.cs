@@ -229,7 +229,7 @@ internal sealed class Etagere : IDisposable
         var widget = _widgets.Widgets.FirstOrDefault(w => w.Id == id);
         if (widget is null || !AReglages(widget)) return;
         _panneau?.Fermer();
-        var panneau = new PanneauReglages(widget, _widgets);
+        var panneau = new PanneauReglages(_widgets.EditeurDe(widget.Id));
         panneau.Closed += (_, _) =>
         {
             if (_panneau == panneau) _panneau = null;

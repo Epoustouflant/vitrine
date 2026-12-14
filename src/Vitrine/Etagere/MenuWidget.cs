@@ -16,7 +16,7 @@ namespace Vitrine;
 internal static class MenuWidget
 {
     private const string IconeEpingle = "M12 17v5M5 17h14l-2-5V4H7v8z";
-    private const string IconeReglages = "M4 7h10M18 7h2M4 17h4M12 17h8M14 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M8 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0";
+    internal const string IconeReglages = "M4 7h10M18 7h2M4 17h4M12 17h8M14 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M8 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0";
     private const string IconeRanger = "M12 4v12M6 11l6 6 6-6M4 20h16";
 
     public static void Ouvrir(FenetreWidget fenetre, PlacementWidget placement,
@@ -72,6 +72,31 @@ internal static class MenuWidget
         };
         if (reglages is not null) lignes.Children.Add(Ligne(IconeReglages, "Réglages", null, () => Puis(reglages)));
         lignes.Children.Add(Ligne(IconeRanger, "Ranger", null, () => Puis(ranger)));
+        Montrer(popup, lignes);
+    }
+
+    /// <summary>Un menu de même verre, fait de simples lignes (icône au trait, texte, action), à la souris.</summary>
+    public static void OuvrirLignes(UIElement cible, IReadOnlyList<(string Icone, string Texte, Action Action)> lignes)
+    {
+        var popup = new Popup
+        {
+            AllowsTransparency = true,
+            StaysOpen = false,
+            Placement = PlacementMode.MousePoint,
+            PlacementTarget = cible,
+        };
+        var pile = new StackPanel();
+        foreach (var (icone, texte, action) in lignes)
+            pile.Children.Add(Ligne(icone, texte, null, () =>
+            {
+                popup.IsOpen = false;
+                action();
+            }));
+        Montrer(popup, pile);
+    }
+
+    private static void Montrer(Popup popup, UIElement lignes)
+    {
         var racine = new Border
         {
             Margin = new Thickness(0, 0, 24, 24), // place pour l'ombre
