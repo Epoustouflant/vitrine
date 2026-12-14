@@ -99,6 +99,28 @@ icônes.
    d'abord depuis leur dernier état enregistré (icônes en cache), widgets et sources ensuite, en
    fond. Mesurer le délai entre l'ouverture de session et les dossiers affichés.
 
+## Fil 1 : ce qui est fait et les choix pris (2026-12-14)
+
+- Module « Dossiers », pastille de l'étagère (éteint par défaut) : l'allumer range le Bureau et
+  masque les icônes de Windows ; l'éteindre les remet. Code : `src/Vitrine/Widgets/Dossiers/`, cœur
+  testé dans `src/Vitrine.Coeur/Dossiers/` (rangement, déroulé, garde des icônes) et
+  `Placement/Grille.cs`.
+- Sans « Ranger le bureau » (fil 2), tout arrive d'abord dans Arrivées, par ordre alphabétique. En
+  attendant le glisser : clic droit sur une icône, « Ranger dans › » ou « Retirer du dossier » ; clic
+  droit sur une chemise, « Réglages du dossier » (nom, ouvrir, délai, vue, couleur ; « Supprimer le
+  dossier ») et « Nouveau dossier » (couleur suivante du nuancier, première case libre).
+- Un dossier se déplace en glissant sa chemise, à tout moment (comme une icône du bureau), sans
+  passer par le mode placement des widgets ; aimanté à la grille de 15 px, Maj sans aimant ; sa place
+  est retenue sur son écran (ancrage au coin le plus proche, comme les widgets).
+- La face de verre floute les icônes qui passent derrière elle ; le fond d'écran, lui, n'est pas
+  flouté sous la chemise (le flou de Windows ne suit pas la forme à onglet). La liste déroulée, elle,
+  a le flou de Windows.
+- « Afficher les icônes du bureau » masque aussi la Corbeille et « Ce PC » : ils ne sont pas dans les
+  dossiers (source fichiers seulement).
+- Au lancement, les dossiers attendent leurs icônes (2 s au plus, ~1 s mesuré pour 68 icônes sur
+  quatre fils), paraissent en fondu, puis seulement Vitrine masque les icônes de Windows. Une mise à
+  jour relance sans les remettre ; la désinstallation lance `Vitrine.exe --remettre-icones`.
+
 ## Ordre des fils (validé par Léo le 2026-12-14)
 
 1 et 6 d'abord ; puis 4 et 2 en parallèle ; puis 3 et 5.
