@@ -33,6 +33,20 @@ public sealed class GestionnaireWidgetsTests : IDisposable
     }
 
     [Fact]
+    public void Au_lancement_les_widgets_affiches_en_premier_s_allument_avant_les_autres()
+    {
+        var dossiers = new WidgetFactice("dossiers", "Dossiers", allumeParDefaut: true) { AfficheEnPremier = true };
+        var meteo = new WidgetFactice("meteo", "Météo", allumeParDefaut: true);
+        var g = Gestionnaire(meteo, dossiers);
+
+        g.DemarrerPremiers();
+        Assert.Equal((1, 0), (dossiers.Allumages, meteo.Allumages));
+
+        g.DemarrerSuivants();
+        Assert.Equal((1, 1), (dossiers.Allumages, meteo.Allumages));
+    }
+
+    [Fact]
     public void Un_widget_allume_par_defaut_qui_enregistre_ses_options_reste_allume_au_lancement_suivant()
     {
         var w = new WidgetFactice("w", "W", allumeParDefaut: true);

@@ -78,7 +78,7 @@ public partial class App
         if (resultat.Erreur is { } erreur) _journal.Ecrire("mise à jour", $"vérification : {erreur}");
         var bulle = _suiviMiseAJour.FinirRecherche(resultat, manuelle);
         AfficherMiseAJour();
-        if (bulle is not null) _icone.Bulle(bulle);
+        if (bulle is not null) _icone?.Bulle(bulle);
     }
 
     private async Task Installer()
@@ -112,6 +112,6 @@ public partial class App
         }
         var bulle = _suiviMiseAJour.EchecInstallation(erreur);
         AfficherMiseAJour();
-        _icone.Bulle(bulle);
+        _icone?.Bulle(bulle);
     }
 }

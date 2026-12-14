@@ -73,6 +73,7 @@ public class WidgetFactice : IWidget
     public string Id { get; }
     public string Nom { get; }
     public bool AllumeParDefaut { get; }
+    public bool AfficheEnPremier { get; init; }
     public int Allumages { get; private set; }
     public int Extinctions { get; private set; }
     public ContexteWidget? Contexte { get; private set; }

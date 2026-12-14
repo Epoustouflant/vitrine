@@ -31,6 +31,13 @@ public interface IWidget
     bool AllumeParDefaut => false;
 
     /// <summary>
+    /// Allumé avant les autres au lancement (les dossiers) : le socle attend qu'il soit à l'écran
+    /// pour allumer le reste. Son <see cref="Allumer"/> montre vite le dernier état enregistré et
+    /// branche ses sources en fond.
+    /// </summary>
+    bool AfficheEnPremier => false;
+
+    /// <summary>
     /// Ses réglages, montrés par le socle dans le panneau du clic droit et retenus pour lui seul.
     /// Une liste fixe, sans calcul : elle est lue même widget éteint. Valeurs : <see
     /// cref="ContexteWidget.Valeur{T}"/> ; changements : <see cref="ContexteWidget.ReglageChange"/>.
