@@ -28,6 +28,7 @@ public sealed class ReglagesEtagereTests : IDisposable
         Assert.Equal(Plaque.Reglages, e.Reglages);
         Assert.Equal(20, e.Valeur(Plaque.Flou));
         Assert.Equal(45, e.Valeur(Plaque.Opacite));
+        Assert.False(e.Valeur(Plaque.Bordure));
     }
 
     [Fact]
@@ -66,13 +67,13 @@ public sealed class ReglagesEtagereTests : IDisposable
     public void Par_defaut_remet_tout_et_annonce_ce_qui_avait_change()
     {
         var e = Etagere();
-        e.Changer(Plaque.Bordure, false);
+        e.Changer(Plaque.Bordure, true);
         var annonces = new List<Reglage>();
         e.Change += annonces.Add;
 
         e.ToutParDefaut();
 
-        Assert.True(e.Valeur(Plaque.Bordure));
+        Assert.False(e.Valeur(Plaque.Bordure));
         Assert.Equal([Plaque.Bordure], annonces);
     }
 }
