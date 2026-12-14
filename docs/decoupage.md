@@ -1,6 +1,6 @@
 # Vitrine : découpage en fils (proposition du 2026-12-13, à valider)
 
-Maquettes de référence : `docs/maquette/` (`vitrine.html` : bureau, étagère, glisser, réglage, réglages ; `spotlight.html`). La police Bahnschrift
+Maquettes de référence : `docs/maquette/` (`vitrine.html` : bureau, étagère, glisser, réglage, réglages ; `spotlight.html` ; `bureau.html` : les 3 écrans, widgets proposés et cases, voir `docs/bureau.md`). La police Bahnschrift
 n'est pas versionnée : la copier depuis `C:\Windows\Fonts\bahnschrift.ttf` du PC pour les ouvrir.
 
 ## Fil 1 : socle de l'app (d'abord, seul)
