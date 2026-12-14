@@ -27,6 +27,9 @@
     <!-- Everything64.dll (Spotlight) entre dans l'exe unique, extraite au premier lancement. -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>embedded</DebugType>
+    <!-- Code machine précompilé (ReadyToRun) : moins de compilation à la volée au lancement, donc
+         un affichage plus tôt après l'ouverture de session. Exe plus gros, même comportement. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>

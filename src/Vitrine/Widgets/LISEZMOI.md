@@ -11,6 +11,9 @@ lancement, rien d'autre à inscrire. Contrat et règles : `src/Vitrine.Coeur/Mod
   déclarés dans `Reglages`, voir plus bas. Ses données internes (récents, cache) restent dans
   `contexte.Lire<T>()` et `contexte.Enregistrer(options)`.
 - Journal : `contexte.Journaliser("…")`.
+- Au lancement, un widget qui doit être à l'écran avant les autres (les dossiers) déclare
+  `AfficheEnPremier => true` : son `Allumer` montre vite le dernier état enregistré (cache), puis
+  branche ses sources en fond. Les autres widgets ne s'allument qu'une fois celui-là affiché.
 - Logique testable dans `Vitrine.Coeur/<Nom>/`, tests dans `tests/Vitrine.Tests/<Nom>/`.
 
 ## Réglages d'un widget

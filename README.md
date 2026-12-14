@@ -20,9 +20,37 @@ Télécharger et lancer `Vitrine-installation.exe` :
 
 Sans droits administrateur, il pose `Vitrine.exe` dans `%LOCALAPPDATA%\Programs\Vitrine\`, l'ajoute
 au menu Démarrer et à « Applications installées », puis la lance. Vitrine s'inscrit elle-même au
-démarrage de Windows (case « Démarrer avec Windows » du menu de l'icône). Une Vitrine déjà lancée
-est fermée avant d'être remplacée. La désinstallation retire l'exe et l'inscription au démarrage,
-et laisse les réglages. Il faut le .NET Desktop Runtime 10 : l'installeur propose sa page s'il manque.
+démarrage de Windows (case « Démarrer avec Windows » du menu de l'icône, voir plus bas). Une Vitrine
+déjà lancée est fermée avant d'être remplacée. La désinstallation retire l'exe et l'inscription au
+démarrage, et laisse les réglages. Il faut le .NET Desktop Runtime 10 : l'installeur propose sa page s'il manque.
+
+## Lancement à l'ouverture de session
+
+Repris de deej : Vitrine se lance par une **tâche planifiée « Vitrine »** déclenchée à l'ouverture
+de session, plutôt que par la clé `Run`, que l'Explorateur lance plus tard, l'une après l'autre. La
+tâche tourne avec le jeton de l'utilisateur (sans mot de passe ni droits d'administrateur), en
+priorité normale, sans limite de temps, et passe `--ouverture-session`. À chaque lancement, en fond,
+Vitrine remet la tâche d'accord avec le réglage (et avec le chemin de l'exe s'il a bougé), par
+`schtasks /Create /XML`, et retire l'ancienne valeur `Run`. Une copie d'essai ne s'inscrit jamais.
+
+Une tâche « Vitrine » créée depuis un terminal administrateur n'est pas modifiable par Vitrine : le
+journal le dit ; la supprimer une fois (`schtasks /Delete /TN "Vitrine" /F`, en administrateur).
+
+Le lancement se fait en deux temps : les widgets à afficher en premier (les dossiers,
+`IWidget.AfficheEnPremier`), puis, une fois ceux-là à l'écran, l'icône de notification et les autres
+widgets, et enfin en fond la tâche planifiée et la mise à jour. L'exe est publié en ReadyToRun (code
+précompilé, moins de compilation à la volée au lancement).
+
+Chaque lancement note ses temps au journal, par exemple :
+
+```
+[démarrage] affichée 5,25 s après l'ouverture de session (lancée par Windows à 4,10 s, prête 0,50 s
+plus tard, premiers widgets 0,65 s après) ; tous les widgets à 6,00 s
+```
+
+Lancée à la main, la ligne ne donne que les temps depuis le lancement. Sur le PC (2026-12-14), à
+chaud : prête 0,30 s après le lancement (runtime .NET et WPF), ReadyToRun n'y gagnant que 10 à
+20 ms.
 
 ## Mises à jour
 
