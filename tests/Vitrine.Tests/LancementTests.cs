@@ -57,3 +57,14 @@ public class LancementApresMiseAJourTests
         Assert.Equal(["--apres-mise-a-jour"], Lancement.Lire(l.ArgumentsRelance).ArgumentsRelance);
     }
 }
+
+public class LancementRemettreIconesTests
+{
+    [Fact]
+    public void La_desinstallation_demande_de_remettre_les_icones_du_bureau()
+    {
+        Assert.False(Lancement.Lire([]).RemettreIcones);
+        Assert.True(Lancement.Lire(["--remettre-icones"]).RemettreIcones);
+        Assert.Equal("Vitrine", Lancement.Lire(["--remettre-icones"]).NomDossier);
+    }
+}
