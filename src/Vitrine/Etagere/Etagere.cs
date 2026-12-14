@@ -30,8 +30,13 @@ internal sealed class Etagere : IDisposable
     private DispatcherTimer? _attenteEcrans;
     private PanneauReglages? _panneau;
 
-    public Etagere(GestionnaireWidgets widgets, Placements placements, Journal journal, Raccourcis raccourcis, bool essai)
+    private readonly EditeurReglages _reglagesEtagere;
+
+    public Etagere(GestionnaireWidgets widgets, Placements placements, MagasinReglages magasin, Journal journal,
+        Raccourcis raccourcis, bool essai)
     {
+        _reglagesEtagere = EditeurReglages.Etagere(magasin);
+        _reglagesEtagere.Change += _ => _fenetre?.Habiller(Vitrine.Apparence.De(_reglagesEtagere));
         _widgets = widgets;
         _placements = placements;
         _journal = journal;
@@ -80,7 +85,7 @@ internal sealed class Etagere : IDisposable
         // chacun au-dessus du précédent, pour glisser ou ranger les widgets.
         foreach (var w in Poses) w.Fenetre!.ToujoursDevant = true;
         _fenetre = new FenetreEtagere(this, Ecrans.SousCurseur(ecrans));
-        _fenetre.Montrer();
+        _fenetre.Montrer(Vitrine.Apparence.De(_reglagesEtagere));
         _echap = _raccourcis.Inscrire(Echap, AppuiEchap);
         _journal.Ecrire("étagère", "ouverte");
     }
@@ -228,16 +233,29 @@ internal sealed class Etagere : IDisposable
     {
         var widget = _widgets.Widgets.FirstOrDefault(w => w.Id == id);
         if (widget is null || !AReglages(widget)) return;
+        var pres = widget is WidgetPose { Fenetre: { IsVisible: true } fenetre } ? fenetre.Cadre : (Cadre?)null;
+        OuvrirPanneau(_widgets.EditeurDe(widget.Id), pres);
+        _journal.Ecrire("étagère", $"réglages de {id} ouverts");
+    }
+
+    /// <summary>Les réglages de l'étagère elle-même (sa plaque), à côté d'elle.</summary>
+    public void OuvrirReglagesEtagere()
+    {
+        if (_fenetre is null) return;
+        OuvrirPanneau(_reglagesEtagere, _fenetre.CadreVerre);
+        _journal.Ecrire("étagère", "réglages de l'étagère ouverts");
+    }
+
+    private void OuvrirPanneau(IEditeurReglages reglages, Cadre? pres)
+    {
         _panneau?.Fermer();
-        var panneau = new PanneauReglages(_widgets.EditeurDe(widget.Id));
+        var panneau = new PanneauReglages(reglages);
         panneau.Closed += (_, _) =>
         {
             if (_panneau == panneau) _panneau = null;
         };
         _panneau = panneau;
-        var pres = widget is WidgetPose { Fenetre: { IsVisible: true } fenetre } ? fenetre.Cadre : (Cadre?)null;
         panneau.Montrer(pres);
-        _journal.Ecrire("étagère", $"réglages de {id} ouverts");
     }
 
     // --- Glisser ---

@@ -12,12 +12,15 @@ namespace Vitrine;
 /// </summary>
 internal sealed record Apparence(double Flou, double Opacite, Color Teinte, bool Bordure, string Coins)
 {
-    public static Apparence De(GestionnaireWidgets widgets, string id) => new(
-        widgets.Valeur(id, Plaque.Flou),
-        widgets.Valeur(id, Plaque.Opacite) / 100,
-        (Color)ColorConverter.ConvertFromString(widgets.Valeur(id, Plaque.Teinte)),
-        widgets.Valeur(id, Plaque.Bordure),
-        widgets.Valeur(id, Plaque.Coins));
+    public static Apparence De(GestionnaireWidgets widgets, string id) => De(widgets.EditeurDe(id));
+
+    /// <summary>La plaque d'après des réglages qui la contiennent (<see cref="Plaque.Reglages"/>) : widget, étagère.</summary>
+    public static Apparence De(IEditeurReglages reglages) => new(
+        reglages.Valeur(Plaque.Flou),
+        reglages.Valeur(Plaque.Opacite) / 100,
+        (Color)ColorConverter.ConvertFromString(reglages.Valeur(Plaque.Teinte)),
+        reglages.Valeur(Plaque.Bordure),
+        reglages.Valeur(Plaque.Coins));
 
     /// <summary>La plaque d'après un éditeur de réglages (un dossier : flou et opacité, le reste par défaut).</summary>
     public static Apparence De(IEditeurReglages reglages) => new(

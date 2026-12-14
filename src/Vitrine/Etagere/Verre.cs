@@ -8,9 +8,9 @@ namespace Vitrine;
 /// <summary>
 /// Le verre des maquettes (docs/maquette/commun.css) : couleurs, plaques et petits éléments
 /// partagés par l'étagère, les widgets et leur menu. WPF seul ne floute pas ce qui est derrière une
-/// fenêtre : l'étagère, le menu et le panneau de réglages, posés par-dessus les autres fenêtres,
-/// demandent le flou acrylique à Windows (<see cref="NatifVerre"/>) ; les widgets posés, sur le
-/// bureau, floutent eux-mêmes le fond d'écran (<see cref="FondFlou"/>).
+/// fenêtre : le menu et le panneau de réglages demandent le flou acrylique à Windows
+/// (<see cref="NatifVerre"/>) ; les widgets posés, sur le bureau, floutent eux-mêmes le fond
+/// d'écran, et l'étagère ce qu'elle capture de l'écran derrière elle (<see cref="FondFlou"/>).
 /// </summary>
 internal static class Verre
 {

@@ -13,7 +13,7 @@ public partial class App
     /// <summary>Au lancement, après les réglages et avant les widgets.</summary>
     private void DemarrerEtagere()
     {
-        _etagere = new Etagere(Widgets, new Placements(_magasin), _journal, _raccourcis, Lancement.EstEssai);
+        _etagere = new Etagere(Widgets, new Placements(_magasin), _magasin, _journal, _raccourcis, Lancement.EstEssai);
         Services.Reglages = _etagere.OuvrirReglages;
         if (_raccourcis.Inscrire(RaccourciEtagere, _etagere.Basculer) is not null) return;
         _journal.Ecrire("étagère", $"raccourci {RaccourciEtagere} déjà pris par une autre app");
