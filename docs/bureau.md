@@ -92,7 +92,13 @@ icônes.
 4. **Widgets Maison** (indépendant) : connexion WebSocket à HA, jeton chiffré, puis Chambre et
    Lumières (avec le volet).
 5. **Widget Agenda** (indépendant) : iCloud par CalDAV, mot de passe d'app chiffré.
+6. **Démarrage rapide** (indépendant, avant la mise en service des dossiers), repris de deej
+   (`~/dev/refont_deej`, README « Lancement au démarrage » et `AutostartService`) : tâche planifiée
+   à l'ouverture de session (`schtasks /Create /XML`, sans droits d'administrateur) au lieu de la
+   clé `Run` actuelle, que Windows lance plus tard ; `PublishReadyToRun` ; dossiers affichés
+   d'abord depuis leur dernier état enregistré (icônes en cache), widgets et sources ensuite, en
+   fond. Mesurer le délai entre l'ouverture de session et les dossiers affichés.
 
-## À décider par Léo
+## Ordre des fils (validé par Léo le 2026-12-14)
 
-- L'ordre des fils (proposé : 1, puis 4 et 2 en parallèle, puis 3 et 5).
+1 et 6 d'abord ; puis 4 et 2 en parallèle ; puis 3 et 5.
