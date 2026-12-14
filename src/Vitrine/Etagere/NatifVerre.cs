@@ -3,10 +3,18 @@ using Vitrine.Coeur.Modules;
 
 namespace Vitrine;
 
+/// <summary>Le flou que Windows met derrière une fenêtre (politique d'accent).</summary>
+internal enum FlouWindows
+{
+    Aucun = 0, // ACCENT_DISABLED
+    Simple = 3, // ACCENT_ENABLE_BLURBEHIND : flou seul, sans voile
+    Acrylique = 4, // ACCENT_ENABLE_ACRYLICBLURBEHIND : flou, voile laiteux et grain
+}
+
 /// <summary>
 /// Le verre flouté de Windows derrière une fenêtre (repris de la barre de Spotlight, fil 556) :
-/// flou acrylique par la politique d'accent de la composition, coins arrondis par Windows 11.
-/// Le flou est fait par Windows (DWM), pas par l'app : rien ne tourne de notre côté.
+/// flou par la politique d'accent de la composition, coins arrondis par Windows 11. Le flou est
+/// fait par Windows (DWM), pas par l'app : rien ne tourne de notre côté. Sa force ne se règle pas.
 /// </summary>
 internal static partial class NatifVerre
 {
@@ -34,14 +42,14 @@ internal static partial class NatifVerre
     private static partial int DwmSetWindowAttribute(nint hwnd, int attribut, ref int valeur, int taille);
 
     /// <summary>
-    /// Met (ou retire) le flou acrylique derrière toute la fenêtre. La teinte vient du fond WPF de
-    /// la fenêtre : celle du flou est presque transparente. Faux si Windows l'a refusé.
+    /// Met (ou retire) le flou derrière toute la fenêtre. La teinte vient du fond WPF de la
+    /// fenêtre : celle du flou est presque transparente. Faux si Windows l'a refusé.
     /// </summary>
-    public static bool Flouter(nint hwnd, bool flou)
+    public static bool Flouter(nint hwnd, FlouWindows flou)
     {
         var accent = new Accent
         {
-            Etat = flou ? 4 /* ACCENT_ENABLE_ACRYLICBLURBEHIND */ : 0 /* ACCENT_DISABLED */,
+            Etat = (int)flou,
             Couleur = 0x01000000,
         };
         var taille = Marshal.SizeOf<Accent>();

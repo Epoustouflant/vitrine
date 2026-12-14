@@ -6,10 +6,11 @@ using Vitrine.Coeur.Modules;
 namespace Vitrine;
 
 /// <summary>
-/// La plaque d'un widget posé selon ses réglages communs (<see cref="Plaque"/>) : flou, opacité et
-/// teinte du verre, bordure, coins. Lue au gestionnaire, que le widget soit allumé ou non (miniature).
+/// La plaque d'un widget posé selon ses réglages communs (<see cref="Plaque"/>) : flou (en px),
+/// opacité et teinte du verre, bordure, coins. Lue au gestionnaire, que le widget soit allumé ou
+/// non (miniature).
 /// </summary>
-internal sealed record Apparence(bool Flou, double Opacite, Color Teinte, bool Bordure, string Coins)
+internal sealed record Apparence(double Flou, double Opacite, Color Teinte, bool Bordure, string Coins)
 {
     public static Apparence De(GestionnaireWidgets widgets, string id) => new(
         widgets.Valeur(id, Plaque.Flou),
@@ -20,23 +21,34 @@ internal sealed record Apparence(bool Flou, double Opacite, Color Teinte, bool B
 
     /// <summary>
     /// Habille la plaque WPF ; <paramref name="facteur"/> : l'échelle de la taille choisie (ou de la
-    /// miniature), pour garder les coins de Windows à l'écran.
+    /// miniature), pour garder les coins à l'écran. <paramref name="flou"/> : le fond d'écran
+    /// flouté derrière la plaque (<see cref="FondFlou"/>), sous la teinte ; null pour aucun.
     /// </summary>
-    public void Appliquer(Border plaque, double facteur = 1)
+    public void Appliquer(Border plaque, double facteur = 1, ImageSource? flou = null)
     {
         // Jamais tout à fait transparente : une fenêtre transparente laisse passer les clics.
         var alpha = (byte)Math.Max(1, Math.Round(Opacite * 255));
-        var fond = new SolidColorBrush(Color.FromArgb(alpha, Teinte.R, Teinte.G, Teinte.B));
-        fond.Freeze();
-        plaque.Background = fond;
+        var teinte = new SolidColorBrush(Color.FromArgb(alpha, Teinte.R, Teinte.G, Teinte.B));
+        teinte.Freeze();
+        if (flou is null) plaque.Background = teinte;
+        else
+        {
+            var cadre = new Rect(0, 0, flou.Width, flou.Height);
+            var dessin = new DrawingGroup();
+            dessin.Children.Add(new ImageDrawing(flou, cadre));
+            dessin.Children.Add(new GeometryDrawing(teinte, null, new RectangleGeometry(cadre)));
+            var fond = new DrawingBrush(dessin) { Stretch = Stretch.Fill };
+            fond.Freeze();
+            plaque.Background = fond;
+        }
         plaque.BorderBrush = Bordure ? Verre.Filet : Brushes.Transparent;
         // Divisé par l'échelle de la taille choisie : les coins restent à 4 ou 8 px à l'écran.
         plaque.CornerRadius = new CornerRadius(Plaque.Rayon(Coins) / facteur);
     }
 
     /// <summary>
-    /// Sans flou (miniature de l'étagère, ou Windows qui le refuse), une teinte trop légère rendrait
-    /// le texte illisible : elle ne descend pas sous 75 %.
+    /// Flou demandé mais impossible (miniature de l'étagère, fond d'écran illisible et Windows qui
+    /// refuse le sien) : une teinte trop légère rendrait le texte illisible, elle ne descend pas sous 75 %.
     /// </summary>
-    public Apparence SansFlou() => Flou ? this with { Opacite = Math.Max(Opacite, 0.75) } : this;
+    public Apparence SansFlou() => Flou > 0 ? this with { Opacite = Math.Max(Opacite, 0.75) } : this;
 }
