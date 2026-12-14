@@ -23,6 +23,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private const double Ecart = 12; // entre le widget et le panneau
 
     private readonly IEditeurReglages _editeur;
+    private readonly Run _titre;
     private readonly StackPanel _lignes = new();
     private Action? _valider; // texte en cours de frappe, retenu avant de fermer ou de reconstruire
     private Ecran? _ecran;
@@ -54,7 +55,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
             VerticalAlignment = VerticalAlignment.Center,
             Inlines =
             {
-                new Run(editeur.Nom) { FontSize = 15, FontWeight = FontWeights.Medium },
+                (_titre = new Run(editeur.Nom) { FontSize = 15, FontWeight = FontWeights.Medium }),
                 new Run("  Réglages") { FontSize = 13, FontWeight = FontWeights.Normal, Foreground = Verre.Doux },
             },
         });
@@ -178,6 +179,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     /// <summary>(Re)construit les lignes d'après les valeurs actuelles.</summary>
     private void Remplir()
     {
+        Intituler();
         _lignes.Children.Clear();
         foreach (var groupe in _editeur.Reglages.GroupBy(r => r.Groupe))
         {
@@ -402,6 +404,14 @@ internal sealed class PanneauReglages : FenetreSansFocus
         var valider = _valider;
         _valider = null;
         valider?.Invoke();
+        if (valider is not null && !_ferme) Intituler();
+    }
+
+    /// <summary>Le nom peut être un des réglages (dossier renommé) : le titre le suit.</summary>
+    private void Intituler()
+    {
+        _titre.Text = _editeur.Nom;
+        Title = $"{_editeur.Nom} : réglages";
     }
 
     private void Changer<T>(Reglage<T> reglage, T valeur) where T : notnull

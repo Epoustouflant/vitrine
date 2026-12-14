@@ -134,8 +134,11 @@ public sealed class WidgetDossiers : IWidget, IPastille
     private static Cadre CadreDe(Dossier d, IReadOnlyList<Ecran> ecrans) =>
         Disposition.Recaler(d.Place, Chemise.Largeur, Chemise.Hauteur, ecrans);
 
-    /// <summary>Un dossier sans place prend la première case libre de la grille d'office.</summary>
-    private void DonnerDesPlaces()
+    /// <summary>
+    /// Un dossier sans place prend la première case libre de la grille d'office, sur
+    /// <paramref name="ecran"/> (celui du dossier d'où on l'a créé) ou sur le principal.
+    /// </summary>
+    private void DonnerDesPlaces(Ecran? ecran = null)
     {
         var ecrans = Ecrans.Lire();
         if (ecrans.Count == 0) return;
@@ -145,6 +148,11 @@ public sealed class WidgetDossiers : IWidget, IPastille
             for (var rang = 0; rang < 200; rang++)
             {
                 var place = Disposition.PlaceEnGrille(rang);
+                if (ecran is not null)
+                {
+                    place.Ecran = ecran.Nom;
+                    place.ZoneEcran = ecran.Zone;
+                }
                 var cadre = Disposition.Recaler(place, Chemise.Largeur, Chemise.Hauteur, ecrans);
                 if (pris.Any(p => p.Recouvrement(cadre) > 0)) continue;
                 d.Place = Disposition.Ancrer(cadre, ecrans);
@@ -258,7 +266,7 @@ public sealed class WidgetDossiers : IWidget, IPastille
         MenuWidget.OuvrirLignes(cible,
         [
             (MenuWidget.IconeReglages, "Réglages du dossier", () => OuvrirReglages(vue)),
-            (IconeNouveau, "Nouveau dossier", NouveauDossier),
+            (IconeNouveau, "Nouveau dossier", () => NouveauDossier(vue)),
         ]);
 
     private void OuvrirReglages(VueDossier vue)
@@ -278,13 +286,14 @@ public sealed class WidgetDossiers : IWidget, IPastille
         panneau.Montrer(vue.CadreChemise);
     }
 
-    private void NouveauDossier()
+    private void NouveauDossier(VueDossier origine)
     {
+        var ecran = Disposition.EcranDe(origine.CadreChemise, Ecrans.Lire());
         var dossier = _rangement.Creer("Nouveau dossier");
         // Chaque nouveau dossier prend la couleur suivante du nuancier.
         var nuancier = ReglagesDossier.Couleur.Nuancier;
         new EditeurDossier(dossier, () => { }).Changer(ReglagesDossier.Couleur, nuancier[(_rangement.Dossiers.Count - 1) % nuancier.Count]);
-        DonnerDesPlaces();
+        DonnerDesPlaces(ecran);
         Enregistrer();
         Actualiser();
         var vue = _vues.First(v => v.Dossier == dossier);
