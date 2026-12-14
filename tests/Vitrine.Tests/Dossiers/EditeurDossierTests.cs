@@ -84,14 +84,18 @@ public class EditeurDossierTests
     }
 
     [Fact]
-    public void Couper_le_flou_reprend_l_opacite_qui_va_avec_comme_pour_un_widget()
+    public void Ramener_le_flou_a_zero_ne_touche_qu_au_flou_comme_pour_un_widget()
     {
         var editeur = new EditeurDossier(new Dossier { Id = "d1", Nom = "Jeux" }, () => { });
+        editeur.Changer(Plaque.Opacite, 30);
+        var annonces = new List<Reglage>();
+        editeur.Change += annonces.Add;
 
         editeur.Changer(Plaque.Flou, 0);
-        Assert.Equal(Plaque.OpaciteDe(0), editeur.Valeur(Plaque.Opacite));
-
         editeur.Changer(Plaque.Flou, 12);
-        Assert.Equal(Plaque.OpaciteDe(12), editeur.Valeur(Plaque.Opacite));
+
+        Assert.Equal(12, editeur.Valeur(Plaque.Flou));
+        Assert.Equal(30, editeur.Valeur(Plaque.Opacite));
+        Assert.Equal([Plaque.Flou, Plaque.Flou], annonces);
     }
 }

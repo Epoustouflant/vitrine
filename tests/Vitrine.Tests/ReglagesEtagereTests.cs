@@ -47,19 +47,19 @@ public sealed class ReglagesEtagereTests : IDisposable
     }
 
     [Fact]
-    public void Ramener_le_flou_a_zero_remet_l_opacite_du_verre_sans_flou()
+    public void Ramener_le_flou_a_zero_ne_touche_qu_au_flou()
     {
         var e = Etagere();
         e.Changer(Plaque.Opacite, 30.0);
+        var annonces = new List<Reglage>();
+        e.Change += annonces.Add;
 
         e.Changer(Plaque.Flou, 0.0);
-        Assert.Equal(80, e.Valeur(Plaque.Opacite));
-        e.Changer(Plaque.Opacite, 70.0);
         e.Changer(Plaque.Flou, 10.0);
-        Assert.Equal(45, e.Valeur(Plaque.Opacite));
-        e.Changer(Plaque.Opacite, 35.0);
-        e.Changer(Plaque.Flou, 30.0);
-        Assert.Equal(35, e.Valeur(Plaque.Opacite));
+
+        Assert.Equal(10, e.Valeur(Plaque.Flou));
+        Assert.Equal(30, e.Valeur(Plaque.Opacite));
+        Assert.Equal([Plaque.Flou, Plaque.Flou], annonces);
     }
 
     [Fact]

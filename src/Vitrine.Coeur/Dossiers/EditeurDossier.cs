@@ -39,10 +39,6 @@ public sealed class EditeurDossier(Dossier dossier, Action enregistrer) : IEdite
         if (enregistrer_) enregistrer();
         if (EqualityComparer<T>.Default.Equals(avant, Valeur(reglage))) return;
         Change?.Invoke(reglage);
-        // Comme pour un widget (GestionnaireWidgets.Changer) : le flou change le verre, l'opacité
-        // reprend celle qui va avec.
-        if (ReferenceEquals(reglage, Plaque.Flou))
-            Changer(Plaque.Opacite, Plaque.OpaciteDe(Valeur(Plaque.Flou)), enregistrer_);
     }
 
     public void Enregistrer() => enregistrer();
