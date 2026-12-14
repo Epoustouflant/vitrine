@@ -106,7 +106,7 @@ body[data-var="a"] .v-a,body[data-var="b"] .v-b{display:block}
   border-radius:var(--coin);background:rgba(22,24,30,.74);backdrop-filter:blur(30px) saturate(1.7);box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .feuille > div{overflow:hidden}
 .feuille .corps{border-top:2px solid var(--c);padding:5px 5px 6px}
-.dA:hover .feuille,.dB:hover .feuille,.dA.ouvert .feuille,.dB.ouvert .feuille{grid-template-rows:1fr;transition-delay:1s}
+.dA:hover .feuille,.dB:hover .feuille,.dA.ouvert .feuille,.dB.ouvert .feuille{grid-template-rows:1fr;transition-delay:.1s}
 .dA.ouvert .feuille,.dB.ouvert .feuille{transition-delay:0s;border:1px solid rgba(255,255,255,.14)}
 .feuille .li{height:32px;grid-template-columns:22px 1fr auto;gap:10px;font-size:14px}
 .feuille .li img,.feuille .li .fi{width:22px;height:22px}
@@ -140,7 +140,7 @@ body[data-var="a"] .v-a,body[data-var="b"] .v-b{display:block}
 .dA:hover .pap.p0,.dA.survol .pap.p0,.dA.ouvert .pap.p0{transform:translateY(-8px) rotate(-14deg)}
 .dA:hover .pap.p1,.dA.survol .pap.p1,.dA.ouvert .pap.p1{transform:translateY(-12px)}
 .dA:hover .pap.p2,.dA.survol .pap.p2,.dA.ouvert .pap.p2{transform:translateY(-8px) rotate(13deg)}
-.dA:hover .onglet .attente{width:100%;transition:width 1s linear}
+.dA:hover .onglet .attente{width:100%;transition:width .1s linear}
 .dA.survol .onglet .attente{width:62%}
 .dA.ouvert .onglet .attente{width:100%}
 .dA.cible .face{outline:2px solid #fff;outline-offset:2px}
@@ -331,8 +331,8 @@ body[data-etat="glisser"] .e-glisser,body[data-etat="reglages"] .e-reglages{disp
       <div class="reg"><span>Déposer</span><span class="seg"><i class="on">Déplace</i><i>Copie</i></span></div>
       <h3>Affichage</h3>
       <div class="reg"><span>Ouvrir</span><span class="seg"><i class="on">Au survol</i><i>Au clic</i></span></div>
-      <div class="reg"><span>Délai</span><span class="seg"><i>0,5 s</i><i class="on">1 s</i><i>2 s</i></span></div>
-      <div class="reg"><span>Vue</span><span class="seg"><i class="on">Liste</i><i>Icônes</i></span></div>
+      <div class="reg"><span>Délai</span><span class="seg"><i class="on">0,1</i><i>0,2</i><i>0,3</i><i>0,4</i><i>0,5 s</i></span></div>
+      <div class="reg"><span>Vue</span><span class="seg"><i class="on">Icônes</i><i>Liste</i></span></div>
       <div class="reg"><span>Tri</span><span class="seg"><i>À la main</i><i>Nom</i><i class="on">Date</i></span></div>
       <h3>Couleur</h3>
       <div class="nuancier"><i style="background:#EEF1F5"></i><i style="background:#D6B06E"></i><i style="background:#7CE0B5"></i><i class="on" style="background:#6EB8FF"></i><i style="background:#B79CFF"></i><i style="background:#FF8FA3"></i><i style="background:#FFB020"></i><i style="background:#FF6B5B"></i></div>

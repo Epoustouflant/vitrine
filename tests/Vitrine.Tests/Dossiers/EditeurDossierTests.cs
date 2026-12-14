@@ -54,12 +54,12 @@ public class EditeurDossierTests
     }
 
     [Fact]
-    public void Un_dossier_neuf_s_ouvre_au_survol_en_trois_dixiemes_et_montre_ses_icones()
+    public void Un_dossier_neuf_s_ouvre_au_survol_en_un_dixieme_et_montre_ses_icones()
     {
         var editeur = new EditeurDossier(new Dossier { Id = "d1", Nom = "Jeux" }, () => { });
 
         Assert.Equal("survol", editeur.Valeur(ReglagesDossier.Ouvrir));
-        Assert.Equal(TimeSpan.FromMilliseconds(300), ReglagesDossier.DureeDelai(editeur.Valeur(ReglagesDossier.Delai)));
+        Assert.Equal(TimeSpan.FromMilliseconds(100), ReglagesDossier.DureeDelai(editeur.Valeur(ReglagesDossier.Delai)));
         Assert.Equal("icones", editeur.Valeur(ReglagesDossier.Vue));
         Assert.Equal(["0.1", "0.2", "0.3", "0.4", "0.5"], ReglagesDossier.Delai.Options.Select(o => o.Valeur));
     }
@@ -69,7 +69,7 @@ public class EditeurDossierTests
     {
         var jeux = new Dossier { Id = "d1", Nom = "Jeux", Reglages = new() { ["delai"] = "1" } };
 
-        Assert.Equal("0.3", new EditeurDossier(jeux, () => { }).Valeur(ReglagesDossier.Delai));
+        Assert.Equal("0.1", new EditeurDossier(jeux, () => { }).Valeur(ReglagesDossier.Delai));
     }
 
     [Fact]

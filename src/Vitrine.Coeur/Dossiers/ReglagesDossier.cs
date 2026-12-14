@@ -14,9 +14,9 @@ public static class ReglagesDossier
     public static readonly ReglageChoix Ouvrir = new("ouvrir", "Ouvrir", Groupes.Affichage,
         [new Option("survol", "Au survol"), new Option("clic", "Au clic")], "survol");
 
-    /// <summary>Attente avant le déroulé au survol (Léo, 2026-12-14 : 0,3 s, réglable de 0,1 à 0,5 s).</summary>
+    /// <summary>Attente avant le déroulé au survol (Léo, 2026-12-14 : 0,1 s, réglable jusqu'à 0,5 s).</summary>
     public static readonly ReglageChoix Delai = new("delai", "Délai", Groupes.Affichage,
-        [new Option("0.1", "0,1"), new Option("0.2", "0,2"), new Option("0.3", "0,3"), new Option("0.4", "0,4"), new Option("0.5", "0,5 s")], "0.3");
+        [new Option("0.1", "0,1"), new Option("0.2", "0,2"), new Option("0.3", "0,3"), new Option("0.4", "0,4"), new Option("0.5", "0,5 s")], "0.1");
 
     /// <summary>En icônes par défaut (Léo, 2026-12-14).</summary>
     public static readonly ReglageChoix Vue = new("vue", "Vue", Groupes.Affichage,

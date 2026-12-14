@@ -36,8 +36,8 @@ dépassent les 3 premières icônes ; devant, une face de verre porte le nom et 
 face bascule vers l'avant, les icônes se lèvent, et l'onglet se remplit de la couleur du dossier
 pendant le délai. Écartée : l'« Éventail » (3 icônes en éventail sur une plaque, nom en pastille).
 
-Chaque dossier a sa couleur (le même nuancier que les widgets). Après le délai (0,3 s par défaut ;
-0,1 à 0,5 s dans les réglages, Léo, 2026-12-14), la liste se déroule sous le dossier, par-dessus ce
+Chaque dossier a sa couleur (le même nuancier que les widgets). Après le délai (0,1 s par défaut ;
+0,2 à 0,5 s dans les réglages, Léo, 2026-12-14), la liste se déroule sous le dossier, par-dessus ce
 qui est dessous, avec un filet de sa couleur ; elle se referme 0,3 s après que la souris est partie.
 Un clic l'ouvre tout de suite. Réglable : ouvrir au survol ou au clic, vue Icônes (par défaut) ou
 Liste, couleur, et le flou et l'opacité de la plaque des widgets (groupe « Plaque »).
