@@ -116,11 +116,11 @@ public class DeroulementTests
     }
 
     [Theory]
-    [InlineData("0.5", 0.5)]
-    [InlineData("1", 1)]
-    [InlineData("2", 2)]
-    public void Le_reglage_du_delai_donne_sa_duree(string valeur, double secondes)
+    [InlineData("0.1", 100)]
+    [InlineData("0.3", 300)]
+    [InlineData("0.5", 500)]
+    public void Le_reglage_du_delai_donne_sa_duree(string valeur, double millisecondes)
     {
-        Assert.Equal(TimeSpan.FromSeconds(secondes), ReglagesDossier.DureeDelai(valeur));
+        Assert.Equal(TimeSpan.FromMilliseconds(millisecondes), ReglagesDossier.DureeDelai(valeur));
     }
 }

@@ -36,10 +36,11 @@ dépassent les 3 premières icônes ; devant, une face de verre porte le nom et 
 face bascule vers l'avant, les icônes se lèvent, et l'onglet se remplit de la couleur du dossier
 pendant le délai. Écartée : l'« Éventail » (3 icônes en éventail sur une plaque, nom en pastille).
 
-Chaque dossier a sa couleur (le même nuancier que les widgets). Après le délai (1 s par défaut ;
-0,5 s ou 2 s dans les réglages), la liste se déroule sous le dossier, par-dessus ce qui est dessous,
-avec un filet de sa couleur ; elle se referme 0,3 s après que la souris est partie. Un clic l'ouvre
-tout de suite. Réglable : ouvrir au survol ou au clic, vue Liste ou Icônes, couleur.
+Chaque dossier a sa couleur (le même nuancier que les widgets). Après le délai (0,3 s par défaut ;
+0,1 à 0,5 s dans les réglages, Léo, 2026-12-14), la liste se déroule sous le dossier, par-dessus ce
+qui est dessous, avec un filet de sa couleur ; elle se referme 0,3 s après que la souris est partie.
+Un clic l'ouvre tout de suite. Réglable : ouvrir au survol ou au clic, vue Icônes (par défaut) ou
+Liste, couleur, et le flou et l'opacité de la plaque des widgets (groupe « Plaque »).
 
 Dans la liste : clic pour ouvrir ; clic droit sur une icône, le menu de Windows plus « Retirer du
 dossier ». En glissant une icône sur un dossier fermé : lâcher l'ajoute à la fin ; attendre le
@@ -116,9 +117,11 @@ icônes.
 - Un dossier se déplace en glissant sa chemise, à tout moment (comme une icône du bureau), sans
   passer par le mode placement des widgets ; aimanté à la grille de 15 px, Maj sans aimant ; sa place
   est retenue sur son écran (ancrage au coin le plus proche, comme les widgets).
-- Sous l'onglet et le dos, le fond d'écran est flouté par Vitrine (`FondFlou`, comme les plaques
-  des widgets, 26 px), recalculé au placement, au lâcher et au changement de fond ; la face de verre
-  floute les icônes qui passent derrière elle. La liste déroulée a le flou de Windows.
+- Flou et opacité : les réglages `Plaque.Flou` et `Plaque.Opacite` des widgets (mêmes clés `verre.*`,
+  mêmes défauts), appliqués par le même mécanisme (`Apparence`, `FondFlou`) à la chemise (sous
+  l'onglet et le dos, recalculé au placement, au lâcher et au changement de fond) et à sa liste. À
+  l'opacité par défaut, la chemise a la teinte de la maquette ; à 0 %, le fond flouté seul. La face
+  de verre floute en plus les icônes qui passent derrière elle.
 - « Afficher les icônes du bureau » masque aussi la Corbeille et « Ce PC » : ils ne sont pas dans les
   dossiers (source fichiers seulement).
 - Au lancement, les dossiers attendent leurs icônes (2 s au plus, ~1 s mesuré pour 68 icônes sur

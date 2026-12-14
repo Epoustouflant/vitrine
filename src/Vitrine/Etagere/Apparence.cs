@@ -19,6 +19,14 @@ internal sealed record Apparence(double Flou, double Opacite, Color Teinte, bool
         widgets.Valeur(id, Plaque.Bordure),
         widgets.Valeur(id, Plaque.Coins));
 
+    /// <summary>La plaque d'après un éditeur de réglages (un dossier : flou et opacité, le reste par défaut).</summary>
+    public static Apparence De(IEditeurReglages reglages) => new(
+        reglages.Valeur(Plaque.Flou),
+        reglages.Valeur(Plaque.Opacite) / 100,
+        (Color)ColorConverter.ConvertFromString(reglages.Valeur(Plaque.Teinte)),
+        reglages.Valeur(Plaque.Bordure),
+        reglages.Valeur(Plaque.Coins));
+
     /// <summary>
     /// Habille la plaque WPF ; <paramref name="facteur"/> : l'échelle de la taille choisie (ou de la
     /// miniature), pour garder les coins à l'écran. <paramref name="flou"/> : le fond d'écran

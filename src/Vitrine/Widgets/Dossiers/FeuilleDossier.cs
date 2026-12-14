@@ -152,7 +152,7 @@ internal sealed class FeuilleDossier : FenetreSansFocus
     /// Montre la liste sous la chemise (au-dessus si la place manque en bas), à la hauteur de son
     /// contenu, bornée par la zone de travail ; puis la fait paraître.
     /// </summary>
-    public void Montrer(Cadre chemise, Ecran ecran)
+    public void Montrer(Cadre chemise, Ecran ecran, Apparence apparence)
     {
         var e = ecran.Echelle;
         var t = ecran.Travail;
@@ -161,7 +161,6 @@ internal sealed class FeuilleDossier : FenetreSansFocus
         var enBas = dessous >= 240 || dessous >= dessus;
         MaxHeight = Math.Max(120, enBas ? dessous : dessus);
         var hwnd = Hwnd;
-        Verre.Flouter(hwnd, _verre, 0.74); // teinte de la maquette (.feuille) ; refusé : verre plus couvrant
         // Posée d'abord sur son écran, pour en prendre l'échelle avant d'être mesurée.
         Natif.Placer(hwnd, new Cadre(chemise.X, chemise.Bas, 1, 1), avecTaille: false);
         Show();
@@ -169,10 +168,26 @@ internal sealed class FeuilleDossier : FenetreSansFocus
         var h = ActualHeight * e;
         var x = Math.Clamp(chemise.X, t.X, Math.Max(t.X, t.Droite - Largeur * e));
         var y = enBas ? chemise.Bas + Ecart * e : chemise.Y - Ecart * e - h;
-        Natif.Placer(hwnd, new Cadre(x, y, Largeur * e, h), avecTaille: false);
+        var zone = new Cadre(x, y, Largeur * e, h);
+        Natif.Placer(hwnd, zone, avecTaille: false);
+        Habiller(hwnd, zone, apparence);
         Natif.SurLeBureau(hwnd); // reste visible après Win+D, comme la chemise
         Natif.AuDessus(hwnd);
         BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(140)));
+    }
+
+    /// <summary>
+    /// Le verre de la plaque des widgets (même mécanisme que <see cref="FenetreWidget"/>) : fond
+    /// d'écran flouté derrière la liste, teinte à l'opacité choisie ; fond illisible : le flou simple
+    /// de Windows, sinon une teinte plus couvrante.
+    /// </summary>
+    private void Habiller(nint hwnd, Cadre zone, Apparence apparence)
+    {
+        var fond = apparence.Flou > 0 ? FondFlou.Rendre(zone, apparence.Flou) : null;
+        var windows = apparence.Flou > 0 && fond is null && NatifVerre.Flouter(hwnd, FlouWindows.Simple);
+        if (!windows) NatifVerre.Flouter(hwnd, FlouWindows.Aucun);
+        NatifVerre.Arrondir(hwnd, windows ? Coeur.Modules.Plaque.CoinsDeWindows(apparence.Coins) : Coeur.Modules.CoinsWindows.Carres);
+        (fond is null && !windows ? apparence.SansFlou() : apparence).Appliquer(_verre, 1, fond);
     }
 
     private nint Recevoir(nint hwnd, int message, nint wParam, nint lParam, ref bool traite)

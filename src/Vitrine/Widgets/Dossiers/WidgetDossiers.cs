@@ -273,7 +273,11 @@ public sealed class WidgetDossiers : IWidget, IPastille
     {
         _panneau?.Fermer();
         var editeur = new EditeurDossier(vue.Dossier, Enregistrer);
-        editeur.Change += _ => vue.Appliquer();
+        editeur.Change += r =>
+        {
+            vue.Appliquer();
+            if (ReferenceEquals(r, Plaque.Flou)) vue.Reflouter();
+        };
         var supprimer = vue.Dossier.Id == Rangement.IdArrivees
             ? ((string, Action)?)null
             : ("Supprimer le dossier", () => Supprimer(vue.Dossier.Id));
