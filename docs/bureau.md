@@ -39,15 +39,12 @@ les réglages du widget et sont chiffrés par Windows (DPAPI).
 ## Les dossiers (cases d'icônes)
 
 Demande de Léo (2026-12-13) : un dossier est **fermé** et **déroule sa liste au survol**, après
-quelques instants ; la première tête, une simple barre, faisait « juste un carré ». Deux variantes à
-choisir (barre du haut de la maquette, « A Chemise » ou « B Éventail ») :
+quelques instants ; la première tête, une simple barre, faisait « juste un carré ».
 
-- **A. Chemise** (152 × 118) : une chemise teintée à onglet, d'où dépassent les 3 premières icônes ;
-  devant, une face de verre avec le nom et le nombre. Au survol, la face bascule vers l'avant, les
-  icônes se lèvent, et l'onglet se remplit de la couleur du dossier pendant le délai.
-- **B. Éventail** (112 × 100) : les 3 premières icônes en éventail sur une plaque teintée, le nom en
-  pastille dessous, le nombre dans un rond de couleur. Au survol, l'éventail s'ouvre et un anneau
-  blanc fait le tour du nombre pendant le délai.
+Retenu par Léo le 2026-12-14 : la **Chemise** (152 × 118). C'est une chemise teintée à onglet, d'où
+dépassent les 3 premières icônes ; devant, une face de verre porte le nom et le nombre. Au survol, la
+face bascule vers l'avant, les icônes se lèvent, et l'onglet se remplit de la couleur du dossier
+pendant le délai. Écartée : l'« Éventail » (3 icônes en éventail sur une plaque, nom en pastille).
 
 Chaque dossier a sa couleur (le même nuancier que les widgets). Après le délai (1 s par défaut ;
 0,5 s ou 2 s dans les réglages), la liste se déroule sous le dossier, par-dessus ce qui est dessous,
@@ -102,7 +99,6 @@ icônes.
 
 ## À décider par Léo
 
-- La variante de dossier : A Chemise ou B Éventail.
 - Masquer les icônes de Windows et tout montrer dans les cases (source Bureau), ou garder les
   icônes de Windows et ne ranger que par dossiers réels.
 - Les cases sur l'écran principal (cachées par les fenêtres, Win+D les montre) ou une partie sur
