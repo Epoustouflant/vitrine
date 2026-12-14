@@ -111,7 +111,8 @@ icônes.
 - Sans « Ranger le bureau » (fil 2), tout arrive d'abord dans Arrivées, par ordre alphabétique. En
   attendant le glisser : clic droit sur une icône, « Ranger dans › » ou « Retirer du dossier » ; clic
   droit sur une chemise, « Réglages du dossier » (nom, ouvrir, délai, vue, couleur ; « Supprimer le
-  dossier ») et « Nouveau dossier » (couleur suivante du nuancier, première case libre).
+  dossier ») et « Nouveau dossier » (couleur suivante du nuancier, première case libre de la grille sur l'écran du
+  dossier d'où on le crée).
 - Un dossier se déplace en glissant sa chemise, à tout moment (comme une icône du bureau), sans
   passer par le mode placement des widgets ; aimanté à la grille de 15 px, Maj sans aimant ; sa place
   est retenue sur son écran (ancrage au coin le plus proche, comme les widgets).
