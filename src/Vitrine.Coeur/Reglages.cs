@@ -17,6 +17,9 @@ public sealed class ReglagesVitrine
 
     /// <summary>Réglages de chaque widget, par <see cref="Modules.IWidget.Id"/>.</summary>
     public Dictionary<string, ReglagesWidget> Widgets { get; set; } = [];
+
+    /// <summary>Plaque de l'étagère de verre (<see cref="Modules.Plaque"/>), par clé ; null : par défaut.</summary>
+    public JsonObject? Etagere { get; set; }
 }
 
 /// <summary>

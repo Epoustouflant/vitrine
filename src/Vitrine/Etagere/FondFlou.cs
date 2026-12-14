@@ -72,22 +72,68 @@ internal static class FondFlou
                     dc.Pop();
                 }
             }
-            var racine = new ContainerVisual();
-            racine.Children.Add(dessin);
-            if (rayon > 0) racine.Effect = new BlurEffect { Radius = rayon, KernelType = KernelType.Gaussian, RenderingBias = RenderingBias.Quality };
-            var rendu = new RenderTargetBitmap(l + 2 * marge, h + 2 * marge, 96, 96, PixelFormats.Pbgra32);
-            rendu.Render(racine);
-            var morceau = new CroppedBitmap(rendu, new Int32Rect(marge, marge, l, h));
-            // Copie à la taille du morceau seul : le grand rendu, marges comprises, est libéré.
-            var fige = new WriteableBitmap(morceau);
-            fige.Freeze();
-            return fige;
+            return Flouter(dessin, l, h, marge, rayon);
         }
         catch (Exception e) when (e is COMException or IOException or NotSupportedException or UnauthorizedAccessException
                                       or InvalidOperationException or ArgumentException or FileFormatException)
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Ce qui est à l'écran autour de <paramref name="zone"/> (pixels physiques), avec
+    /// <paramref name="marge"/> px de plus de chaque côté pour le flou : fenêtres, voile, bureau,
+    /// sauf les fenêtres exclues de la capture (<see cref="NatifVerre.ExclureDeLaCapture"/>). Pour un
+    /// verre posé devant les fenêtres (l'étagère), que le fond d'écran seul ne suffit pas à rendre.
+    /// Null si l'écran ne se lit pas.
+    /// </summary>
+    public static BitmapSource? Capturer(Cadre zone, int marge)
+    {
+        var (x, y) = ((int)Math.Round(zone.X) - marge, (int)Math.Round(zone.Y) - marge);
+        var (l, h) = ((int)Math.Round(zone.Largeur) + 2 * marge, (int)Math.Round(zone.Hauteur) + 2 * marge);
+        if (l < 1 || h < 1) return null;
+        try
+        {
+            var image = NatifVerre.CapturerEcran(x, y, l, h);
+            image?.Freeze();
+            return image;
+        }
+        catch (Exception e) when (e is COMException or ArgumentException or InvalidOperationException or OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Floute une capture faite par <see cref="Capturer"/> avec la même <paramref name="marge"/> :
+    /// le morceau de la zone seule, flouté de <paramref name="rayon"/> px (au plus la marge).
+    /// </summary>
+    public static BitmapSource Flouter(BitmapSource capture, int marge, double rayon)
+    {
+        var (l, h) = (capture.PixelWidth - 2 * marge, capture.PixelHeight - 2 * marge);
+        var dessin = new DrawingVisual();
+        using (var dc = dessin.RenderOpen())
+            dc.DrawImage(capture, new Rect(0, 0, capture.PixelWidth, capture.PixelHeight));
+        return Flouter(dessin, l, h, marge, Math.Min(rayon, marge));
+    }
+
+    /// <summary>
+    /// Le flou gaussien d'un dessin de (l + 2 marge) × (h + 2 marge) px, découpé au milieu (l × h) :
+    /// la marge donne au flou ce qui déborde de la zone, sans bord sombre.
+    /// </summary>
+    private static BitmapSource Flouter(Visual dessin, int l, int h, int marge, double rayon)
+    {
+        var racine = new ContainerVisual();
+        racine.Children.Add(dessin);
+        if (rayon > 0) racine.Effect = new BlurEffect { Radius = rayon, KernelType = KernelType.Gaussian, RenderingBias = RenderingBias.Quality };
+        var rendu = new RenderTargetBitmap(l + 2 * marge, h + 2 * marge, 96, 96, PixelFormats.Pbgra32);
+        rendu.Render(racine);
+        var morceau = new CroppedBitmap(rendu, new Int32Rect(marge, marge, l, h));
+        // Copie à la taille du morceau seul : le grand rendu, marges comprises, est libéré.
+        var fige = new WriteableBitmap(morceau);
+        fige.Freeze();
+        return fige;
     }
 
     /// <summary>Les places de l'image à dessiner : une seule, sauf en mosaïque.</summary>

@@ -55,3 +55,9 @@ public void Allumer(ContexteWidget contexte)
 - Tout widget posé (`WidgetPose`) a en plus, en fin de panneau, les réglages de sa plaque
   (`Plaque` : flou gaussien du fond d'écran derrière le verre, en px, opacité et teinte, bordure, coins), propres à chaque widget et appliqués par
   le socle : rien à faire côté widget. Ses clés commencent par `verre.` : ne pas les reprendre.
+- L'étagère a la même plaque (clic droit sur son verre, hors des cases), retenue dans
+  `Etagere` des réglages par `EditeurReglages.Etagere`. Pour un autre verre hors widget (un
+  dossier…) : un `EditeurReglages` sur `Plaque.Reglages`, `Apparence.De(editeur)` pour l'habiller ;
+  la règle flou/opacité est dans `Plaque.OpaciteApresFlou`. Verre posé sur le bureau : fond d'écran
+  flouté (`FondFlou.Rendre`) ; verre devant les fenêtres : capture de l'écran derrière lui
+  (`FondFlou.Capturer`, puis `FondFlou.Flouter`).

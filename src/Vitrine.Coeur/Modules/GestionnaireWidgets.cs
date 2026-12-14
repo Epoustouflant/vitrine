@@ -110,8 +110,8 @@ public sealed class GestionnaireWidgets
         Prevenir(id, [reglage]);
         // Le flou mis ou retiré change le verre : l'opacité reprend celle qui va avec (Plaque.OpaciteDe).
         if (ReferenceEquals(reglage, Plaque.Flou) && ReglagesDe(id).Contains(Plaque.Opacite)
-            && Plaque.OpaciteDe(Convert.ToDouble(avant)) != Plaque.OpaciteDe(Valeur(id, Plaque.Flou)))
-            Changer(id, Plaque.Opacite, Plaque.OpaciteDe(Valeur(id, Plaque.Flou)), enregistrer);
+            && Plaque.OpaciteApresFlou(Convert.ToDouble(avant), Valeur(id, Plaque.Flou)) is { } opacite)
+            Changer(id, Plaque.Opacite, opacite, enregistrer);
     }
 
     /// <summary>Remet tous les réglages du widget à leur défaut.</summary>

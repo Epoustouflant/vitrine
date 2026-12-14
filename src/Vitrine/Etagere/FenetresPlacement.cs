@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Documents;
 using System.Windows.Shapes;
 using Path = System.Windows.Shapes.Path;
@@ -159,21 +160,106 @@ internal sealed class FenetreEtagere : FenetreSansFocus
             Effect = Verre.Ombre(),
             Child = new StackPanel { Children = { _cases, _message } },
         };
-        SizeChanged += (_, _) => Positionner();
+        // Clic droit sur le verre, hors des cases : les réglages de l'étagère (sa plaque).
+        _verre.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            _etagere.OuvrirReglagesEtagere();
+        };
+        SizeChanged += (_, _) =>
+        {
+            Positionner();
+            Rhabiller();
+        };
         Remplir();
     }
 
-    public Cadre Cadre => Natif.CadreFenetre(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+    private nint Hwnd => new System.Windows.Interop.WindowInteropHelper(this).Handle;
 
-    public void Montrer()
+    public Cadre Cadre => Natif.CadreFenetre(Hwnd);
+
+    /// <summary>Le verre seul, sans la marge de l'ombre (pixels physiques).</summary>
+    public Cadre CadreVerre
     {
+        get
+        {
+            var c = Cadre;
+            var m = Ombre * _ecran.Echelle;
+            return new Cadre(c.X + m, c.Y + m, c.Largeur - 2 * m, c.Hauteur - 2 * m);
+        }
+    }
+
+    /// <summary>
+    /// Montre l'étagère, invisible le temps de capturer ce qui est derrière elle (voile et
+    /// fenêtres) pour la flouter, puis habillée de sa plaque (<see cref="Habiller"/>).
+    /// </summary>
+    public void Montrer(Apparence apparence)
+    {
+        _apparence = apparence;
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
-        Verre.Flouter(hwnd, _verre, 0.30); // teinte de l'étagère de la maquette
+        Opacity = 0;
         // Posée d'abord sur son écran, pour en prendre l'échelle avant d'être mesurée.
         Natif.Placer(hwnd, new Cadre(_ecran.Travail.X, _ecran.Travail.Y, 1, 1), avecTaille: false);
         Show();
         Positionner();
+        // Après le rendu du voile et des fenêtres de l'étagère : la capture les voit à l'écran.
+        Dispatcher.BeginInvoke(() =>
+        {
+            _montree = true;
+            Rhabiller();
+            Opacity = 1;
+        }, System.Windows.Threading.DispatcherPriority.Background);
     }
+
+    private Apparence? _apparence;
+    private bool _montree;
+    private (Cadre Zone, BitmapSource Image)? _capture;
+
+    /// <summary>La plaque de l'étagère a changé (panneau de réglages).</summary>
+    public void Habiller(Apparence apparence)
+    {
+        _apparence = apparence;
+        Rhabiller();
+    }
+
+    /// <summary>
+    /// Applique la plaque : ce qui est derrière l'étagère, capturé une fois à l'ouverture (et à
+    /// chaque changement de taille), flouté du rayon choisi, sous la teinte. Sans capture possible :
+    /// la teinte seule, assez couvrante (<see cref="Apparence.SansFlou"/>).
+    /// </summary>
+    private void Rhabiller()
+    {
+        if (_apparence is not { } apparence || !_montree) return;
+        ImageSource? fond = null;
+        if (apparence.Flou > 0)
+        {
+            var zone = CadreVerre;
+            if (_capture is not { } c || c.Zone != zone)
+                _capture = Capturer(zone) is { } image ? (zone, image) : null;
+            if (_capture is { } capture) fond = FondFlou.Flouter(capture.Image, MargeCapture, apparence.Flou);
+        }
+        (fond is null ? apparence.SansFlou() : apparence).Appliquer(_verre, 1, fond);
+    }
+
+    /// <summary>
+    /// Ce qui est derrière le verre : l'étagère, en place, est exclue des captures le temps de la
+    /// sienne, puis y revient. Null si Windows refuse l'un ou l'autre.
+    /// </summary>
+    private BitmapSource? Capturer(Cadre zone)
+    {
+        if (!NatifVerre.ExclureDeLaCapture(Hwnd)) return null;
+        try
+        {
+            return FondFlou.Capturer(zone, MargeCapture);
+        }
+        finally
+        {
+            NatifVerre.ExclureDeLaCapture(Hwnd, exclure: false);
+        }
+    }
+
+    /// <summary>Marge capturée autour du verre : le flou le plus fort permis.</summary>
+    private static readonly int MargeCapture = (int)Coeur.Modules.Plaque.Flou.Max;
 
     /// <summary>Centrée au bas de la zone de travail, à 24 px au-dessus de la barre des tâches.</summary>
     private void Positionner()
