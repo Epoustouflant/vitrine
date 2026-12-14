@@ -268,16 +268,11 @@ body[data-etat="glisser"] .e-glisser,body[data-etat="reglages"] .e-reglages{disp
 <section class="ecran" id="e-gauche" data-vue="gauche">
   <div class="e-vitrine">
   <div class="widget" style="left:15px;top:15px;width:315px">
-    <h2>Dehors<span>Maison</span></h2>
-    <div class="meteo"><span class="gros num">6<small>°C</small></span><span class="ciel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17a4 4 0 1 1 1-7.9A5 5 0 0 1 18 11a3 3 0 0 1-1 6z"/></svg><span>Couvert<br><em>Pluie vers 18 h</em></span></span></div>
-    <div class="heures num"><span>17 h<b>6°</b></span><span>18 h<b class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3 3 0 0 1-1 6z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></b></span><span>19 h<b class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3 3 0 0 1-1 6z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></b></span><span>20 h<b>5°</b></span><span>21 h<b>4°</b></span></div>
-  </div>
-  <div class="widget" style="left:15px;top:160px;width:315px">
     <h2>Chambre<span class="num">CO₂ 820</span></h2>
     <div class="gros">21,4<small>°C</small></div>
     <div class="ligne"><span>Humidité</span><span class="num">48 %</span></div>
   </div>
-  <div class="widget" style="left:15px;top:286px;width:315px">
+  <div class="widget" style="left:15px;top:141px;width:315px">
     <h2>Lumières</h2>
     <div class="tuiles">
       <div class="tuile on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Chevet<em>40 %</em></span></div>
@@ -293,27 +288,6 @@ body[data-etat="glisser"] .e-glisser,body[data-etat="reglages"] .e-reglages{disp
     <div class="ag"><span class="j">Demain</span><div><b>Dentiste</b><em class="num">10:00, rue Pasteur</em></div></div>
     <div class="ag"><span class="j">Mer. 17</span><div><b>Séance muscu</b><em class="num">18:30</em></div></div>
     <div class="ag"><span class="j">Ven. 19</span><div><b>Anniversaire de Laurine</b><em>Toute la journée</em></div></div>
-  </div>
-  <div class="widget" style="left:345px;top:196px;width:315px">
-    <h2>Imprimante 3D<span class="num">P1S</span></h2>
-    <div class="ligne" style="margin-top:2px"><span style="color:var(--texte);font-size:16px">boite-esp32</span><span class="num">62 %</span></div>
-    <div class="jauge"><i style="width:62%"></i></div>
-    <div class="ligne"><span>Reste</span><span class="num">1 h 14</span></div>
-    <div class="ligne" style="margin-top:4px"><span>Buse, plateau</span><span class="num">220°, 55°</span></div>
-  </div>
-  <div class="widget" style="left:345px;top:347px;width:315px">
-    <h2>leo-server<span class="ok">32/32</span></h2>
-    <div class="ligne" style="margin-top:0"><span>Processeur</span><span class="num">12 %</span></div>
-    <div class="jauge"><i style="width:12%"></i></div>
-    <div class="ligne"><span>Mémoire</span><span class="num">41 %</span></div>
-    <div class="jauge"><i style="width:41%"></i></div>
-    <div class="ligne"><span>Prise</span><span class="num">78 W</span></div>
-  </div>
-  <div class="widget" style="left:345px;top:514px;width:315px">
-    <h2>Muninn<span>3 fils</span></h2>
-    <div class="fil"><i class="pt"></i><span>Maquette du bureau<em class="num">n° 562</em></span><span class="et">En cours</span></div>
-    <div class="fil"><i class="pt"></i><span>File d'attente des essais<em class="num">n° 563</em></span><span class="et">En cours</span></div>
-    <div class="fil cr"><i class="pt"></i><span>Réglages de chaque widget<em class="num">n° 560</em></span><span class="et">À lire</span></div>
   </div>
 </div>
   <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
@@ -373,25 +347,7 @@ body[data-etat="glisser"] .e-glisser,body[data-etat="reglages"] .e-reglages{disp
 
 <!-- Écran de droite (MSI, vertical) : Muninn y est ouvert ; les médias, vus en passant -->
 <section class="ecran" id="e-droite" data-vue="droite">
-  <div class="e-vitrine">
-  <div class="widget" style="left:15px;top:15px;width:430px">
-    <h2>Jellyfin<span>Ajouts récents</span></h2>
-    <div class="affiches">
-      <div class="aff" style="--t:#3B2A55"><span>Black Clover</span><em>S02E11</em></div><div class="aff" style="--t:#5A2B2B"><span>Tokyo Revengers</span><em>S04E11</em></div><div class="aff" style="--t:#2B3D2E"><span>BAKI-DOU</span><em>Série</em></div><div class="aff" style="--t:#2E3448"><span>Star Wars : Maul</span><em>Série</em></div>
-    </div>
-  </div>
-  <div class="widget" style="left:15px;top:250px;width:430px">
-    <h2>À venir</h2>
-    <div class="ag"><span class="j">Jeu. 18</span><div><b>Tokyo Revengers</b><em class="num">S04E12, 17:30</em></div></div>
-    <div class="ag"><span class="j">Ven. 19</span><div><b>Black Clover</b><em class="num">S02E12, 15:00</em></div></div>
-  </div>
-  <div class="widget" style="left:15px;top:385px;width:430px">
-    <h2>Tdarr</h2>
-    <div class="gros">3<small>en cours</small></div>
-    <div class="ligne"><span>File</span><span class="num">41</span></div>
-    <div class="ligne"><span>Place gagnée</span><span class="num">1,2 To</span></div>
-  </div>
-</div>
+  <div class="e-vitrine"></div>
   <div class="taches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="heure num">16:42<br>13/12/2026</div></div>
 </section>
 
