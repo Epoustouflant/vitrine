@@ -37,7 +37,12 @@ public sealed class EditeurDossier(Dossier dossier, Action enregistrer) : IEdite
             (dossier.Reglages ??= new JsonObject())[reglage.Cle] = reglage.Ecrire(valeur);
         }
         if (enregistrer_) enregistrer();
-        if (!EqualityComparer<T>.Default.Equals(avant, Valeur(reglage))) Change?.Invoke(reglage);
+        if (EqualityComparer<T>.Default.Equals(avant, Valeur(reglage))) return;
+        Change?.Invoke(reglage);
+        // Comme pour un widget (GestionnaireWidgets.Changer) : le flou change le verre, l'opacité
+        // reprend celle qui va avec.
+        if (ReferenceEquals(reglage, Plaque.Flou))
+            Changer(Plaque.Opacite, Plaque.OpaciteDe(Valeur(Plaque.Flou)), enregistrer_);
     }
 
     public void Enregistrer() => enregistrer();

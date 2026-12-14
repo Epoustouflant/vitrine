@@ -21,9 +21,6 @@ internal sealed class VueDossier : IDisposable
     private const double Marge = 14;
     private const double Seuil = 4;
 
-    /// <summary>Flou du fond d'écran sous la chemise, en px (maquette : blur(26px)).</summary>
-    private const double RayonFlou = 26;
-
     private readonly WidgetDossiers _module;
     private readonly FenetreSansFocus _fenetre;
     private readonly Chemise _chemise = new();
@@ -102,7 +99,7 @@ internal sealed class VueDossier : IDisposable
         _deroule.Delai = ReglagesDossier.DureeDelai(editeur.Valeur(ReglagesDossier.Delai));
         _fenetre.Title = Dossier.Nom;
         _chemise.Remplir(Dossier.Nom, Dossier.Elements.Count,
-            Dossier.Elements.Take(3).Select(_module.Icones.Icone).ToList(), Couleur);
+            Dossier.Elements.Take(3).Select(_module.Icones.Icone).ToList(), Couleur, Apparence.De(editeur).Opacite);
         if (_feuille is not null) RemplirFeuille(_feuille);
     }
 
@@ -122,8 +119,15 @@ internal sealed class VueDossier : IDisposable
         if (reflouter) Reflouter();
     }
 
-    /// <summary>Recalcule le fond d'écran flouté derrière la chemise, à sa place du moment.</summary>
-    public void Reflouter() => _chemise.Fond(FondFlou.Rendre(CadreChemise, RayonFlou));
+    /// <summary>
+    /// Recalcule le fond d'écran flouté derrière la chemise, à sa place du moment, selon le réglage
+    /// « Flou » de la plaque (0 : le fond net, sans image).
+    /// </summary>
+    public void Reflouter()
+    {
+        var flou = Apparence.De(Editeur).Flou;
+        _chemise.Fond(flou > 0 ? FondFlou.Rendre(CadreChemise, flou) : null);
+    }
 
     /// <summary>Fait paraître la chemise en fondu (au lancement, quand tout est prêt).</summary>
     public void Paraitre(bool fondu) =>
@@ -186,7 +190,7 @@ internal sealed class VueDossier : IDisposable
         _feuille = new FeuilleDossier(this);
         RemplirFeuille(_feuille);
         var cadre = CadreChemise;
-        _feuille.Montrer(cadre, Disposition.EcranDe(cadre, Ecrans.Lire()));
+        _feuille.Montrer(cadre, Disposition.EcranDe(cadre, Ecrans.Lire()), Apparence.De(Editeur));
     }
 
     private void RemplirFeuille(FeuilleDossier feuille) =>

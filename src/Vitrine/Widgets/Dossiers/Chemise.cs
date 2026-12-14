@@ -148,9 +148,14 @@ internal sealed class Chemise : Canvas
         return face;
     }
 
-    /// <summary>Nom, nombre d'icônes, les 3 premières icônes et la couleur du dossier.</summary>
-    public void Remplir(string nom, int nombre, IReadOnlyList<ImageSource?> icones, Color couleur)
+    /// <summary>
+    /// Nom, nombre d'icônes, les 3 premières icônes, la couleur du dossier, et l'opacité de sa
+    /// teinte (réglage « Opacité » de la plaque, 0 à 1) : à l'opacité par défaut, la teinte de la
+    /// maquette ; à 0, le fond flouté seul ; plus haut, la teinte couvre davantage.
+    /// </summary>
+    public void Remplir(string nom, int nombre, IReadOnlyList<ImageSource?> icones, Color couleur, double opacite)
     {
+        var k = opacite / (Coeur.Modules.Plaque.Opacite.Defaut / 100);
         _nom.Text = nom;
         _nombre.Text = nombre.ToString();
         for (var i = 0; i < 3; i++)
@@ -158,9 +163,9 @@ internal sealed class Chemise : Canvas
             _cartes[i].Visibility = i < icones.Count ? Visibility.Visible : Visibility.Collapsed;
             _images[i].Source = i < icones.Count ? icones[i] : null;
         }
-        _onglet.Background = Gel(Melange(couleur, 0.46, Sombre, 0.5));
+        _onglet.Background = Gel(Doser(Melange(couleur, 0.46, Sombre, 0.5), k));
         _attente.Background = Gel(couleur);
-        _dos.Background = new LinearGradientBrush(Melange(couleur, 0.42, Sombre, 0.5), Melange(couleur, 0.22, Sombre, 0.55), 90);
+        _dos.Background = new LinearGradientBrush(Doser(Melange(couleur, 0.42, Sombre, 0.5), k), Doser(Melange(couleur, 0.22, Sombre, 0.55), k), 90);
     }
 
     /// <summary>
@@ -207,6 +212,13 @@ internal sealed class Chemise : Canvas
         byte Canal(byte c, byte f) => (byte)Math.Round((c * part + f * (1 - part) * alphaFond) / a);
         return Color.FromArgb((byte)Math.Round(a * 255), Canal(couleur.R, fond.R), Canal(couleur.G, fond.G), Canal(couleur.B, fond.B));
     }
+
+    /// <summary>
+    /// La couleur, son opacité multipliée par <paramref name="k"/> ; jamais tout à fait
+    /// transparente : une fenêtre transparente laisse passer les clics.
+    /// </summary>
+    private static Color Doser(Color couleur, double k) =>
+        Color.FromArgb((byte)Math.Clamp(Math.Round(couleur.A * k), 1, 255), couleur.R, couleur.G, couleur.B);
 
     internal static SolidColorBrush Gel(Color couleur)
     {
