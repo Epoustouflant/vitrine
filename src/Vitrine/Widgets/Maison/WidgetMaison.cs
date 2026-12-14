@@ -84,8 +84,8 @@ public abstract class WidgetMaison : WidgetPose
             cadre.Children.Add(_message);
             Redessiner();
         }
-        Reconstruire();
         Brancher();
+        Reconstruire();
         contexte.ReglageChange += r =>
         {
             if (r == Adresse || r == Jeton || EstUneEntite(r)) Brancher();
@@ -136,7 +136,7 @@ public abstract class WidgetMaison : WidgetPose
         var texte = _abonne is null ? null : TextesMaison.Connexion(_abonne.Etat, _abonne.ProchainEssai);
         _message.Text = texte ?? "";
         _message.Visibility = texte is null ? Visibility.Collapsed : Visibility.Visible;
-        _corps.Opacity = texte is null ? 1 : 0.25;
+        _corps.Opacity = texte is null ? 1 : 0.15;
         _corps.IsHitTestVisible = texte is null;
         Actualiser(contexte);
     }
