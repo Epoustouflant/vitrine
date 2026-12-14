@@ -94,7 +94,7 @@ public sealed class GestionnaireWidgets
 
     /// <summary>La valeur d'un réglage du widget (son défaut s'il n'a pas été changé), allumé ou non.</summary>
     public T Valeur<T>(string id, Reglage<T> reglage) where T : notnull =>
-        reglage.Lire(ReglageDe(id, reglage.Cle, _magasin.Widget(id).Reglages));
+        reglage.Lire(ReglageDe(id, reglage));
 
     /// <summary>
     /// Change un réglage du widget, le prévient s'il est allumé, et écrit le fichier, sauf
@@ -102,22 +102,30 @@ public sealed class GestionnaireWidgets
     /// </summary>
     public void Changer<T>(string id, Reglage<T> reglage, T valeur, bool enregistrer = true) where T : notnull
     {
-        var reglages = _magasin.Widget(id).Reglages ??= [];
-        var avant = reglage.Lire(ReglageDe(id, reglage.Cle, reglages));
+        var avant = reglage.Lire(ReglageDe(id, reglage));
+        var reglages = _magasin.ValeursDe(id, reglage, creer: true)!;
         reglages[reglage.Cle] = reglage.Ecrire(valeur);
         if (enregistrer) _magasin.Enregistrer();
         if (EqualityComparer<T>.Default.Equals(avant, reglage.Lire(reglages[reglage.Cle]))) return;
-        Prevenir(id, [reglage]);
+        if (reglage.Partage is null)
+        {
+            Prevenir(id, [reglage]);
+            return;
+        }
+        // Commun : chaque widget qui le déclare (même clé, même section) est prévenu.
+        foreach (var w in Widgets)
+            if (Tous(w).FirstOrDefault(r => r.Cle == reglage.Cle && r.Partage == reglage.Partage) is { } sien)
+                Prevenir(w.Id, [sien]);
     }
 
-    /// <summary>Remet tous les réglages du widget à leur défaut.</summary>
+    /// <summary>Remet tous les réglages propres du widget à leur défaut ; les partagés restent.</summary>
     public void ToutParDefaut(string id)
     {
         var tous = ReglagesDe(id);
         var reglages = _magasin.Widget(id).Reglages;
         _magasin.Widget(id).Reglages = null;
         _magasin.Enregistrer();
-        if (reglages is not null) Prevenir(id, tous.Where(r => reglages.ContainsKey(r.Cle)).ToList());
+        if (reglages is not null) Prevenir(id, tous.Where(r => r.Partage is null && reglages.ContainsKey(r.Cle)).ToList());
     }
 
     /// <summary>Les réglages du widget pour le panneau.</summary>
@@ -140,11 +148,11 @@ public sealed class GestionnaireWidgets
     /// <summary>Écrit le fichier de réglages (après des changements non enregistrés).</summary>
     public void Enregistrer() => _magasin.Enregistrer();
 
-    private System.Text.Json.Nodes.JsonNode? ReglageDe(string id, string cle, System.Text.Json.Nodes.JsonObject? reglages)
+    private System.Text.Json.Nodes.JsonNode? ReglageDe(string id, Reglage reglage)
     {
-        if (ReglagesDe(id).All(r => r.Cle != cle))
-            throw new ArgumentException($"Le widget « {id} » n'a pas de réglage « {cle} »");
-        return reglages?[cle];
+        if (ReglagesDe(id).All(r => r.Cle != reglage.Cle))
+            throw new ArgumentException($"Le widget « {id} » n'a pas de réglage « {reglage.Cle} »");
+        return _magasin.ValeursDe(id, reglage)?[reglage.Cle];
     }
 
     private void Prevenir(string id, IReadOnlyList<Reglage> changes)

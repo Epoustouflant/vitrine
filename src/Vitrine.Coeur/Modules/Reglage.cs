@@ -46,6 +46,13 @@ public abstract class Reglage
 
     /// <summary>Précision facultative, en infobulle.</summary>
     public string? Aide { get; init; }
+
+    /// <summary>
+    /// Nom d'une valeur commune à plusieurs widgets (« maison » : adresse et jeton de Home
+    /// Assistant) ; null : propre au widget. Changée depuis un widget, elle vaut pour tous ceux qui
+    /// déclarent la même clé dans la même section, et « Par défaut » d'un widget n'y touche pas.
+    /// </summary>
+    public string? Partage { get; init; }
 }
 
 /// <summary>Un réglage dont la valeur est de type <typeparamref name="T"/>.</summary>
@@ -180,4 +187,14 @@ public sealed class ReglageTexte(string cle, string nom, string groupe, string d
         var t = valeur.Trim().ReplaceLineEndings(" ");
         return t.Length > longueurMax ? t[..longueurMax] : t;
     }
+}
+
+/// <summary>
+/// Un secret (jeton, mot de passe) : un champ masqué. La valeur retenue est déjà chiffrée par le
+/// panneau (DPAPI de Windows, pour l'utilisateur) : le fichier de réglages ne le montre jamais en
+/// clair. Vide : pas encore saisi.
+/// </summary>
+public sealed class ReglageSecret(string cle, string nom, string groupe) : Reglage<string>(cle, nom, groupe, "")
+{
+    public override string Corriger(string valeur) => valeur.Trim();
 }
