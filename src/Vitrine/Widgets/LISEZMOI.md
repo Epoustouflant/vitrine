@@ -50,5 +50,5 @@ public void Allumer(ContexteWidget contexte)
   propre fenêtre, `contexte.OuvrirReglages()`.
 - La taille (trois crans) et « Toujours devant » d'un widget posé restent au menu du socle.
 - Tout widget posé (`WidgetPose`) a en plus, en fin de panneau, les réglages de sa plaque
-  (`Plaque` : flou de Windows derrière le verre, opacité et teinte, bordure, coins), propres à chaque widget et appliqués par
+  (`Plaque` : flou gaussien du fond d'écran derrière le verre, en px, opacité et teinte, bordure, coins), propres à chaque widget et appliqués par
   le socle : rien à faire côté widget. Ses clés commencent par `verre.` : ne pas les reprendre.

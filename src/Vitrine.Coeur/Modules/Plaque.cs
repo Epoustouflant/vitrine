@@ -10,23 +10,24 @@ public static class Plaque
     public const string Groupe = "Plaque";
 
     /// <summary>
-    /// Flou acrylique de Windows derrière la plaque (le verre des maquettes). Les coins sont alors
-    /// ceux que Windows 11 sait arrondir (<see cref="CoinsDeWindows"/>) : 4 ou 8 px, pas plus.
+    /// Flou gaussien du fond d'écran derrière la plaque, en pixels (0 : pas de flou, le fond net).
+    /// Le socle le calcule lui-même, une fois, sur le fond d'écran : sans voile laiteux, à 0 %
+    /// d'opacité on voit le fond flouté seul.
     /// </summary>
-    public static readonly ReglageInterrupteur Flou = new("verre.flou", "Flou", Groupe, defaut: true)
+    public static readonly ReglageNombre Flou = new("verre.flou", "Flou", Groupe, defaut: 20, min: 0, max: 40, pas: 2, unite: "px")
     {
-        Aide = "Floute ce qui est derrière le widget, comme un verre dépoli",
+        Aide = "Floute le fond d'écran derrière le widget ; 0 : pas de flou",
     };
 
     /// <summary>
-    /// Opacité de la teinte : sur le flou, 45 % comme la maquette ; couper le flou la remet à 80 %,
-    /// le verre d'avant le flou (<see cref="OpaciteDe"/>), et le rallumer à 45 %.
+    /// Opacité de la teinte : sur le flou, 45 % comme la maquette ; ramener le flou à 0 la remet à
+    /// 80 %, le verre d'avant le flou (<see cref="OpaciteDe"/>), et le remettre, à 45 %.
     /// </summary>
     public static readonly ReglageNombre Opacite =
         new("verre.opacite", "Opacité", Groupe, defaut: 45, min: 0, max: 100, pas: 5, unite: "%");
 
     /// <summary>
-    /// Teintes assez soutenues pour se voir à 45 % sur le flou de Windows (déjà sombre), assez
+    /// Teintes assez soutenues pour se voir à 45 % sur un fond flouté, assez
     /// sombres pour que le texte clair des widgets reste lisible : graphite, nuit, forêt, brou,
     /// prune, vin, ardoise.
     /// </summary>
@@ -38,19 +39,19 @@ public static class Plaque
     public static readonly ReglageChoix Coins = new("verre.coins", "Coins", Groupe,
         [new Option("carres", "Carrés"), new Option("arrondis", "Arrondis")], "arrondis");
 
-    /// <summary>L'opacité qui va avec le flou (allumé ou coupé), reprise quand on le bascule.</summary>
-    public static double OpaciteDe(bool flou) => flou ? Opacite.Defaut : 80;
+    /// <summary>L'opacité qui va avec le flou (mis ou à 0), reprise quand il passe par 0.</summary>
+    public static double OpaciteDe(double flou) => flou > 0 ? Opacite.Defaut : 80;
 
     public static readonly IReadOnlyList<Reglage> Reglages = [Flou, Opacite, Teinte, Bordure, Coins];
 
     /// <summary>
-    /// Rayon des coins de la plaque, en pixels logiques : ceux que Windows 11 sait donner au flou
-    /// (4 ou 8 px), avec ou sans flou, pour que tous les verres de l'app aient les mêmes coins.
+    /// Rayon des coins de la plaque, en pixels logiques : ceux que Windows 11 donne aux autres verres
+    /// de l'app, floutés par lui (4 ou 8 px), pour que tous les verres aient les mêmes coins.
     /// </summary>
     public static double Rayon(string coins) => CoinsDeWindows(coins) == CoinsWindows.Petits ? 4 : 8;
 
     /// <summary>
-    /// Les coins demandés à Windows 11 pour une fenêtre floutée : il arrondit le flou lui-même
+    /// Les coins demandés à Windows 11 pour une fenêtre floutée par lui : il arrondit le flou lui-même
     /// (une découpe de la fenêtre le laisserait déborder en carré), à 4 ou 8 px seulement.
     /// </summary>
     public static CoinsWindows CoinsDeWindows(string coins) => coins == "carres" ? CoinsWindows.Petits : CoinsWindows.Arrondis;
