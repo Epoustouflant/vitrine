@@ -1,11 +1,12 @@
 using System.Runtime.InteropServices;
+using System.Windows.Interop;
 
 namespace Vitrine.Widgets.Dossiers;
 
 /// <summary>
 /// Le menu du clic droit d'une icône : celui de l'Explorateur (ouvrir, ouvrir avec, propriétés…),
-/// plus les lignes de Vitrine en bas. La fenêtre propriétaire transmet ses messages de menu à
-/// <see cref="Transmettre"/>, pour les sous-menus que l'Explorateur remplit à l'ouverture.
+/// plus les lignes de Vitrine en bas. Le menu a pour propriétaire une fenêtre cachée à lui, hors
+/// du bureau : la passer au premier plan ne remonte pas le bureau et ses widgets devant les fenêtres.
 /// </summary>
 internal static unsafe partial class MenuShell
 {
@@ -20,8 +21,18 @@ internal static unsafe partial class MenuShell
     private static Shell.IContextMenu2? _actif;
 
     /// <summary>Ouvre le menu à la souris (modal) et lance la ligne choisie.</summary>
-    public static void Ouvrir(nint proprietaire, string chemin, IReadOnlyList<Ligne> lignes)
+    public static void Ouvrir(string chemin, IReadOnlyList<Ligne> lignes)
     {
+        // Fenêtre cachée, sans propriétaire : elle reçoit les messages des sous-menus de l'Explorateur.
+        using var source = new HwndSource(new HwndSourceParameters("Vitrine menu")
+        {
+            WindowStyle = unchecked((int)0x80000000), // WS_POPUP, jamais montrée
+            ExtendedWindowStyle = 0x80, // WS_EX_TOOLWINDOW
+            Width = 0,
+            Height = 0,
+        });
+        source.AddHook(Recevoir);
+        var proprietaire = source.Handle;
         var menu = CreatePopupMenu();
         var sousMenus = new List<nint>();
         try
@@ -92,11 +103,18 @@ internal static unsafe partial class MenuShell
         }
     }
 
+    private static nint Recevoir(nint hwnd, int message, nint wParam, nint lParam, ref bool traite)
+    {
+        if (!Transmettre(message, wParam, lParam, out var resultat)) return 0;
+        traite = true;
+        return resultat;
+    }
+
     /// <summary>
-    /// À appeler du crochet de la fenêtre propriétaire : sous-menus « Ouvrir avec », « Envoyer
-    /// vers »… remplis et dessinés par l'Explorateur pendant que le menu est ouvert.
+    /// Sous-menus « Ouvrir avec », « Envoyer vers »… remplis et dessinés par l'Explorateur pendant
+    /// que le menu est ouvert.
     /// </summary>
-    public static bool Transmettre(int message, nint wParam, nint lParam, out nint resultat)
+    private static bool Transmettre(int message, nint wParam, nint lParam, out nint resultat)
     {
         resultat = 0;
         if (_actif is null || message is not (0x0117 or 0x002B or 0x002C or 0x0120)) return false; // INITMENUPOPUP, DRAWITEM, MEASUREITEM, MENUCHAR

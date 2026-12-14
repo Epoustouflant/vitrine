@@ -243,7 +243,7 @@ public sealed class WidgetDossiers : IWidget, IPastille
     }
 
     /// <summary>Clic droit sur une icône : menu de Windows, puis « Retirer du dossier » et « Ranger dans ».</summary>
-    internal void MenuElement(VueDossier vue, string chemin, nint proprietaire)
+    internal void MenuElement(VueDossier vue, string chemin)
     {
         var lignes = new List<MenuShell.Ligne>();
         if (vue.Dossier.Id != Rangement.IdArrivees)
@@ -251,7 +251,7 @@ public sealed class WidgetDossiers : IWidget, IPastille
         var autres = _rangement.Dossiers.Where(d => d != vue.Dossier)
             .Select(d => new MenuShell.Ligne(d.Nom, () => Deplacer(chemin, d.Id))).ToList();
         lignes.Add(new("Ranger dans", null, autres));
-        MenuShell.Ouvrir(proprietaire, chemin, lignes);
+        MenuShell.Ouvrir(chemin, lignes);
     }
 
     private void Deplacer(string chemin, string idDossier)

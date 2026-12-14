@@ -216,13 +216,13 @@ internal sealed class VueDossier : IDisposable
         _module.Ouvrir(chemin);
     }
 
-    public void MenuElement(string chemin, nint proprietaire)
+    public void MenuElement(string chemin)
     {
         _enMenu = true;
         _minuterie.Stop();
         try
         {
-            _module.MenuElement(this, chemin, proprietaire);
+            _module.MenuElement(this, chemin);
         }
         finally
         {
