@@ -1,0 +1,165 @@
+{
+  "Dossiers": [
+    {
+      "Id": "d1",
+      "Nom": "Jeux",
+      "Elements": [
+        "C:\\Users\\Public\\Desktop\\AZ Launcher - Minecraft.lnk",
+        "C:\\Users\\leoml\\Desktop\\Call of Duty Black Ops II.url",
+        "C:\\Users\\leoml\\Desktop\\Call of Duty Black Ops II - Multiplayer.url",
+        "C:\\Users\\leoml\\Desktop\\Call of Duty® Modern Warfare® II  Warzone™ 2.0.url",
+        "C:\\Users\\leoml\\Desktop\\Counter-Strike Global Offensive.url",
+        "C:\\Users\\Public\\Desktop\\EA SPORTS FC 27.lnk",
+        "C:\\Users\\leoml\\Desktop\\Geometry Dash.url",
+        "C:\\Users\\leoml\\Desktop\\Grand Theft Auto V Enhanced.url",
+        "C:\\Users\\leoml\\Desktop\\Hogwarts Legacy L'Héritage de Poudlard.url",
+        "C:\\Users\\leoml\\Desktop\\INAZUMA ELEVEN  Victory Road.url",
+        "C:\\Users\\leoml\\Desktop\\Lunar Client.lnk",
+        "C:\\Users\\leoml\\Desktop\\Minecraft Launcher.lnk",
+        "C:\\Users\\leoml\\Desktop\\Paladins.url",
+        "C:\\Users\\leoml\\Desktop\\Sid Meier's Civilization VI.url",
+        "C:\\Users\\leoml\\Desktop\\Timberborn.url",
+        "C:\\Users\\leoml\\Desktop\\Tom Clancy's Rainbow Six® Siege X.url",
+        "C:\\Users\\leoml\\Desktop\\TrackMania Nations Forever.url",
+        "C:\\Users\\leoml\\Desktop\\DeSmuME.lnk"
+      ],
+      "Reglages": {
+        "couleur": "#D6B06E",
+        "delai": "0.5",
+        "vue": "icones"
+      },
+      "Place": null
+    },
+    {
+      "Id": "lanceurs",
+      "Nom": "Lanceurs",
+      "Elements": [
+        "C:\\Users\\Public\\Desktop\\Steam.lnk",
+        "C:\\Users\\Public\\Desktop\\Epic Games Launcher.lnk",
+        "C:\\Users\\Public\\Desktop\\EA.lnk",
+        "C:\\Users\\leoml\\Desktop\\Ubisoft Connect.lnk",
+        "C:\\Users\\leoml\\Desktop\\Rockstar Games Launcher.lnk"
+      ],
+      "Reglages": {
+        "couleur": "#FFB020"
+      },
+      "Place": null
+    },
+    {
+      "Id": "internet",
+      "Nom": "Internet",
+      "Elements": [
+        "C:\\Users\\leoml\\Desktop\\Léo - Brave.lnk",
+        "C:\\Users\\leoml\\Desktop\\Firefox.exe",
+        "C:\\Users\\leoml\\Desktop\\Discord.lnk",
+        "C:\\Users\\leoml\\Desktop\\YouTube Music.lnk",
+        "C:\\Users\\Public\\Desktop\\Muninn.lnk",
+        "C:\\Users\\Public\\Desktop\\Nextcloud.lnk",
+        "C:\\Users\\leoml\\Desktop\\iCloud.lnk"
+      ],
+      "Reglages": {
+        "couleur": "#6EB8FF"
+      },
+      "Place": null
+    },
+    {
+      "Id": "creation",
+      "Nom": "Création",
+      "Elements": [
+        "C:\\Users\\Public\\Desktop\\OBS Studio.lnk",
+        "C:\\Users\\Public\\Desktop\\Audacity.lnk",
+        "C:\\Users\\Public\\Desktop\\HandBrake.lnk",
+        "C:\\Users\\leoml\\Desktop\\Subtitle Edit.lnk",
+        "C:\\Users\\Public\\Desktop\\Bambu Studio.lnk",
+        "C:\\Users\\Public\\Desktop\\MeshLab.lnk",
+        "C:\\Users\\Public\\Desktop\\SOLIDWORKS 2020.lnk",
+        "C:\\Users\\Public\\Desktop\\SOLIDWORKS PCB 2020.lnk",
+        "C:\\Users\\leoml\\Desktop\\ArtCraft Launcher.lnk"
+      ],
+      "Reglages": {
+        "couleur": "#B79CFF"
+      },
+      "Place": null
+    },
+    {
+      "Id": "outils",
+      "Nom": "Outils",
+      "Elements": [
+        "C:\\Users\\Public\\Desktop\\Everything.lnk",
+        "C:\\Users\\leoml\\Desktop\\Docker Desktop.lnk",
+        "C:\\Users\\leoml\\Desktop\\Postman.lnk",
+        "C:\\Users\\leoml\\Desktop\\MQTT Explorer.lnk",
+        "C:\\Users\\leoml\\Desktop\\WinSCP.lnk",
+        "C:\\Users\\leoml\\Desktop\\Arduino IDE.lnk",
+        "C:\\Users\\Public\\Desktop\\Oracle VirtualBox.lnk",
+        "C:\\Users\\leoml\\Desktop\\DeejControl.exe.lnk"
+      ],
+      "Reglages": {
+        "couleur": "#7CE0B5"
+      },
+      "Place": null
+    },
+    {
+      "Id": "materiel",
+      "Nom": "Matériel",
+      "Elements": [
+        "C:\\Users\\Public\\Desktop\\iCUE.lnk",
+        "C:\\Users\\leoml\\Desktop\\code couleur icue.txt",
+        "C:\\Users\\Public\\Desktop\\Logitech G HUB.lnk",
+        "C:\\Users\\Public\\Desktop\\ROG AZOTH.lnk",
+        "C:\\Users\\Public\\Desktop\\RGBFusion.lnk",
+        "C:\\Users\\leoml\\Desktop\\DS4Windows.exe.lnk",
+        "C:\\Users\\Public\\Desktop\\PlayStation® Accessories.lnk",
+        "C:\\Users\\Public\\Desktop\\NVIDIA App.lnk",
+        "C:\\Users\\leoml\\Desktop\\ASUS DriverHub.lnk",
+        "C:\\Users\\leoml\\Desktop\\Cinebench.exe - Raccourci.lnk"
+      ],
+      "Reglages": {
+        "couleur": "#FF6B5B"
+      },
+      "Place": null
+    },
+    {
+      "Id": "notes",
+      "Nom": "Notes",
+      "Elements": [
+        "C:\\Users\\leoml\\Desktop\\Obsidian.lnk",
+        "C:\\Users\\leoml\\Desktop\\Anki.lnk",
+        "C:\\Users\\leoml\\Desktop\\Prompt ChatGPT.txt",
+        "C:\\Users\\leoml\\Desktop\\mixabit.txt",
+        "C:\\Users\\leoml\\Desktop\\site paypal acheter pas cher.txt"
+      ],
+      "Reglages": {
+        "couleur": "#FF8FA3"
+      },
+      "Place": null
+    },
+    {
+      "Id": "coffre",
+      "Nom": "Coffre",
+      "Elements": [
+        "C:\\Users\\leoml\\Desktop\\Cryptomator.lnk",
+        "C:\\Users\\Public\\Desktop\\VeraCrypt.lnk",
+        "C:\\Users\\leoml\\Desktop\\Electrum.lnk",
+        "C:\\Users\\leoml\\Desktop\\graine portefeuille bitcoin.txt",
+        "C:\\Users\\leoml\\Desktop\\Tor Browser.lnk",
+        "C:\\Users\\leoml\\Desktop\\Tor Browser"
+      ],
+      "Reglages": {
+        "couleur": "#EEF1F5"
+      },
+      "Place": null
+    },
+    {
+      "Id": "arrivees",
+      "Nom": "Arrivées",
+      "Elements": [
+        "C:\\Users\\leoml\\Desktop\\non.exe"
+      ],
+      "Reglages": {
+        "couleur": "#9AA3AE"
+      },
+      "Place": null
+    }
+  ]
+}

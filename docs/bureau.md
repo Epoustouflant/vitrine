@@ -73,6 +73,8 @@ icônes.
 - **Première fois : « Ranger le bureau »**. Vitrine propose une répartition (jeux Steam et
   lanceurs par leur cible, `.txt` dans Notes, le reste dans Arrivées) ; Léo corrige d'un glisser
   et valide.
+- Classement proposé pour le bureau de Léo (fil 570) : [`classement-bureau.md`](classement-bureau.md),
+  données dans `classement-bureau.json`, qui servent aussi d'exemple aux règles de tri.
 - **Glisser-déposer** d'un dossier à l'autre, depuis l'Explorateur vers un dossier (le fichier va
   sur le Bureau, ou dans le vrai dossier de la case), et d'un dossier vers une fenêtre (Discord,
   navigateur) : un vrai glisser de fichier.
