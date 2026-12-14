@@ -5,8 +5,8 @@ using Vitrine.Coeur.Dossiers;
 namespace Vitrine.Widgets.Dossiers;
 
 /// <summary>
-/// Nom affiché et icône de chaque fichier du Bureau, demandés à l'Explorateur sur un fil de fond
-/// (STA, le temps d'un lot), gardés en mémoire tant que les dossiers sont allumés. Lu et rempli sur
+/// Nom affiché et icône de chaque fichier du Bureau, demandés à l'Explorateur sur des fils de fond
+/// (STA, quatre au plus, le temps d'un lot : ~25 ms par icône), gardés en mémoire tant que les dossiers sont allumés. Lu et rempli sur
 /// le fil de l'interface.
 /// </summary>
 internal sealed class CacheIcones(int taille)
@@ -25,8 +25,11 @@ internal sealed class CacheIcones(int taille)
     {
         var manquants = chemins.Where(c => !_fiches.ContainsKey(c)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (manquants.Count == 0) return;
-        foreach (var (chemin, nom, icone) in await SurFilSta(manquants, taille))
-            _fiches[chemin] = (nom, icone);
+        var fils = Math.Clamp(manquants.Count / 8, 1, 4);
+        var lots = manquants.Select((c, i) => (c, i)).GroupBy(x => x.i % fils, x => x.c).Select(g => SurFilSta(g.ToList(), taille));
+        foreach (var lot in await Task.WhenAll(lots))
+            foreach (var (chemin, nom, icone) in lot)
+                _fiches[chemin] = (nom, icone);
     }
 
     private static Task<List<(string, string?, BitmapSource?)>> SurFilSta(List<string> chemins, int taille)

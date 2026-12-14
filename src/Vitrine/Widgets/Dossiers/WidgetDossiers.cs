@@ -73,6 +73,7 @@ public sealed class WidgetDossiers : IWidget, IPastille
     {
         try
         {
+            var chrono = Stopwatch.StartNew();
             var chargement = Icones.Charger(presents);
             await Task.WhenAny(chargement, Task.Delay(2000));
             if (contexte.Libere) return;
@@ -85,6 +86,7 @@ public sealed class WidgetDossiers : IWidget, IPastille
             Appli.Icones.Masquer();
             contexte.Journaliser($"{_rangement.Dossiers.Count} dossiers, {presents.Count} icônes");
             await chargement;
+            contexte.Journaliser($"icônes lues en {chrono.ElapsedMilliseconds} ms");
             if (contexte.Libere) return;
             foreach (var v in _vues) v.Appliquer();
         }
