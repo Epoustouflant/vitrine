@@ -34,7 +34,8 @@ public static class Plaque
     public static readonly ReglageCouleur Teinte = new("verre.teinte", "Teinte", Groupe, "#16181E",
         ["#16181E", "#123A6E", "#145233", "#5C3512", "#4A2366", "#6B1C2C", "#3E5C6E"]);
 
-    public static readonly ReglageInterrupteur Bordure = new("verre.bordure", "Bordure", Groupe, defaut: true);
+    /// <summary>Filet clair autour de la plaque. Éteint par défaut (règle de Léo) : on l'allume au besoin.</summary>
+    public static readonly ReglageInterrupteur Bordure = new("verre.bordure", "Bordure", Groupe, defaut: false);
 
     public static readonly ReglageChoix Coins = new("verre.coins", "Coins", Groupe,
         [new Option("carres", "Carrés"), new Option("arrondis", "Arrondis")], "arrondis");

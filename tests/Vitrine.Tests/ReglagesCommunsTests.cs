@@ -35,14 +35,14 @@ public sealed class ReglagesCommunsTests : IDisposable
     }
 
     [Fact]
-    public void La_plaque_par_defaut_garde_le_verre_des_maquettes()
+    public void La_plaque_par_defaut_garde_le_verre_des_maquettes_sans_bordure()
     {
         var g = Gestionnaire(new WidgetFactice("pose", "Posé"));
 
         Assert.Equal(20, g.Valeur("pose", Plaque.Flou));
         Assert.Equal(45, g.Valeur("pose", Plaque.Opacite));
         Assert.Equal("#16181E", g.Valeur("pose", Plaque.Teinte));
-        Assert.True(g.Valeur("pose", Plaque.Bordure));
+        Assert.False(g.Valeur("pose", Plaque.Bordure));
         Assert.Equal("arrondis", g.Valeur("pose", Plaque.Coins));
         Assert.Equal(8, Plaque.Rayon(g.Valeur("pose", Plaque.Coins)));
     }
@@ -66,7 +66,7 @@ public sealed class ReglagesCommunsTests : IDisposable
         var socle = new List<string>();
         g.ReglageChange += (id, r) => socle.Add($"{id}/{r.Cle}");
 
-        g.Changer("pose", Plaque.Bordure, false);
+        g.Changer("pose", Plaque.Bordure, true);
         g.Allumer("pose");
         var widget = new List<string>();
         w.Contexte!.ReglageChange += r => widget.Add(r.Cle);

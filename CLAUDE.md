@@ -12,6 +12,8 @@
   avec Windows, mise à jour depuis GitHub, installeur) se reprend par copie, pas par dépendance.
 - Interface : textes courts ; une erreur dit ce qui se passe et quoi faire. Les maquettes de
   `docs/maquette/` font référence ; un écart se valide avec Léo par une nouvelle planche.
+- Un nouveau widget (ou un nouveau verre) n'a pas de bordure par défaut : sa plaque part sans
+  filet (`Plaque.Bordure` éteint), on l'allume au besoin dans ses réglages.
 - Tests automatiques pour la logique (cœur séparé de l'interface) ; l'affichage se vérifie sur le PC
   par une capture d'écran.
 - Commits petits, message à l'impératif qui dit ce qui change.
