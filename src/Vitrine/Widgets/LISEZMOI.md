@@ -20,7 +20,7 @@ lancement, rien d'autre à inscrire. Contrat et règles : `src/Vitrine.Coeur/Mod
 
 Le widget déclare ses réglages ; le socle en fait le panneau (maquette `vitrine.html#reglages`),
 retient les valeurs pour ce widget seul (`reglages.json`, `Widgets.<id>.Reglages`) et le prévient
-de chaque changement. Cinq sortes, rangées par groupe (`Groupes.Affichage`, `Design`, `Couleur`,
+de chaque changement. Six sortes, rangées par groupe (`Groupes.Affichage`, `Design`, `Couleur`,
 `Taille`, `Comportement`, ou un nom libre) :
 
 | Réglage | Commande du panneau | Valeur |
@@ -30,6 +30,7 @@ de chaque changement. Cinq sortes, rangées par groupe (`Groupes.Affichage`, `De
 | `ReglageNombre(cle, nom, groupe, defaut, min, max, pas, unite)` | curseur | `double`, borné et arrondi au pas |
 | `ReglageCouleur(cle, nom, groupe, defaut, nuancier?)` | nuancier | `string` « #RRGGBB » |
 | `ReglageTexte(cle, nom, groupe, defaut, longueurMax)` | champ d'une ligne | `string` |
+| `ReglageSecret(cle, nom, groupe)` | champ masqué | `string` chiffré ; `Secrets.Dechiffrer` le rend en clair |
 
 ```csharp
 private static readonly ReglageNombre Largeur =
@@ -45,6 +46,12 @@ public void Allumer(ContexteWidget contexte)
 }
 ```
 
+- Un secret (jeton, mot de passe) est chiffré par Windows (DPAPI, pour ce compte) dès qu'on le
+  valide : `reglages.json` ne le montre jamais en clair. Champ laissé vide : l'ancien reste.
+- `Partage = "<section>"` sur un réglage : sa valeur est commune à tous les widgets qui déclarent
+  la même clé dans la même section (`reglages.json`, `Partages.<section>`), chacun est prévenu quand
+  elle change, et « Par défaut » d'un widget n'y touche pas. Ainsi l'adresse et le jeton de Home
+  Assistant, saisis une fois pour Chambre et Lumières (`Widgets/Maison/WidgetMaison.cs`).
 - La clé ne change jamais ; une valeur retenue invalide (hors bornes, option retirée, autre type)
   vaut le défaut : on peut faire évoluer ses réglages sans migrer le fichier.
 - `ReglageChange` arrive sur le fil de l'interface, seulement widget allumé ; le curseur le lance

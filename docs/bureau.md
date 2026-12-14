@@ -130,6 +130,25 @@ icônes.
   quatre fils), paraissent en fondu, puis seulement Vitrine masque les icônes de Windows. Une mise à
   jour relance sans les remettre ; la désinstallation lance `Vitrine.exe --remettre-icones`.
 
+## Fil 4 : widgets Maison, ce qui est fait (2026-12-14)
+
+- **Chambre** (315 × 118) : température en gros, humidité, « CO₂ 820 » dans l'en-tête, en couleur
+  au-dessus d'un seuil (1 200 ppm par défaut). Réglages : titre, humidité et CO₂ affichés ou non,
+  chiffres normaux ou gros, couleur et seuil de l'alerte, entités des trois capteurs.
+- **Lumières** (315 × 214) : Chevet, Bureau, Imprimante (lumière de la P1S) et « Tout éteindre » ;
+  clic : allumer ou éteindre ; molette sur une lampe allumée : intensité de 10 en 10 % (sans
+  l'éteindre). Volet Léo : ▲ ouvrir, ■ arrêter, ▼ fermer, et sa position. Réglages : titre,
+  « Tout éteindre », couleur d'une lampe allumée, nom et entité de chaque lampe et du volet (entité
+  vide : pas de tuile). En mode placement, un clic sert à glisser, pas à agir.
+- Une seule connexion WebSocket à Home Assistant pour les deux (`subscribe_entities` sur leurs
+  seules entités : HA pousse, rien n'est interrogé), fermée quand le dernier widget s'éteint ;
+  reconnexion après 5 s, 10 s, 30 s puis chaque minute ; ping toutes les 30 s.
+- Adresse (`http://192.168.1.48:8123` par défaut) et jeton dans le groupe « Home Assistant » des
+  réglages de l'un ou l'autre widget, communs aux deux (réglages partagés). Le jeton (longue durée,
+  à créer dans HA : profil › Sécurité) est chiffré par Windows (DPAPI) dès qu'on le colle.
+- Sans jeton, jeton refusé, adresse invalide ou HA injoignable : le contenu s'efface et un texte dit
+  quoi faire. Code : `src/Vitrine/Widgets/Maison/`, cœur testé dans `src/Vitrine.Coeur/Maison/`.
+
 ## Ordre des fils (validé par Léo le 2026-12-14)
 
 1 et 6 d'abord ; puis 4 et 2 en parallèle ; puis 3 et 5.

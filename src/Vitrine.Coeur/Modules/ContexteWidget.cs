@@ -90,7 +90,7 @@ public sealed class ContexteWidget
     }
 
     /// <summary>La valeur d'un de ses réglages déclarés (<see cref="IWidget.Reglages"/>).</summary>
-    public T Valeur<T>(Reglage<T> reglage) where T : notnull => reglage.Lire(_magasin.Widget(Id).Reglages?[reglage.Cle]);
+    public T Valeur<T>(Reglage<T> reglage) where T : notnull => reglage.Lire(_magasin.ValeursDe(Id, reglage)?[reglage.Cle]);
 
     /// <summary>
     /// Un de ses réglages vient de changer (panneau du clic droit) : le widget relit sa valeur et

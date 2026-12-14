@@ -20,6 +20,9 @@ public sealed class ReglagesVitrine
 
     /// <summary>Plaque de l'étagère de verre (<see cref="Modules.Plaque"/>), par clé ; null : par défaut.</summary>
     public JsonObject? Etagere { get; set; }
+
+    /// <summary>Réglages communs à plusieurs widgets (<see cref="Modules.Reglage.Partage"/>), par section puis par clé.</summary>
+    public Dictionary<string, JsonObject> Partages { get; set; } = [];
 }
 
 /// <summary>
@@ -60,6 +63,7 @@ public sealed class MagasinReglages(string chemin, Journal? journal = null)
         {
             Actuels = JsonSerializer.Deserialize<ReglagesVitrine>(File.ReadAllText(chemin), Json) ?? new();
             Actuels.Widgets ??= [];
+            Actuels.Partages ??= [];
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -99,6 +103,24 @@ public sealed class MagasinReglages(string chemin, Journal? journal = null)
         {
             journal?.Erreur("réglages", "écriture impossible", e);
         }
+    }
+
+    /// <summary>
+    /// Où est rangée la valeur d'un réglage déclaré : les réglages du widget, ou sa section
+    /// partagée (<see cref="Modules.Reglage.Partage"/>). Null s'il n'y en a pas encore et que
+    /// <paramref name="creer"/> est faux.
+    /// </summary>
+    public JsonObject? ValeursDe(string id, Modules.Reglage reglage, bool creer = false)
+    {
+        if (reglage.Partage is { } section)
+        {
+            if (!Actuels.Partages.TryGetValue(section, out var partage) && creer)
+                Actuels.Partages[section] = partage = [];
+            return partage;
+        }
+        var widget = Widget(id);
+        if (widget.Reglages is null && creer) widget.Reglages = [];
+        return widget.Reglages;
     }
 
     /// <summary>Les réglages d'un widget, créés au besoin.</summary>

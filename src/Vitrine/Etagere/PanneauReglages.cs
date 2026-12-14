@@ -202,6 +202,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
         ReglageNombre r => Curseur(r),
         ReglageCouleur r => Nuancier(r),
         ReglageTexte r => Rangee(r, Champ(r)),
+        ReglageSecret r => Rangee(r, ChampSecret(r)),
         _ => Rangee(reglage, new TextBlock { Text = "?", Foreground = Verre.Doux }),
     };
 
@@ -396,6 +397,60 @@ internal sealed class PanneauReglages : FenetreSansFocus
             BorderThickness = new Thickness(1),
             Padding = new Thickness(2, 0, 2, 0),
             Child = champ,
+        };
+    }
+
+    /// <summary>
+    /// Champ masqué d'un secret : on colle, il est chiffré par Windows (<see cref="Secrets"/>) dès
+    /// qu'on valide (Entrée ou focus perdu), puis le champ se vide. Laissé vide, il garde l'ancien.
+    /// </summary>
+    private FrameworkElement ChampSecret(ReglageSecret r)
+    {
+        var champ = new PasswordBox
+        {
+            FontSize = 13,
+            Padding = new Thickness(3, 3, 3, 3),
+            Background = Brushes.Transparent,
+            Foreground = Verre.Texte,
+            CaretBrush = Verre.Texte,
+            SelectionBrush = Verre.Filet,
+            BorderThickness = new Thickness(0),
+        };
+        var indice = new TextBlock
+        {
+            FontSize = 13,
+            Margin = new Thickness(5, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Verre.Pale,
+            IsHitTestVisible = false,
+        };
+        void Indiquer() => indice.Text = champ.Password != "" ? "" : _editeur.Valeur(r) == "" ? "À coller" : "Enregistré";
+        Indiquer();
+        champ.PasswordChanged += (_, _) => Indiquer();
+        champ.GotKeyboardFocus += (_, _) => _valider = () =>
+        {
+            if (champ.Password.Trim() != "") _editeur.Changer(r, Secrets.Chiffrer(champ.Password));
+            champ.Clear();
+            Indiquer();
+        };
+        champ.LostKeyboardFocus += (_, _) => Valider();
+        champ.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            Valider();
+            Keyboard.Focus(this);
+        };
+        return new Border
+        {
+            Width = 140,
+            CornerRadius = new CornerRadius(7),
+            Background = Verre.Survol,
+            BorderBrush = Verre.Filet,
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(2, 0, 2, 0),
+            ToolTip = "Chiffré par Windows pour ce compte ; coller un autre pour le remplacer",
+            Child = new Grid { Children = { champ, indice } },
         };
     }
 
