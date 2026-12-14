@@ -18,6 +18,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\docs\classement-bureau.json" Link="Dossiers\classement-bureau.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Vitrine.Coeur\Vitrine.Coeur.csproj" />
   </ItemGroup>
 
