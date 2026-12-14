@@ -1,4 +1,4 @@
-# Classement du bureau de Léo (fil 570, proposition du 2026-12-14, à valider)
+# Classement du bureau de Léo (fil 570, validé et appliqué le 2026-12-14)
 
 Relevé sur le PC le 2026-12-14 : 69 icônes visibles, 46 sur `C:\Users\leoml\Desktop` et 23 sur
 `C:\Users\Public\Desktop` (« public » ci-dessous). Les fichiers cachés (`desktop.ini`, le fichier de
@@ -44,3 +44,8 @@ Arrivées. Vitrine arrêtée (par son menu, pour qu'elle remette les icônes), d
 `Widgets.dossiers.Options.Dossiers` de `%APPDATA%\Vitrine\reglages.json` : garder la `Place` de
 `d1` et d'Arrivées, supprimer `d2`, poser les dossiers du JSON, puis relancer Vitrine. Les nouveaux
 dossiers sans place se rangent en grille sur l'écran principal ; Léo les déplace ensuite.
+
+Appliqué le 2026-12-14 de cette façon, la fusion faite en Python sur le serveur (un aller-retour par
+`ConvertFrom-Json`/`ConvertTo-Json` de PowerShell 5 abîme le JSON : tableaux d'un élément aplatis,
+accents échappés). Copie d'avant : `%APPDATA%\Vitrine\reglages.json.avant-570`. Le verrou de Word a
+été supprimé.
