@@ -55,7 +55,6 @@ internal sealed class FeuilleDossier : FenetreSansFocus
 
         MouseEnter += (_, _) => _vue.Entrer();
         MouseLeave += (_, _) => _vue.Sortir();
-        SourceInitialized += (_, _) => HwndSource.FromHwnd(Hwnd)?.AddHook(Recevoir);
     }
 
     public nint Hwnd => new WindowInteropHelper(this).EnsureHandle();
@@ -143,7 +142,7 @@ internal sealed class FeuilleDossier : FenetreSansFocus
         element.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
-            _vue.MenuElement(chemin, Hwnd);
+            _vue.MenuElement(chemin);
         };
         return element;
     }
@@ -172,7 +171,7 @@ internal sealed class FeuilleDossier : FenetreSansFocus
         Natif.Placer(hwnd, zone, avecTaille: false);
         Habiller(hwnd, zone, apparence);
         Natif.SurLeBureau(hwnd); // reste visible après Win+D, comme la chemise
-        Natif.AuDessus(hwnd);
+        Natif.AuDessusDuBureau(hwnd); // pas devant les fenêtres ni les jeux
         BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(140)));
     }
 
@@ -190,13 +189,4 @@ internal sealed class FeuilleDossier : FenetreSansFocus
         (fond is null && !windows ? apparence.SansFlou() : apparence).Appliquer(_verre, 1, fond);
     }
 
-    private nint Recevoir(nint hwnd, int message, nint wParam, nint lParam, ref bool traite)
-    {
-        if (MenuShell.Transmettre(message, wParam, lParam, out var resultat))
-        {
-            traite = true;
-            return resultat;
-        }
-        return 0;
-    }
 }

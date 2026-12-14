@@ -10,6 +10,8 @@ internal static unsafe partial class Natif
     private const int VK_SHIFT = 0x10;
     private const uint SWP_NOZORDER = 0x4;
     private static readonly nint HWND_BOTTOM = 1;
+    private const uint GW_HWNDNEXT = 2;
+    private const long WS_EX_TOPMOST = 0x8;
     private const int GWLP_HWNDPARENT = -8;
 
     /// <summary>Message envoyé à toutes les fenêtres quand Explorer (re)démarre.</summary>
@@ -67,6 +69,20 @@ internal static unsafe partial class Natif
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PoserFenetre(nint hwnd, nint apres, int x, int y, int cx, int cy, uint options);
 
+    [LibraryImport("user32.dll")]
+    private static partial nint GetTopWindow(nint hwnd);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetWindow(nint hwnd, uint relation);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindowVisible(nint hwnd);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsIconic(nint hwnd);
+
     [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
     private static partial uint RegisterWindowMessage(string nom);
 
@@ -97,8 +113,25 @@ internal static unsafe partial class Natif
     /// <summary>Tout au fond, sur le papier peint, sous les fenêtres ordinaires.</summary>
     public static void AuFond(nint hwnd) => PoserFenetre(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
-    /// <summary>En tête des fenêtres ordinaires (pas « toujours devant »), sans l'activer.</summary>
-    public static void AuDessus(nint hwnd) => PoserFenetre(hwnd, 0 /* HWND_TOP */, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    /// <summary>
+    /// En tête des fenêtres du bureau (widgets rattachés à Progman), juste sous la plus basse des
+    /// fenêtres ordinaires, sans l'activer. Jamais HWND_TOP : pour une fenêtre possédée par le bureau,
+    /// Windows remonte alors tout le bureau, widgets compris, par-dessus les fenêtres et les jeux.
+    /// </summary>
+    public static void AuDessusDuBureau(nint hwnd)
+    {
+        var bureau = FindWindow("Progman", null);
+        nint sous = 0;
+        for (var w = GetTopWindow(0); w != 0 && w != bureau; w = GetWindow(w, GW_HWNDNEXT))
+        {
+            if (w == hwnd || !IsWindowVisible(w) || IsIconic(w)) continue;
+            if ((GetWindowLongPtr(w, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0) continue;
+            if (bureau != 0 && GetWindowLongPtr(w, GWLP_HWNDPARENT) == bureau) continue; // un widget
+            sous = w;
+        }
+        // Aucune fenêtre ordinaire visible : rien à passer devant, la place prise à l'affichage suffit.
+        if (sous != 0) PoserFenetre(hwnd, sous, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
 
     /// <summary>
     /// Donne le bureau (Progman, d'Explorer) pour propriétaire à la fenêtre : une fenêtre possédée
