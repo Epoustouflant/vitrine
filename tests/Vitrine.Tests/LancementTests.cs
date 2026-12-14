@@ -58,6 +58,16 @@ public class LancementApresMiseAJourTests
     }
 }
 
+public class LancementOuvertureSessionTests
+{
+    [Fact]
+    public void Lancee_par_la_tache_d_ouverture_de_session_elle_le_sait()
+    {
+        Assert.False(Lancement.Lire([]).OuvertureSession);
+        Assert.True(Lancement.Lire(["--ouverture-session"]).OuvertureSession);
+    }
+}
+
 public class LancementRemettreIconesTests
 {
     [Fact]

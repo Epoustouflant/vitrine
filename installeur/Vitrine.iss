@@ -2,8 +2,9 @@
 ;   ISCC /DVersion=0.1.N /DExe=<dossier de Vitrine.exe> installeur\Vitrine.iss
 ; Repris de Témoin. Installe pour l'utilisateur seul, sans droits administrateur, là où la mise à
 ; jour de l'app remplace ensuite l'exe : %LOCALAPPDATA%\Programs\Vitrine\Vitrine.exe.
-; Le démarrage avec Windows n'est pas ici : Vitrine s'inscrit elle-même dans la clé Run (réglage du
-; menu de l'icône) ; la désinstallation efface cette valeur.
+; Le démarrage avec Windows n'est pas ici : Vitrine crée elle-même sa tâche planifiée « Vitrine »
+; (ouverture de session, réglage du menu de l'icône) ; la désinstallation la supprime, ainsi que
+; l'ancienne valeur de la clé Run.
 
 #ifndef Version
   #define Version "0.0.0"
@@ -53,7 +54,7 @@ Source: "{#Exe}\Vitrine.exe"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{userprograms}\Vitrine"; Filename: "{app}\Vitrine.exe"
 
 [Registry]
-; Rien n'est écrit à l'installation (ValueType none) : la valeur posée par Vitrine part à la désinstallation.
+; Rien n'est écrit à l'installation (ValueType none) : la valeur posée par une ancienne Vitrine part à la désinstallation.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Vitrine"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
@@ -62,6 +63,8 @@ Filename: "{app}\Vitrine.exe"; Description: "Lancer Vitrine"; Flags: nowait post
 [UninstallRun]
 ; Ferme la Vitrine installée, et elle seule (pas une copie d'essai lancée d'ailleurs).
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""Get-CimInstance Win32_Process -Filter \""Name='Vitrine.exe'\"" | Where-Object ExecutablePath -eq '{app}\Vitrine.exe' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }"""; Flags: runhidden waituntilterminated; RunOnceId: "FermerVitrine"
+; Retire la tâche d'ouverture de session (absente si le démarrage avec Windows était coupé).
+Filename: "schtasks.exe"; Parameters: "/Delete /TN ""Vitrine"" /F"; Flags: runhidden waituntilterminated; RunOnceId: "TacheVitrine"
 ; Remet les icônes du bureau que les dossiers de Vitrine avaient masquées.
 Filename: "{app}\Vitrine.exe"; Parameters: "--remettre-icones"; Flags: runhidden waituntilterminated; RunOnceId: "RemettreIcones"
 

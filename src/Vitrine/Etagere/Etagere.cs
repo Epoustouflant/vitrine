@@ -40,6 +40,13 @@ internal sealed class Etagere : IDisposable
         _widgets.Change += Changer;
         _widgets.ReglageChange += ReglageChange;
         SystemEvents.DisplaySettingsChanged += EcransChanges;
+        FondFlou.Change += Reflouter;
+    }
+
+    /// <summary>Le fond d'écran a changé : les plaques floutées sont à refaire.</summary>
+    private void Reflouter()
+    {
+        foreach (var w in Poses) w.Fenetre?.Reflouter();
     }
 
     public bool Ouverte => _fenetre is not null;
@@ -346,6 +353,7 @@ internal sealed class Etagere : IDisposable
         Fermer();
         _attenteEcrans?.Stop();
         SystemEvents.DisplaySettingsChanged -= EcransChanges;
+        FondFlou.Change -= Reflouter;
         _widgets.Change -= Changer;
         _widgets.ReglageChange -= ReglageChange;
     }

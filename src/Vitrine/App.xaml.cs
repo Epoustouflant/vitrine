@@ -18,7 +18,7 @@ public partial class App : System.Windows.Application
     private Journal _journal = null!;
     private MagasinReglages _magasin = null!;
     private Raccourcis _raccourcis = null!;
-    private IconeNotification _icone = null!;
+    private IconeNotification? _icone;
     private DemarrageWindows? _demarrage;
 
     internal Lancement Lancement { get; private set; } = null!;
@@ -65,7 +65,8 @@ public partial class App : System.Windows.Application
             return;
         }
         DispatcherUnhandledException += Planter;
-        _journal.Ecrire("socle", $"lancée ({Lancement.NomDossier}, {Environment.ProcessPath})");
+        _journal.Ecrire("socle", $"lancée ({Lancement.NomDossier}, {Environment.ProcessPath}"
+            + (Lancement.OuvertureSession ? ", à l'ouverture de session)" : ")"));
 
         _magasin = new MagasinReglages(chemins.Reglages, _journal);
         _magasin.Charger();
@@ -77,18 +78,52 @@ public partial class App : System.Windows.Application
             w => w is WidgetPose ? Plaque.Reglages : []);
 
         // Une copie d'essai (--instance) ne s'inscrit jamais au démarrage de Windows.
-        if (!Lancement.EstEssai && Environment.ProcessPath is { } exe)
-        {
-            _demarrage = new DemarrageWindows(new CleDemarrageRegistre(), exe);
-            AppliquerDemarrage();
-        }
+        if (!Lancement.EstEssai && Environment.ProcessPath is { } exe
+            && System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value is { } sid)
+            _demarrage = new DemarrageWindows(new TachesSchtasks(), new CleDemarrageRegistre(), exe, sid);
 
-        _icone = new IconeNotification(this, Lancement.EstEssai ? $"Vitrine ({Lancement.Instance})" : "Vitrine");
         DemarrerEtagere();
-        Widgets.Demarrer();
+        AfficherPuisLeReste();
+    }
+
+    /// <summary>
+    /// Le lancement en deux temps : les widgets à afficher en premier (les dossiers), puis, une
+    /// fois ceux-là à l'écran, l'icône, les autres widgets, et enfin en fond ce qui peut attendre
+    /// (tâche planifiée, mise à jour). Les temps vont au journal (<see cref="MesureDemarrage"/>).
+    /// </summary>
+    private void AfficherPuisLeReste()
+    {
+        var prete = DateTimeOffset.Now;
+        Widgets.DemarrerPremiers();
         // Après un plantage, si les dossiers ne s'affichent pas, les icônes de Windows reviennent.
         Icones.AuLancement(Widgets.EstAllume("dossiers"));
-        DemarrerMiseAJour();
+        // ContextIdle passe après le rendu : les fenêtres allumées sont dessinées.
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+        {
+            var affichee = DateTimeOffset.Now;
+            _icone = new IconeNotification(this, Lancement.EstEssai ? $"Vitrine ({Lancement.Instance})" : "Vitrine");
+            Widgets.DemarrerSuivants();
+            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+            {
+                NoterDemarrage(prete, affichee, DateTimeOffset.Now);
+                AppliquerDemarrage();
+                DemarrerMiseAJour();
+            });
+        });
+    }
+
+    private void NoterDemarrage(DateTimeOffset prete, DateTimeOffset affichee, DateTimeOffset tous)
+    {
+        try
+        {
+            var lancee = new DateTimeOffset(System.Diagnostics.Process.GetCurrentProcess().StartTime);
+            var session = Lancement.OuvertureSession ? SessionWindows.Ouverture() : null;
+            _journal.Ecrire("démarrage", new MesureDemarrage(session, lancee, prete, affichee, tous).Texte());
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            _journal.Erreur("démarrage", "mesure impossible", e);
+        }
     }
 
     internal bool DemarrageDisponible => _demarrage is not null;
@@ -101,16 +136,25 @@ public partial class App : System.Windows.Application
         AppliquerDemarrage();
     }
 
+    /// <summary>Met la tâche planifiée d'accord avec le réglage, en fond : schtasks est lent.</summary>
     private void AppliquerDemarrage()
     {
-        try
+        if (_demarrage is not { } demarrage) return;
+        var voulu = _magasin.Actuels.DemarrerAvecWindows;
+        Task.Run(() =>
         {
-            _demarrage?.Appliquer(_magasin.Actuels.DemarrerAvecWindows);
-        }
-        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
-        {
-            _journal.Erreur("socle", "démarrage avec Windows", e);
-        }
+            lock (demarrage)
+            {
+                try
+                {
+                    demarrage.Appliquer(voulu);
+                }
+                catch (Exception e)
+                {
+                    _journal.Erreur("socle", "démarrage avec Windows", e);
+                }
+            }
+        });
     }
 
     private void Planter(object sender, DispatcherUnhandledExceptionEventArgs e) =>
@@ -125,7 +169,7 @@ public partial class App : System.Windows.Application
         if (remettreIcones) Icones.Remettre();
         ArreterMiseAJour();
         Widgets.ToutEteindre();
-        _icone.Dispose();
+        _icone?.Dispose();
         _raccourcis.Dispose();
         _journal.Ecrire("socle", "fermée");
         Shutdown();

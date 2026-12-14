@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Vitrine.Coeur.Modules;
 using Vitrine.Coeur.Placement;
 
@@ -17,11 +18,15 @@ namespace Vitrine;
 internal sealed class FenetreWidget : FenetreSansFocus
 {
     private const double Seuil = 4;
+    private const int WM_WINDOWPOSCHANGED = 0x0047;
 
     private readonly ScaleTransform _echelle = new(1, 1);
     private readonly Border _plaque;
     private (double X, double Y)? _appui;
     private bool _glisse;
+    private Apparence? _apparence;
+    private Cadre? _zoneFlou;
+    private bool _flouAttendu;
 
     public FenetreWidget(WidgetPose widget, FrameworkElement contenu)
     {
@@ -47,14 +52,34 @@ internal sealed class FenetreWidget : FenetreSansFocus
     public void ChoisirTaille(Taille taille) => _echelle.ScaleX = _echelle.ScaleY = PlacementWidget.Facteur(taille);
 
     /// <summary>
-    /// Applique les réglages de plaque du widget : flou de Windows derrière la fenêtre (qui a
-    /// exactement la taille de la plaque), coins, opacité, teinte, bordure.
+    /// Applique les réglages de plaque du widget : fond d'écran flouté derrière la plaque (la
+    /// fenêtre a exactement sa taille), coins, opacité, teinte, bordure. Le flou suit ensuite la
+    /// fenêtre quand elle bouge.
     /// </summary>
     public void Habiller(Apparence apparence)
     {
-        var flou = NatifVerre.Flouter(Hwnd, apparence.Flou) && apparence.Flou;
-        NatifVerre.Arrondir(Hwnd, flou ? Coeur.Modules.Plaque.CoinsDeWindows(apparence.Coins) : CoinsWindows.Carres);
-        (flou ? apparence : apparence.SansFlou()).Appliquer(_plaque, _echelle.ScaleX);
+        _apparence = apparence;
+        Rhabiller();
+    }
+
+    /// <summary>Refait le fond flouté (fond d'écran changé).</summary>
+    public void Reflouter()
+    {
+        if (_apparence is { Flou: > 0 }) Rhabiller();
+    }
+
+    private void Rhabiller()
+    {
+        if (_apparence is not { } apparence) return;
+        var zone = Cadre;
+        ImageSource? fond = null;
+        if (apparence.Flou > 0 && IsVisible) fond = FondFlou.Rendre(zone, apparence.Flou);
+        _zoneFlou = fond is null ? null : zone;
+        // Fond d'écran illisible (diaporama…) : le flou simple de Windows, sans voile, à défaut.
+        var windows = apparence.Flou > 0 && fond is null && IsVisible && NatifVerre.Flouter(Hwnd, FlouWindows.Simple);
+        if (!windows) NatifVerre.Flouter(Hwnd, FlouWindows.Aucun);
+        NatifVerre.Arrondir(Hwnd, windows ? Coeur.Modules.Plaque.CoinsDeWindows(apparence.Coins) : CoinsWindows.Carres);
+        (fond is null && !windows ? apparence.SansFlou() : apparence).Appliquer(_plaque, _echelle.ScaleX, fond);
     }
 
     /// <summary>La plaque de verre d'un widget, à sa taille de base, contenu compris.</summary>
@@ -138,6 +163,17 @@ internal sealed class FenetreWidget : FenetreSansFocus
         // Explorer redémarré : le lien au bureau est perdu, le recalage le refait.
         if ((message == Natif.WM_DPICHANGED || message == Natif.WM_TASKBARCREATED) && !_glisse && Etagere is { } etagere)
             Dispatcher.BeginInvoke(() => etagere.Recaler(Widget));
+        // Fenêtre montrée, déplacée ou agrandie : le fond flouté suit (une fois par passage du
+        // répartiteur, même si Windows envoie plusieurs avis).
+        if (message == WM_WINDOWPOSCHANGED && _apparence is { Flou: > 0 } && !_flouAttendu)
+        {
+            _flouAttendu = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Render, () =>
+            {
+                _flouAttendu = false;
+                if (IsVisible && Cadre != _zoneFlou) Rhabiller();
+            });
+        }
         return 0;
     }
 }

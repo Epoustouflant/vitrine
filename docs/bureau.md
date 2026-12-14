@@ -98,6 +98,9 @@ icônes.
    clé `Run` actuelle, que Windows lance plus tard ; `PublishReadyToRun` ; dossiers affichés
    d'abord depuis leur dernier état enregistré (icônes en cache), widgets et sources ensuite, en
    fond. Mesurer le délai entre l'ouverture de session et les dossiers affichés.
+   Fait au fil 568 (2026-12-14) : tâche « Vitrine », ReadyToRun, lancement en deux temps
+   (`IWidget.AfficheEnPremier` pour les dossiers du fil 1, qui montrent leur cache puis branchent
+   leurs sources), mesure au journal (`[démarrage]`) ; voir le README.
 
 ## Fil 1 : ce qui est fait et les choix pris (2026-12-14)
 

@@ -43,10 +43,22 @@ public sealed class GestionnaireWidgets
     /// <summary>Au lancement : allume les widgets laissés allumés (ou allumés par défaut).</summary>
     public void Demarrer()
     {
-        foreach (var w in Widgets)
+        DemarrerPremiers();
+        DemarrerSuivants();
+    }
+
+    /// <summary>Au lancement, premier temps : les widgets à afficher en premier (<see cref="IWidget.AfficheEnPremier"/>).</summary>
+    public void DemarrerPremiers() => Demarrer(premiers: true);
+
+    /// <summary>Au lancement, second temps, une fois les premiers à l'écran : les autres widgets.</summary>
+    public void DemarrerSuivants() => Demarrer(premiers: false);
+
+    private void Demarrer(bool premiers)
+    {
+        foreach (var w in Widgets.Where(w => w.AfficheEnPremier == premiers))
         {
             var voulu = _magasin.Actuels.Widgets.TryGetValue(w.Id, out var r) ? r.Allume : w.AllumeParDefaut;
-            if (voulu) Lancer(w);
+            if (voulu && !EstAllume(w.Id)) Lancer(w);
         }
     }
 
@@ -96,8 +108,9 @@ public sealed class GestionnaireWidgets
         if (enregistrer) _magasin.Enregistrer();
         if (EqualityComparer<T>.Default.Equals(avant, reglage.Lire(reglages[reglage.Cle]))) return;
         Prevenir(id, [reglage]);
-        // Le flou change le verre : l'opacité reprend celle qui va avec (Plaque.OpaciteDe).
-        if (ReferenceEquals(reglage, Plaque.Flou) && ReglagesDe(id).Contains(Plaque.Opacite))
+        // Le flou mis ou retiré change le verre : l'opacité reprend celle qui va avec (Plaque.OpaciteDe).
+        if (ReferenceEquals(reglage, Plaque.Flou) && ReglagesDe(id).Contains(Plaque.Opacite)
+            && Plaque.OpaciteDe(Convert.ToDouble(avant)) != Plaque.OpaciteDe(Valeur(id, Plaque.Flou)))
             Changer(id, Plaque.Opacite, Plaque.OpaciteDe(Valeur(id, Plaque.Flou)), enregistrer);
     }
 
