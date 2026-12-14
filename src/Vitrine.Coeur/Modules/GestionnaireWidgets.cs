@@ -111,6 +111,23 @@ public sealed class GestionnaireWidgets
         if (reglages is not null) Prevenir(id, tous.Where(r => reglages.ContainsKey(r.Cle)).ToList());
     }
 
+    /// <summary>Les réglages du widget pour le panneau.</summary>
+    public IEditeurReglages EditeurDe(string id) => new EditeurWidget(this, Trouver(id));
+
+    private sealed class EditeurWidget(GestionnaireWidgets widgets, IWidget widget) : IEditeurReglages
+    {
+        public string Nom => widget.Nom;
+        public string AideParDefaut => "Remettre tous les réglages de ce widget à leur valeur de départ";
+        public IReadOnlyList<Reglage> Reglages => widgets.ReglagesDe(widget.Id);
+        public T Valeur<T>(Reglage<T> reglage) where T : notnull => widgets.Valeur(widget.Id, reglage);
+
+        public void Changer<T>(Reglage<T> reglage, T valeur, bool enregistrer = true) where T : notnull =>
+            widgets.Changer(widget.Id, reglage, valeur, enregistrer);
+
+        public void Enregistrer() => widgets.Enregistrer();
+        public void ToutParDefaut() => widgets.ToutParDefaut(widget.Id);
+    }
+
     /// <summary>Écrit le fichier de réglages (après des changements non enregistrés).</summary>
     public void Enregistrer() => _magasin.Enregistrer();
 

@@ -22,8 +22,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private const double OmbreWpf = 24; // marge laissée autour du verre pour son ombre, sans flou
     private const double Ecart = 12; // entre le widget et le panneau
 
-    private readonly IWidget _widget;
-    private readonly GestionnaireWidgets _widgets;
+    private readonly IEditeurReglages _editeur;
     private readonly StackPanel _lignes = new();
     private Action? _valider; // texte en cours de frappe, retenu avant de fermer ou de reconstruire
     private Ecran? _ecran;
@@ -33,12 +32,12 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private readonly Border _racine;
     private double Ombre => _racine.Margin.Left;
 
-    public PanneauReglages(IWidget widget, GestionnaireWidgets widgets)
+    /// <param name="supprimer">Action de gauche du pied (« Supprimer le dossier ») ; null pour aucune.</param>
+    public PanneauReglages(IEditeurReglages editeur, (string Texte, Action Action)? supprimer = null)
     {
-        _widget = widget;
-        _widgets = widgets;
+        _editeur = editeur;
         PrendLeFocus = true;
-        Title = $"{widget.Nom} : réglages";
+        Title = $"{editeur.Nom} : réglages";
         SizeToContent = SizeToContent.WidthAndHeight;
         UseLayoutRounding = true;
         FontFamily = Verre.Police;
@@ -55,25 +54,37 @@ internal sealed class PanneauReglages : FenetreSansFocus
             VerticalAlignment = VerticalAlignment.Center,
             Inlines =
             {
-                new Run(widget.Nom) { FontSize = 15, FontWeight = FontWeights.Medium },
+                new Run(editeur.Nom) { FontSize = 15, FontWeight = FontWeights.Medium },
                 new Run("  Réglages") { FontSize = 13, FontWeight = FontWeights.Normal, Foreground = Verre.Doux },
             },
         });
 
-        var defaut = BoutonTexte("Par défaut", "Remettre tous les réglages de ce widget à leur valeur de départ", () =>
+        var defaut = BoutonTexte("Par défaut", editeur.AideParDefaut, () =>
         {
             _valider = null;
-            _widgets.ToutParDefaut(_widget.Id);
+            _editeur.ToutParDefaut();
             Remplir();
         });
         defaut.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
+        var boutons = new DockPanel();
+        if (supprimer is { } s)
+        {
+            var gauche = BoutonTexte(s.Texte, s.Texte, () =>
+            {
+                Fermer();
+                s.Action();
+            });
+            DockPanel.SetDock(gauche, Dock.Left);
+            boutons.Children.Add(gauche);
+        }
+        boutons.Children.Add(defaut);
         var pied = new Border
         {
             BorderBrush = Verre.FiletLeger,
             BorderThickness = new Thickness(0, 1, 0, 0),
             Margin = new Thickness(0, 10, 0, 0),
             Padding = new Thickness(0, 6, 0, 0),
-            Child = defaut,
+            Child = boutons,
         };
 
         var racine = _racine = new Border
@@ -168,7 +179,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private void Remplir()
     {
         _lignes.Children.Clear();
-        foreach (var groupe in _widgets.ReglagesDe(_widget.Id).GroupBy(r => r.Groupe))
+        foreach (var groupe in _editeur.Reglages.GroupBy(r => r.Groupe))
         {
             _lignes.Children.Add(new TextBlock
             {
@@ -211,7 +222,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
 
     private FrameworkElement Interrupteur(ReglageInterrupteur r)
     {
-        var actif = _widgets.Valeur(_widget.Id, r);
+        var actif = _editeur.Valeur(r);
         var inter = MenuWidget.Interrupteur(actif);
         inter.Cursor = Cursors.Hand;
         inter.MouseLeftButtonUp += (_, _) => Changer(r, !actif);
@@ -220,7 +231,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
 
     private FrameworkElement Segments(ReglageChoix r)
     {
-        var valeur = _widgets.Valeur(_widget.Id, r);
+        var valeur = _editeur.Valeur(r);
         var boutons = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var option in r.Options)
         {
@@ -250,7 +261,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private FrameworkElement Curseur(ReglageNombre r)
     {
         const double Largeur = 120;
-        var valeur = _widgets.Valeur(_widget.Id, r);
+        var valeur = _editeur.Valeur(r);
         var texte = new TextBlock { FontSize = 13, Foreground = Verre.Doux, MinWidth = 52, TextAlignment = TextAlignment.Right };
         var plein = new Border { Height = 2, CornerRadius = new CornerRadius(1), Background = Verre.Texte, HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
         var bouton = new Ellipse
@@ -286,7 +297,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
         {
             var part = Math.Clamp(e.GetPosition(piste).X / Largeur, 0, 1);
             var v = r.Corriger(r.Min + part * (r.Max - r.Min));
-            _widgets.Changer(_widget.Id, r, v, enregistrer);
+            _editeur.Changer(r, v, enregistrer);
             Montrer(v);
         }
         piste.MouseLeftButtonDown += (_, e) =>
@@ -305,7 +316,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
             piste.ReleaseMouseCapture();
             Suivre(e, enregistrer: true);
         };
-        piste.LostMouseCapture += (_, _) => _widgets.Enregistrer();
+        piste.LostMouseCapture += (_, _) => _editeur.Enregistrer();
         Montrer(valeur);
 
         var commande = new StackPanel { Orientation = Orientation.Horizontal, Children = { piste, texte } };
@@ -314,7 +325,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
 
     private FrameworkElement Nuancier(ReglageCouleur r)
     {
-        var valeur = _widgets.Valeur(_widget.Id, r);
+        var valeur = _editeur.Valeur(r);
         var pastilles = new WrapPanel { Margin = new Thickness(0, 4, 0, 2) };
         foreach (var teinte in r.Nuancier)
         {
@@ -354,7 +365,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     {
         var champ = new TextBox
         {
-            Text = _widgets.Valeur(_widget.Id, r),
+            Text = _editeur.Valeur(r),
             MaxLength = r.LongueurMax,
             FontSize = 13,
             Padding = new Thickness(3, 3, 3, 3),
@@ -364,7 +375,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
             SelectionBrush = Verre.Filet,
             BorderThickness = new Thickness(0),
         };
-        champ.GotKeyboardFocus += (_, _) => _valider = () => _widgets.Changer(_widget.Id, r, champ.Text);
+        champ.GotKeyboardFocus += (_, _) => _valider = () => _editeur.Changer(r, champ.Text);
         champ.LostKeyboardFocus += (_, _) => Valider();
         champ.KeyDown += (_, e) =>
         {
@@ -396,7 +407,7 @@ internal sealed class PanneauReglages : FenetreSansFocus
     private void Changer<T>(Reglage<T> reglage, T valeur) where T : notnull
     {
         Valider();
-        _widgets.Changer(_widget.Id, reglage, valeur);
+        _editeur.Changer(reglage, valeur);
         if (!_ferme) Remplir();
     }
 
