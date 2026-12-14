@@ -58,6 +58,6 @@ public void Allumer(ContexteWidget contexte)
 - L'étagère a la même plaque (clic droit sur son verre, hors des cases), retenue dans
   `Etagere` des réglages par `EditeurReglages.Etagere`. Pour un autre verre hors widget (un
   dossier…) : un `EditeurReglages` sur `Plaque.Reglages`, `Apparence.De(editeur)` pour l'habiller ;
-  la règle flou/opacité est dans `Plaque.OpaciteApresFlou`. Verre posé sur le bureau : fond d'écran
+  chaque réglage est indépendant (le flou à 0 ne change pas l'opacité). Verre posé sur le bureau : fond d'écran
   flouté (`FondFlou.Rendre`) ; verre devant les fenêtres : capture de l'écran derrière lui
   (`FondFlou.Capturer`, puis `FondFlou.Flouter`).

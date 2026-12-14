@@ -119,31 +119,22 @@ public sealed class ReglagesCommunsTests : IDisposable
     }
 
     [Fact]
-    public void Ramener_le_flou_a_zero_remet_l_opacite_d_avant_et_le_remettre_celle_de_la_maquette()
+    public void Ramener_le_flou_a_zero_ne_touche_qu_au_flou()
     {
+        // Léo : à 0, le verre devenait plus couvrant (opacité remontée à 80 %) sans que le curseur
+        // d'opacité le montre. 0 = fond net derrière la teinte choisie, rien d'autre.
         var g = Gestionnaire(new WidgetFactice("pose", "Posé"));
+        g.Changer("pose", Plaque.Opacite, 30);
         var socle = new List<string>();
         g.ReglageChange += (_, r) => socle.Add(r.Cle);
 
+        g.Changer("pose", Plaque.Flou, 0, enregistrer: false);
+        g.Changer("pose", Plaque.Flou, 12, enregistrer: false);
         g.Changer("pose", Plaque.Flou, 0);
-        Assert.Equal(80, g.Valeur("pose", Plaque.Opacite));
-        g.Changer("pose", Plaque.Opacite, 90);
-        g.Changer("pose", Plaque.Flou, 12);
-        Assert.Equal(45, g.Valeur("pose", Plaque.Opacite));
 
-        Assert.Equal(["verre.flou", "verre.opacite", "verre.opacite", "verre.flou", "verre.opacite"], socle);
-    }
-
-    [Fact]
-    public void Doser_le_flou_sans_passer_par_zero_garde_l_opacite_choisie()
-    {
-        var g = Gestionnaire(new WidgetFactice("pose", "Posé"));
-        g.Changer("pose", Plaque.Opacite, 0);
-
-        g.Changer("pose", Plaque.Flou, 36);
-
-        Assert.Equal(36, g.Valeur("pose", Plaque.Flou));
-        Assert.Equal(0, g.Valeur("pose", Plaque.Opacite));
+        Assert.Equal(0, g.Valeur("pose", Plaque.Flou));
+        Assert.Equal(30, g.Valeur("pose", Plaque.Opacite));
+        Assert.Equal(["verre.flou", "verre.flou", "verre.flou"], socle);
     }
 
     [Fact]

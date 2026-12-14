@@ -4,8 +4,7 @@ namespace Vitrine.Coeur.Modules;
 
 /// <summary>
 /// Des réglages pour le panneau, rangés par clé dans un objet JSON des réglages de Vitrine : ceux
-/// d'un élément qui n'est pas un widget (l'étagère, <see cref="Etagere"/>). La plaque y suit la
-/// même règle que celle des widgets : le flou mis ou ramené à 0 reprend l'opacité qui va avec.
+/// d'un élément qui n'est pas un widget (l'étagère, <see cref="Etagere"/>).
 /// </summary>
 public sealed class EditeurReglages(
     string nom, string aideParDefaut, IReadOnlyList<Reglage> reglages,
@@ -34,9 +33,6 @@ public sealed class EditeurReglages(
         if (enregistrer_) enregistrer();
         if (EqualityComparer<T>.Default.Equals(avant, Valeur(reglage))) return;
         Change?.Invoke(reglage);
-        if (ReferenceEquals(reglage, Plaque.Flou) && reglages.Contains(Plaque.Opacite)
-            && Plaque.OpaciteApresFlou(Convert.ToDouble(avant), Valeur(Plaque.Flou)) is { } opacite)
-            Changer(Plaque.Opacite, opacite, enregistrer_);
     }
 
     public void Enregistrer() => enregistrer();

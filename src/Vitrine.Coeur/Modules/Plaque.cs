@@ -20,8 +20,8 @@ public static class Plaque
     };
 
     /// <summary>
-    /// Opacité de la teinte : sur le flou, 45 % comme la maquette ; ramener le flou à 0 la remet à
-    /// 80 %, le verre d'avant le flou (<see cref="OpaciteDe"/>), et le remettre, à 45 %.
+    /// Opacité de la teinte, 45 % comme la maquette. Indépendante du flou : le flou ramené à 0 la
+    /// laisse telle quelle (fond net derrière la teinte choisie).
     /// </summary>
     public static readonly ReglageNombre Opacite =
         new("verre.opacite", "Opacité", Groupe, defaut: 45, min: 0, max: 100, pas: 5, unite: "%");
@@ -38,17 +38,6 @@ public static class Plaque
 
     public static readonly ReglageChoix Coins = new("verre.coins", "Coins", Groupe,
         [new Option("carres", "Carrés"), new Option("arrondis", "Arrondis")], "arrondis");
-
-    /// <summary>L'opacité qui va avec le flou (mis ou à 0), reprise quand il passe par 0.</summary>
-    public static double OpaciteDe(double flou) => flou > 0 ? Opacite.Defaut : 80;
-
-    /// <summary>
-    /// Le flou vient de passer de <paramref name="avant"/> à <paramref name="apres"/> : l'opacité à
-    /// reprendre s'il a été mis ou ramené à 0, sinon null (l'opacité choisie reste). Même règle
-    /// pour toute plaque (widget, étagère, dossier).
-    /// </summary>
-    public static double? OpaciteApresFlou(double avant, double apres) =>
-        OpaciteDe(avant) != OpaciteDe(apres) ? OpaciteDe(apres) : null;
 
     public static readonly IReadOnlyList<Reglage> Reglages = [Flou, Opacite, Teinte, Bordure, Coins];
 
