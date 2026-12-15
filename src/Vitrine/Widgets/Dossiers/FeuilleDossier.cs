@@ -42,7 +42,7 @@ internal sealed class FeuilleDossier : FenetreSansFocus
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             PanningMode = PanningMode.VerticalOnly,
         };
-        _corps = new Border { BorderThickness = new Thickness(0, 2, 0, 0), Padding = new Thickness(5, 5, 5, 6), Child = _defilement };
+        _corps = new Border { BorderThickness = new Thickness(0, 2, 0, 0), CornerRadius = new CornerRadius(Verre.Rayon), Padding = new Thickness(5, 5, 5, 6), Child = _defilement };
         _verre = new Border
         {
             CornerRadius = new CornerRadius(Verre.Rayon),
@@ -187,6 +187,8 @@ internal sealed class FeuilleDossier : FenetreSansFocus
         if (!windows) NatifVerre.Flouter(hwnd, FlouWindows.Aucun);
         NatifVerre.Arrondir(hwnd, windows ? Coeur.Modules.Plaque.CoinsDeWindows(apparence.Coins) : Coeur.Modules.CoinsWindows.Carres);
         (fond is null && !windows ? apparence.SansFlou() : apparence).Appliquer(_verre, 1, fond);
+        // Le filet du haut suit les coins de la plaque au lieu de la couper tout droit.
+        _corps.CornerRadius = _verre.CornerRadius;
     }
 
 }
