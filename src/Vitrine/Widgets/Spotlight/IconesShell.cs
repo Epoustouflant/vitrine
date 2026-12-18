@@ -19,7 +19,8 @@ internal sealed partial class IconesShell
     public ImageSource? Appli(string id, int taille)
     {
         if (_cache.TryGetValue(id, out var image)) return image;
-        image = Lire($@"shell:AppsFolder\{id}", taille);
+        // Un emplacement (« shell:RecycleBinFolder ») se nomme tel quel ; une appli, dans le dossier des applis.
+        image = Lire(id.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) ? id : $@"shell:AppsFolder\{id}", taille);
         _cache[id] = image;
         return image;
     }

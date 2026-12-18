@@ -104,6 +104,39 @@ public sealed class SourceApplisTests
         Assert.Equal([Geste.Entree], _source.Actions(calc).Select(a => a.Geste));
     }
 
+    [Fact]
+    public async Task Un_emplacement_de_windows_se_trouve_par_son_nom_ou_un_autre_nom()
+    {
+        _catalogue.Applis.Add(new("Corbeille", "shell:RecycleBinFolder", null, ["Recycle Bin", "Poubelle"]));
+
+        foreach (var frappe in new[] { "corb", "recycle", "poubelle" })
+        {
+            var corbeille = Assert.Single(await Chercher(frappe));
+            Assert.Equal(new Resultat("applis", "Applis", Genre.Appli, "Corbeille", "Windows", "shell:RecycleBinFolder", "Appli"), corbeille);
+        }
+    }
+
+    [Fact]
+    public void Un_emplacement_de_windows_s_ouvre_tel_quel()
+    {
+        var corbeille = new Resultat("applis", "Applis", Genre.Appli, "Corbeille", "Windows", "shell:RecycleBinFolder", "Appli");
+
+        var actions = _source.Actions(corbeille);
+        foreach (var a in actions) a.Executer();
+
+        Assert.Equal([Geste.Entree], actions.Select(a => a.Geste));
+        Assert.Equal(["ouvrir shell:RecycleBinFolder"], _lanceur.Journal);
+    }
+
+    [Fact]
+    public void Les_emplacements_de_windows_comprennent_la_corbeille()
+    {
+        var corbeille = Assert.Single(EmplacementsWindows.Tous, e => e.Id == "shell:RecycleBinFolder");
+
+        Assert.Equal("Corbeille", corbeille.Nom);
+        Assert.All(EmplacementsWindows.Tous, e => Assert.StartsWith("shell:", e.Id));
+    }
+
     [Theory]
     [InlineData(@"{6D809377-6AF0-444B-8957-A3773F02200E}\obs-studio\bin\64bit\obs64.exe", @"C:\Program Files\obs-studio\bin\64bit\obs64.exe")]
     [InlineData(@"C:\Outils\truc.exe", @"C:\Outils\truc.exe")]
