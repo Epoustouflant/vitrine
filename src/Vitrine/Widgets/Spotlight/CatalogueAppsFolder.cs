@@ -38,7 +38,8 @@ internal sealed partial class CatalogueAppsFolder : ICatalogueApplis
         try
         {
             dynamic dossier = shell.NameSpace("shell:AppsFolder");
-            var applis = new List<Appli>();
+            // Les emplacements de Windows d'abord : ils l'emportent sur une appli de même nom.
+            var applis = new List<Appli>(EmplacementsWindows.Tous);
             foreach (var element in dossier.Items())
             {
                 string nom = element.Name;
