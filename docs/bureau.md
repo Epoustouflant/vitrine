@@ -124,8 +124,12 @@ icônes.
   l'onglet et le dos, recalculé au placement, au lâcher et au changement de fond) et à sa liste. À
   l'opacité par défaut, la chemise a la teinte de la maquette ; à 0 %, le fond flouté seul. La face
   de verre floute en plus les icônes qui passent derrière elle.
-- « Afficher les icônes du bureau » masque aussi la Corbeille et « Ce PC » : ils ne sont pas dans les
-  dossiers (source fichiers seulement).
+- « Afficher les icônes du bureau » masque aussi la Corbeille et « Ce PC » : les dossiers les
+  reprennent. Les icônes système que Windows montre sur le Bureau (Paramètres › Icônes du bureau,
+  clé `HideDesktopIcons\NewStartPanel` ; la Corbeille seule par défaut) arrivent dans les dossiers
+  comme les fichiers, désignées par `::{CLSID}` : icône et menu de Windows (« Vider la Corbeille »),
+  ouverture dans l'Explorateur. L'icône de la Corbeille se relit quand elle se vide ou se remplit
+  (SHChangeNotifyRegister).
 - Au lancement, les dossiers attendent leurs icônes (2 s au plus, ~1 s mesuré pour 68 icônes sur
   quatre fils), paraissent en fondu, puis seulement Vitrine masque les icônes de Windows. Une mise à
   jour relance sans les remettre ; la désinstallation lance `Vitrine.exe --remettre-icones`.
