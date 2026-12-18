@@ -54,6 +54,7 @@ public sealed class WidgetDossiers : IWidget, IPastille
         _source = contexte.Garder(new SourceBureau(System.Windows.Application.Current.Dispatcher));
         _source.Change += Resynchroniser;
         _source.Renomme += Renommer;
+        _source.CorbeilleChange += RelireCorbeille;
         SystemEvents.DisplaySettingsChanged += EcransChanges;
         FondFlou.Change += Reflouter;
         contexte.AlExtinction(() =>
@@ -209,6 +210,13 @@ public sealed class WidgetDossiers : IWidget, IPastille
         if (_contexte is not null) Actualiser();
     }
 
+    private async void RelireCorbeille()
+    {
+        Icones.Oublier(SourceBureau.Corbeille);
+        await Icones.Charger([SourceBureau.Corbeille]);
+        if (_contexte is not null) Actualiser();
+    }
+
     private void EcransChanges(object? sender, EventArgs e)
     {
         var dispatcher = System.Windows.Application.Current.Dispatcher;
@@ -234,7 +242,11 @@ public sealed class WidgetDossiers : IWidget, IPastille
     {
         try
         {
-            Process.Start(new ProcessStartInfo(chemin) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(chemin) ?? "" })?.Dispose();
+            // Une icône système (« ::{CLSID} ») s'ouvre dans l'Explorateur, comme shell:::{CLSID}.
+            var demande = IconesSysteme.Est(chemin)
+                ? new ProcessStartInfo("explorer.exe", "shell:" + chemin)
+                : new ProcessStartInfo(chemin) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(chemin) ?? "" };
+            Process.Start(demande)?.Dispose();
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {

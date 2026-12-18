@@ -123,6 +123,7 @@ public sealed class Rangement
     /// <summary>Le nom d'une icône comme sur le Bureau : sans « .lnk » ni « .url ».</summary>
     public static string NomAffiche(string chemin)
     {
+        if (IconesSysteme.Nom(chemin) is { } systeme) return systeme;
         var nom = NomFichier(chemin);
         var ext = Path.GetExtension(nom);
         return ext.Equals(".lnk", StringComparison.OrdinalIgnoreCase) || ext.Equals(".url", StringComparison.OrdinalIgnoreCase)
