@@ -58,7 +58,11 @@ internal sealed class VueDossier : IDisposable
             Content = _chemise,
             Opacity = 0,
         };
-        _fenetre.SourceInitialized += (_, _) => HwndSource.FromHwnd(Hwnd)?.AddHook(Recevoir);
+        _fenetre.SourceInitialized += (_, _) =>
+        {
+            HwndSource.FromHwnd(Hwnd)?.AddHook(Recevoir);
+            TenueAuFond.Suivre(_fenetre, Hwnd, () => _fenetre.IsVisible && !_glisse);
+        };
         _chemise.MouseEnter += (_, _) => Entrer();
         _chemise.MouseLeave += (_, _) => Sortir();
         _chemise.MouseLeftButtonDown += Appuyer;

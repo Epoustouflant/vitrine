@@ -89,6 +89,9 @@ internal static unsafe partial class Natif
     [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
     private static partial nint FindWindow(string? classe, string? titre);
 
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint FindWindowEx(nint parent, nint apres, string? classe, string? titre);
+
     public static (double X, double Y) Curseur() => GetCursorPos(out var p) ? (p.X, p.Y) : (0, 0);
 
     public static bool MajEnfoncee => (GetKeyState(VK_SHIFT) & 0x8000) != 0;
@@ -120,17 +123,40 @@ internal static unsafe partial class Natif
     /// </summary>
     public static void AuDessusDuBureau(nint hwnd)
     {
-        var bureau = FindWindow("Progman", null);
-        nint sous = 0;
-        for (var w = GetTopWindow(0); w != 0 && w != bureau; w = GetWindow(w, GW_HWNDNEXT))
-        {
-            if (w == hwnd || !IsWindowVisible(w) || IsIconic(w)) continue;
-            if ((GetWindowLongPtr(w, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0) continue;
-            if (bureau != 0 && GetWindowLongPtr(w, GWLP_HWNDPARENT) == bureau) continue; // un widget
-            sous = w;
-        }
         // Aucune fenêtre ordinaire visible : rien à passer devant, la place prise à l'affichage suffit.
-        if (sous != 0) PoserFenetre(hwnd, sous, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        var sous = RangBureau.PlusBasseOrdinaire(Pile().Where(f => f.Hwnd != hwnd));
+        if (sous != 0) PlacerSous(hwnd, sous);
+    }
+
+    /// <summary>Range la fenêtre juste sous <paramref name="sous"/>, sans l'activer ni la déplacer.</summary>
+    public static void PlacerSous(nint hwnd, nint sous) =>
+        PoserFenetre(hwnd, sous, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+    /// <summary>
+    /// Les fenêtres visibles de la plus haute à la plus basse, jusqu'au bureau compris ; sans les
+    /// fenêtres réduites ni celles « toujours devant ».
+    /// </summary>
+    public static List<FenetreEmpilee> Pile()
+    {
+        var progman = FindWindow("Progman", null);
+        // Selon la version de Windows, les icônes du bureau sont dans Progman ou dans un WorkerW.
+        nint worker = 0;
+        while ((worker = FindWindowEx(0, worker, "WorkerW", null)) != 0)
+            if (FindWindowEx(worker, 0, "SHELLDLL_DefView", null) != 0) break;
+        var pile = new List<FenetreEmpilee>();
+        for (var w = GetTopWindow(0); w != 0; w = GetWindow(w, GW_HWNDNEXT))
+        {
+            if (w == progman || (w == worker && IsWindowVisible(w)))
+            {
+                pile.Add(new(w, GenreFenetre.Bureau));
+                break;
+            }
+            if (!IsWindowVisible(w) || IsIconic(w)) continue;
+            if ((GetWindowLongPtr(w, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0) continue;
+            var widget = progman != 0 && GetWindowLongPtr(w, GWLP_HWNDPARENT) == progman;
+            pile.Add(new(w, widget ? GenreFenetre.Widget : GenreFenetre.Ordinaire));
+        }
+        return pile;
     }
 
     /// <summary>

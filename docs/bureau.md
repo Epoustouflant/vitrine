@@ -42,6 +42,10 @@ qui est dessous, avec un filet de sa couleur ; elle se referme 0,3 s après que 
 Un clic l'ouvre tout de suite. Réglable : ouvrir au survol ou au clic, vue Icônes (par défaut) ou
 Liste, couleur, et le flou et l'opacité de la plaque des widgets (groupe « Plaque »).
 
+Widgets et dossiers restent sous les fenêtres (sauf « Toujours devant »). Rattachés au bureau pour
+survivre à Win+D, ils remontent avec lui si Windows le ramène devant (retour de veille) : Vitrine les
+renvoie alors sous les fenêtres (`TenueAuFond`), et le note au journal.
+
 Dans la liste : clic pour ouvrir ; clic droit sur une icône, le menu de Windows plus « Retirer du
 dossier ». En glissant une icône sur un dossier fermé : lâcher l'ajoute à la fin ; attendre le
 délai le déroule pour la placer.
