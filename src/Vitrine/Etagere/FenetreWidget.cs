@@ -37,7 +37,11 @@ internal sealed class FenetreWidget : FenetreSansFocus
         Foreground = Verre.Texte;
         UseLayoutRounding = true;
         Content = _plaque = Plaque(widget, contenu, _echelle);
-        SourceInitialized += (_, _) => HwndSource.FromHwnd(Hwnd)?.AddHook(Recevoir);
+        SourceInitialized += (_, _) =>
+        {
+            HwndSource.FromHwnd(Hwnd)?.AddHook(Recevoir);
+            TenueAuFond.Suivre(this, Hwnd, () => IsVisible && !_glisse && !ToujoursDevant && Etagere is { Ouverte: false });
+        };
     }
 
     public WidgetPose Widget { get; }
